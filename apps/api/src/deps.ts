@@ -1,5 +1,5 @@
 import type { Sql } from 'postgres';
-import type { Mailer } from '@storybook/shared';
+import type { Mailer, ObjectStore } from '@storybook/shared';
 
 export interface TokenClaims {
   userId: string;
@@ -12,6 +12,8 @@ export interface Deps {
   /** Verifies a Supabase access token; throws if invalid or expired. */
   verifyToken: (token: string) => Promise<TokenClaims>;
   mailer: Mailer;
+  /** Private object storage; the API only signs URLs and checks objects. */
+  store: ObjectStore;
   /** Web app origin, used for CORS and invite links. */
   appBaseUrl: string;
   inviteTtlDays: number;

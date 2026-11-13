@@ -35,7 +35,7 @@ test('organiser creates a book and invites; contributor claims on a phone', asyn
   ).toBeVisible();
   await signInWithCode(phone, contributorEmail, 'Asha');
   await expect(phone.getByRole('heading', { name: 'Block C, 2019–2023' })).toBeVisible();
-  await expect(phone.getByText('You are in.')).toBeVisible();
+  await expect(phone.getByRole('link', { name: 'Add a memory' })).toBeVisible();
   expect(await phone.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 
   // Organiser sees them joined

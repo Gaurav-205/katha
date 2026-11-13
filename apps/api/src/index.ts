@@ -1,6 +1,7 @@
 import { serve } from '@hono/node-server';
 import postgres from 'postgres';
 import { apiEnvSchema, ConsoleMailer, parseEnv } from '@storybook/shared';
+import { s3StoreFromEnv } from '@storybook/shared/s3';
 import { createApp } from './app';
 import { supabaseTokenVerifier } from './lib/verify-token';
 
@@ -10,6 +11,7 @@ const app = createApp({
   sql: postgres(env.DATABASE_URL, { max: 10 }),
   verifyToken: supabaseTokenVerifier(env.SUPABASE_URL),
   mailer: new ConsoleMailer(),
+  store: s3StoreFromEnv(env),
   appBaseUrl: env.APP_BASE_URL,
   inviteTtlDays: env.INVITE_TTL_DAYS,
   log: console.log,

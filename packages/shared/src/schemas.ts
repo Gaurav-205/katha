@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { PROJECT_STATUSES } from './enums';
+import { DECLARED_TYPES, MAX_BYTES, UPLOAD_KINDS } from './media';
 
 const text = (max: number) => z.string().trim().max(max);
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a date like 2027-03-31');
@@ -51,6 +52,73 @@ export const personCreateSchema = z.object({
 export const personUpdateSchema = personCreateSchema
   .partial()
   .extend({ version: z.number().int().positive() });
+
+/** Context prompts on a memory (product-spec screen 3). Each answer is text or "I don't remember". */
+export const CONTEXT_KEYS = [
+  'who',
+  'when',
+  'where',
+  'before',
+  'misunderstood',
+  'recognisable',
+] as const;
+export const DONT_REMEMBER = 'dont_remember';
+const contextAnswer = z.union([z.literal(DONT_REMEMBER), text(2000)]);
+export const contributionContextSchema = z.partialRecord(z.enum(CONTEXT_KEYS), contextAnswer);
+
+const contributionFields = {
+  title: text(160),
+  bodyText: text(20_000),
+  context: contributionContextSchema,
+  excludeFromBook: z.boolean(),
+};
+
+/** The client picks the id, so a retried create cannot make a second draft. */
+export const contributionCreateSchema = z.object({ id: z.uuid(), ...contributionFields }).partial({
+  title: true,
+  bodyText: true,
+  context: true,
+  excludeFromBook: true,
+});
+
+export const contributionUpdateSchema = z
+  .object(contributionFields)
+  .partial()
+  .extend({ version: z.number().int().positive() });
+
+export const contributionSubmitSchema = z.object({ version: z.number().int().positive() });
+
+export const uploadRequestSchema = z
+  .object({
+    contributionId: z.uuid(),
+    kind: z.enum(UPLOAD_KINDS),
+    mimeType: z.string().trim().toLowerCase(),
+    byteSize: z.number().int().positive(),
+  })
+  .superRefine((v, ctx) => {
+    if (!DECLARED_TYPES[v.kind].includes(v.mimeType.split(';')[0]!)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['mimeType'],
+        message:
+          v.kind === 'photo'
+            ? 'Please choose a JPEG, PNG or WebP photo.'
+            : 'This audio format is not supported.',
+      });
+    }
+    if (v.byteSize > MAX_BYTES[v.kind]) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['byteSize'],
+        message:
+          v.kind === 'photo'
+            ? 'Photos can be up to 25 MB.'
+            : 'Voice notes can be up to 100 MB (about an hour).',
+      });
+    }
+  });
+
+export const uploadCompleteSchema = z.object({ sha256: z.string().regex(/^[0-9a-f]{64}$/) });
 
 export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;
 export type ProjectCreate = z.input<typeof projectCreateSchema>;

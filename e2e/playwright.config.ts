@@ -3,13 +3,19 @@ import { defineConfig, devices } from '@playwright/test';
 // Needs local Supabase (`supabase start`) and .env. Starts `pnpm dev` unless it is already running.
 export default defineConfig({
   testDir: './tests',
-  use: { baseURL: 'http://127.0.0.1:5173' },
+  use: {
+    baseURL: 'http://127.0.0.1:5173',
+    // Recording tests replace getUserMedia with a Web Audio tone (see helpers.ts fakeMicrophone):
+    // Chromium's own fake device hangs on macOS behind the system microphone permission.
+    launchOptions: { args: ['--autoplay-policy=no-user-gesture-required'] },
+  },
   projects: [
     { name: 'mobile-390', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
   ],
   webServer: [
     {
-      command: 'pnpm --filter @storybook/api dev',
+      // API and worker together: uploads need the worker to check files.
+      command: 'pnpm --parallel --filter @storybook/api --filter @storybook/worker dev',
       cwd: '..',
       url: 'http://127.0.0.1:8787/health',
       reuseExistingServer: true,

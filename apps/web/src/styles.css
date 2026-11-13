@@ -199,3 +199,97 @@ button.link {
   display: flex;
   gap: 4px;
 }
+
+textarea {
+  font: inherit;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+}
+textarea:disabled {
+  opacity: 0.5;
+}
+label:has(> .visually-hidden) {
+  position: relative;
+}
+.visually-hidden {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+label.button:focus-within,
+label.link-like:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.link-like {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.recorder {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+}
+audio {
+  width: 100%;
+}
+.media-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.media {
+  border: 1px solid var(--muted);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
+.media-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.media progress {
+  flex: 1;
+  min-width: 120px;
+  height: 12px;
+}
+.thumb {
+  max-width: 100%;
+  max-height: 240px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+details summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+}
+.prose {
+  white-space: pre-wrap;
+}
+dt {
+  font-weight: 600;
+  margin-top: 8px;
+}
+dd {
+  margin: 0;
+}

@@ -4,6 +4,17 @@ import { z } from 'zod';
 const url = z.string().url();
 const nonEmpty = z.string().min(1);
 
+const storageEnv = {
+  STORAGE_ENDPOINT: url,
+  /** Optional browser-facing endpoint for presigned URLs (phone testing over the LAN). */
+  STORAGE_PUBLIC_ENDPOINT: z.union([url, z.literal('')]).optional(),
+  STORAGE_REGION: nonEmpty,
+  STORAGE_BUCKET: nonEmpty,
+  STORAGE_ACCESS_KEY_ID: nonEmpty,
+  STORAGE_SECRET_ACCESS_KEY: nonEmpty,
+  STORAGE_FORCE_PATH_STYLE: z.stringbool().default(true),
+};
+
 export const webEnvSchema = z.object({
   VITE_SUPABASE_URL: url,
   VITE_SUPABASE_PUBLISHABLE_KEY: nonEmpty,
@@ -20,6 +31,7 @@ export const apiEnvSchema = z.object({
   INVITE_TTL_DAYS: z.coerce.number().int().positive().default(14),
   EMAIL_PROVIDER: z.enum(['console']).default('console'),
   PAYMENT_PROVIDER: z.enum(['mock']).default('mock'),
+  ...storageEnv,
 });
 
 export const workerEnvSchema = z.object({
@@ -31,6 +43,7 @@ export const workerEnvSchema = z.object({
   WORKER_MEDIA_CONCURRENCY: z.coerce.number().int().positive().default(1),
   AI_TEXT_PROVIDER: z.enum(['mock']).default('mock'),
   TRANSCRIBE_PROVIDER: z.enum(['mock']).default('mock'),
+  ...storageEnv,
 });
 
 export type WebEnv = z.infer<typeof webEnvSchema>;

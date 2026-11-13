@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type BrowserContext, type Page } from '@playwright/test';
 
 const MAILPIT = process.env.MAILPIT_URL ?? 'http://127.0.0.1:55324';
 
@@ -35,4 +35,36 @@ export async function signInWithCode(page: Page, email: string, name: string) {
   await page.getByLabel('What should the group call you?').fill(name);
   await page.getByLabel('I am 18 or older').check();
   await page.getByRole('button', { name: 'Continue' }).click();
+}
+
+/** Organiser creates a book and invites; returns the invite link. Leaves `page` on the people screen. */
+export async function createBookAndInvite(
+  page: Page,
+  organiserEmail: string,
+  title: string,
+  inviteEmail: string,
+) {
+  await page.goto('/books/new');
+  await signInWithCode(page, organiserEmail, 'Meera');
+  await page.getByLabel('Title').fill(title);
+  await page.getByLabel(/I agree to the terms/).check();
+  await page.getByRole('button', { name: 'Create book' }).click();
+  await page.getByLabel('Invite by email').fill(inviteEmail);
+  await page.getByRole('button', { name: 'Invite', exact: true }).click();
+  return page.getByTestId('invite-link').inputValue();
+}
+
+/** Replaces the microphone with a 440 Hz tone, so the app's MediaRecorder code runs on a real audio stream. */
+export async function fakeMicrophone(ctx: BrowserContext) {
+  await ctx.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const ac = new AudioContext();
+      const osc = ac.createOscillator();
+      const dest = ac.createMediaStreamDestination();
+      osc.connect(dest);
+      osc.start();
+      await ac.resume();
+      return dest.stream;
+    };
+  });
 }

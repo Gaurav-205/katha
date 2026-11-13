@@ -4,8 +4,8 @@ Claude Code updates this file at the end of every session. Newest entry first.
 
 ## Current state
 
-- Current milestone: M1 — Accounts, projects, invitations (done, awaiting founder review)
-- Next milestone: M2 — Memories and uploads
+- Current milestone: M2 — Memories and uploads (done, awaiting founder review)
+- Next milestone: M3 — Transcription and corrections
 - Blocked by: nothing for local work. TBD-12 (email provider) before invites go to production.
 
 ## Milestone status
@@ -14,7 +14,7 @@ Claude Code updates this file at the end of every session. Newest entry first.
 | --- | --- | --- | --- |
 | M0 Foundations | done | 2026-11-14 | Awaiting founder review and `/verify M0` |
 | M1 Accounts, projects, invitations | done | 2026-11-14 | Awaiting founder review and `/verify M1` |
-| M2 Memories and uploads | not started | | |
+| M2 Memories and uploads | done | 2026-11-14 | Awaiting founder review and `/verify M2` |
 | M3 Transcription and corrections | not started | | |
 | M4 Claims, timeline, questions | not started | | |
 | M5 Outline | not started | | |
@@ -31,6 +31,12 @@ Claude Code updates this file at the end of every session. Newest entry first.
 - Worker runs one job at a time; `WORKER_AI_CONCURRENCY` / `WORKER_MEDIA_CONCURRENCY` are parsed but unused until M2+ adds real jobs.
 - API runs on Node via `@hono/node-server`, not `wrangler dev`. Cloudflare Workers deployment is not set up yet.
 - Rate limit on invite claim is in-memory per API instance (10/min per user). Move to shared storage before running several instances (M11).
+- No contribution revision history: the schema has no revisions table, so an edit after submit bumps `version` and calls `invalidate_dependants('contribution', id)`. If the founder wants a visible history of a memory's text, that needs a new migration.
+- Storage cleanup: removed, rejected and never-finished uploads stay in the bucket (rows marked `deleted`/`rejected`/`pending_upload`). An `asset.delete` cleanup job is still to do.
+- Browser recording needs HTTPS. Over plain http on a LAN phone, the recorder falls back to "upload a voice note"; real-phone recording is not yet tested (needs an HTTPS dev setup or staging).
+- Playwright replaces the microphone with a Web Audio tone: Chromium's fake device hangs on macOS behind the system microphone permission.
+- HEIC photos are not accepted (iPhones usually convert to JPEG when picking from the browser).
+- The worker reads a whole file into memory to hash it (max 100 MB). Fine for one worker; stream it if memory gets tight.
 - People in the story: add and list in the UI; the edit endpoint (`PATCH /v1/projects/:pid/people/:id`) exists but has no UI yet.
 - Console mailer logs only recipient and subject (bodies hold invite links). In dev, the organiser sees the link on screen once.
 - CI workflow (`.github/workflows/ci.yml`) is written but has not run: no GitHub remote yet.
@@ -46,6 +52,15 @@ Claude Code updates this file at the end of every session. Newest entry first.
 - Open questions for the founder:
 - Next step:
 -->
+
+### 2026-11-14 — M2 — Memories and uploads
+- Built: contributions API (create with client-chosen id = safe retry; autosave PATCH with version → 409; submit needs text or one accepted file; edits after submit call `invalidate_dependants`). Uploads: `POST /uploads` creates a `pending_upload` asset and a presigned PUT with the exact byte size signed; `upload-url` re-signs the same asset for retries; `complete` takes the browser's SHA-256 and enqueues `asset.verify`; `DELETE` marks removed; `GET …/url` gives 5-minute links after the same `can_see_asset` check RLS uses. S3 adapter `@storybook/shared/s3` (Supabase Storage locally, R2 later). Worker: `asset.verify` (exists, size, SHA-256, real type from bytes via `file-type`, photo size + EXIF date via `sharp`/`exifr`, audio duration via `ffprobe`) → `ingested` or `rejected` with a reason; `asset.preview` (WebP ≤1600 px, metadata stripped, derived asset). Web screen 3: one photo + one memory first, recorder (record, play, re-record), voice-note upload, text, optional details with "I don't remember", "Keep this out of the book", autosave to the device first (survives reload and offline), upload progress with Try again, submit; organiser reads submitted memories; book home lists memories.
+- How to try it: `supabase start`, `pnpm dev`, sign in, open a book, **Add a memory**. Phone: see README "Testing on your phone".
+- Tests added / passing: `pnpm test` 62/62 (new: 3 schema unit, 16 M2 integration on real storage + real worker: draft privacy via RLS, others get 404, retry-safe create, stale autosave 409, empty submit 422, edit after submit invalidates an approved edition, photo verified + preview + view-link visibility, voice recording duration, oversize refused, wrong real type, checksum mismatch, wrong-length PUT refused by storage, interrupted upload retried with no orphans, uploads private to their owner, removal, audit). `pnpm test:e2e` 4/4 incl. phone-size: one photo + one recorded memory, offline typing saved when back online, survives reload, organiser cannot see the draft, submit, organiser sees photo and voice. Lint and typecheck clean.
+- New dependencies: `@aws-sdk/client-s3` + `s3-request-presigner` (architecture's storage adapter), `sharp` (previews, dimensions), `file-type` (real type from bytes), `exifr` (EXIF date), `@noble/hashes` (browser SHA-256 that also works without HTTPS). FFmpeg 9.0.2 installed via Homebrew.
+- Decisions taken: none on TBDs.
+- Open questions for the founder: do you want a visible edit history for memories (needs a migration)? Should HEIC be accepted?
+- Next step: `/verify M2`, then M3 plan (transcription, mock transcriber, provider comparison note).
 
 ### 2026-11-14 — M1 — Accounts, projects, invitations
 - Built: email sign-in with a 6-digit code (Supabase OTP; local template `supabase/templates/magic_link.html`), first-run name + 18+ attestation (`POST /v1/me/profile`). API middleware: JWT verified against Supabase JWKS (`jose`), profile load, `requireAdult`, `loadProject` (404 for non-members and malformed IDs), `requireActor`, zod bodies, `audit()` in the same transaction as every write, typed errors (400/401/403/404/409/422/429). Project state machine in `packages/shared/src/project-state.ts` with `POST /v1/projects/:pid/transition` (version-checked; system-only moves refused). Routes: create/edit project (409 on stale version), invitations (create, resend with fresh token, withdraw, claim), revoke member, people in the story. Invite tokens: 32 random bytes, only SHA-256 stored, single use, 14-day expiry, link carries the token in the URL fragment. First invite moves the book DRAFT → COLLECTING. Screens: sign-in, welcome, your books, 1 Create a book, 2 People and invitations, invite claim, book home.

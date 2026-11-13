@@ -1,8 +1,12 @@
+import type { Sql } from 'postgres';
+import type { ObjectStore } from '@storybook/shared';
 import type { Queue } from './queue';
 import { PermanentJobError, type JobHandler } from './handlers';
 
 export interface RunnerOptions {
   queue: Queue;
+  sql: Sql;
+  store: ObjectStore;
   handlers: Record<string, JobHandler>;
   workerId: string;
   leaseSeconds: number;
@@ -40,7 +44,14 @@ export async function runOnce(opts: RunnerOptions): Promise<boolean> {
   try {
     const handler = opts.handlers[job.operation];
     if (!handler) throw new PermanentJobError(`no handler for ${job.operation}`);
-    const result = await handler(job, { workerId, log, signal: lease.signal });
+    const result = await handler(job, {
+      workerId,
+      log,
+      signal: lease.signal,
+      sql: opts.sql,
+      store: opts.store,
+      queue,
+    });
     const ok = await queue.complete(job.id, workerId, result.output, result);
     log(ok ? `succeeded ${job.id}` : `lost lease before completing ${job.id}; result discarded`);
   } catch (e) {

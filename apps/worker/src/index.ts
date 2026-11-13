@@ -1,5 +1,6 @@
 import postgres from 'postgres';
 import { parseEnv, workerEnvSchema } from '@storybook/shared';
+import { s3StoreFromEnv } from '@storybook/shared/s3';
 import { createQueue } from './queue';
 import { handlers } from './handlers';
 import { runOnce } from './runner';
@@ -7,6 +8,7 @@ import { runOnce } from './runner';
 const env = parseEnv(workerEnvSchema, process.env);
 const sql = postgres(env.DATABASE_URL, { max: 3 });
 const queue = createQueue(sql);
+const store = s3StoreFromEnv(env);
 let stopping = false;
 
 for (const sig of ['SIGINT', 'SIGTERM'] as const) {
@@ -21,6 +23,8 @@ while (!stopping) {
   try {
     const didWork = await runOnce({
       queue,
+      sql,
+      store,
       handlers,
       workerId: env.WORKER_ID,
       leaseSeconds: env.WORKER_LEASE_SECONDS,

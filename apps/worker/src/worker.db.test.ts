@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import postgres from 'postgres';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { handlers, PermanentJobError } from './handlers';
+import { MemoryObjectStore } from '@storybook/shared';
 import { createQueue } from './queue';
 import { runOnce } from './runner';
 
@@ -12,6 +13,7 @@ const DATABASE_URL =
 const sql = postgres(DATABASE_URL, { max: 2 });
 const queue = createQueue(sql);
 const quiet = () => {};
+const store = new MemoryObjectStore();
 afterAll(() => sql.end());
 
 const ping = (input: Record<string, unknown> = {}) =>
@@ -35,11 +37,27 @@ describe('worker queue loop', () => {
   it('runs system.ping to succeeded', async () => {
     const job = await ping();
     expect(
-      await runOnce({ queue, handlers, workerId: 'w-test', leaseSeconds: 30, log: quiet }),
+      await runOnce({
+        queue,
+        sql,
+        store,
+        handlers,
+        workerId: 'w-test',
+        leaseSeconds: 30,
+        log: quiet,
+      }),
     ).toBe(true);
     expect((await jobStatus(job.id)).status).toBe('succeeded');
     expect(
-      await runOnce({ queue, handlers, workerId: 'w-test', leaseSeconds: 30, log: quiet }),
+      await runOnce({
+        queue,
+        sql,
+        store,
+        handlers,
+        workerId: 'w-test',
+        leaseSeconds: 30,
+        log: quiet,
+      }),
     ).toBe(false);
   });
 
@@ -50,7 +68,15 @@ describe('worker queue loop', () => {
         throw new Error('provider timeout');
       },
     };
-    await runOnce({ queue, handlers: flaky, workerId: 'w', leaseSeconds: 30, log: quiet });
+    await runOnce({
+      queue,
+      sql,
+      store,
+      handlers: flaky,
+      workerId: 'w',
+      leaseSeconds: 30,
+      log: quiet,
+    });
     expect(await jobStatus(retryable.id)).toMatchObject({ status: 'queued', attempts: 1 });
 
     await sql`delete from public.jobs where id = ${retryable.id}`;
@@ -60,7 +86,15 @@ describe('worker queue loop', () => {
         throw new PermanentJobError('bad input');
       },
     };
-    await runOnce({ queue, handlers: broken, workerId: 'w', leaseSeconds: 30, log: quiet });
+    await runOnce({
+      queue,
+      sql,
+      store,
+      handlers: broken,
+      workerId: 'w',
+      leaseSeconds: 30,
+      log: quiet,
+    });
     expect(await jobStatus(permanent.id)).toMatchObject({ status: 'failed', attempts: 1 });
   });
 
@@ -70,11 +104,27 @@ describe('worker queue loop', () => {
     const claimed = await queue.claim('w-dead', 1, ['system.ping']);
     expect(claimed?.id).toBe(job.id);
     expect(
-      await runOnce({ queue, handlers, workerId: 'w-live', leaseSeconds: 30, log: quiet }),
+      await runOnce({
+        queue,
+        sql,
+        store,
+        handlers,
+        workerId: 'w-live',
+        leaseSeconds: 30,
+        log: quiet,
+      }),
     ).toBe(false);
     await new Promise((r) => setTimeout(r, 1500));
     expect(
-      await runOnce({ queue, handlers, workerId: 'w-live', leaseSeconds: 30, log: quiet }),
+      await runOnce({
+        queue,
+        sql,
+        store,
+        handlers,
+        workerId: 'w-live',
+        leaseSeconds: 30,
+        log: quiet,
+      }),
     ).toBe(true);
     expect(await jobStatus(job.id)).toMatchObject({ status: 'succeeded', attempts: 2 });
     expect(await queue.complete(job.id, 'w-dead', {})).toBe(false);
@@ -105,7 +155,17 @@ describe('worker queue loop', () => {
     }
     await sql`update public.jobs set input = '{}'::jsonb where id = ${job.id}`; // make the retry fast
     for (let i = 0; i < 80; i++) {
-      if (await runOnce({ queue, handlers, workerId: 'w-rescue', leaseSeconds: 30, log: quiet }))
+      if (
+        await runOnce({
+          queue,
+          sql,
+          store,
+          handlers,
+          workerId: 'w-rescue',
+          leaseSeconds: 30,
+          log: quiet,
+        })
+      )
         break;
       await new Promise((r) => setTimeout(r, 100));
     }

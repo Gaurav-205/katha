@@ -2,11 +2,11 @@
 
 A private, mobile-first web app where a group of friends contributes photos, voice notes and written memories, which become a printed six-chapter book with the original voices playable from it.
 
-Status: **M1 Accounts, projects, invitations** done. See `docs/progress.md`.
+Status: **M2 Memories and uploads** done. See `docs/progress.md`.
 
 ## Setup (macOS)
 
-You need: Git, Node.js 22+ (24 recommended), pnpm (`corepack enable pnpm`), Docker Desktop (running), the Supabase CLI (`brew install supabase/tap/supabase`).
+You need: Git, Node.js 22+ (24 recommended), pnpm (`corepack enable pnpm`), Docker Desktop (running), the Supabase CLI (`brew install supabase/tap/supabase`), FFmpeg (`brew install ffmpeg`).
 
 ```bash
 pnpm install
@@ -48,3 +48,11 @@ docs/          Product spec, architecture, AI pipeline, build plan, decisions, p
 ```
 
 Start with `CLAUDE.md`, then `docs/build-plan.md`.
+
+## Testing on your phone (same Wi-Fi)
+
+1. Find your laptop's LAN IP: `ipconfig getifaddr en0` (say `192.168.1.20`).
+2. In `.env`, replace `127.0.0.1` with that IP in `VITE_SUPABASE_URL`, `VITE_API_URL`, `APP_BASE_URL`, and set `STORAGE_PUBLIC_ENDPOINT=http://192.168.1.20:55321/storage/v1/s3`.
+3. Restart `pnpm dev` and open `http://192.168.1.20:5173` on the phone.
+
+Photos, voice-note files and typing work this way. **Recording in the browser needs HTTPS** (phones block the microphone on plain http), so over the LAN the app offers "upload a voice note" instead. Recording is tested on the laptop and in Playwright.

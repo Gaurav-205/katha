@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import postgres from 'postgres';
-import { ConsoleMailer } from '@storybook/shared';
+import { ConsoleMailer, apiEnvSchema, parseEnv } from '@storybook/shared';
+import { s3StoreFromEnv } from '@storybook/shared/s3';
 import { createApp } from '../app';
 import { supabaseTokenVerifier } from '../lib/verify-token';
 
@@ -15,10 +16,12 @@ export function createHarness() {
   }
   const sql = postgres(process.env.DATABASE_URL, { max: 5 });
   const mailer = new ConsoleMailer(() => {});
+  const store = s3StoreFromEnv(parseEnv(apiEnvSchema, process.env));
   const app = createApp({
     sql,
     verifyToken: supabaseTokenVerifier(url),
     mailer,
+    store,
     appBaseUrl: 'http://127.0.0.1:5173',
     inviteTtlDays: 14,
     log: () => {},
@@ -54,7 +57,7 @@ export function createHarness() {
     return { id: data.user.id, email, token, client, call };
   }
 
-  return { app, sql, mailer, user, close: () => sql.end() };
+  return { app, sql, mailer, store, user, close: () => sql.end() };
 }
 
 export type TestUser = Awaited<ReturnType<ReturnType<typeof createHarness>['user']>>;

@@ -8,7 +8,7 @@ export interface ObjectHead {
   contentType?: string;
 }
 
-/** Private object storage (docs/architecture.md "Storage"). S3 implementation arrives in M2. */
+/** Private object storage (docs/architecture.md "Storage"). S3 implementation: `@storybook/shared/s3`. */
 export interface ObjectStore {
   presignPut(
     key: string,

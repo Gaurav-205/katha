@@ -1,10 +1,17 @@
-import type { JobRow } from './queue';
+import type { Sql } from 'postgres';
+import type { ObjectStore } from '@storybook/shared';
+import { assetPreview } from './jobs/asset-preview';
+import { assetVerify } from './jobs/asset-verify';
+import type { JobRow, Queue } from './queue';
 
 export interface JobContext {
   workerId: string;
   log: (line: string) => void;
   /** Aborted when the lease is lost; long handlers should stop early. */
   signal: AbortSignal;
+  sql: Sql;
+  store: ObjectStore;
+  queue: Queue;
 }
 
 export interface JobResult {
@@ -36,4 +43,6 @@ export const handlers: Record<string, JobHandler> = {
     if (sleepMs > 0) await sleep(Math.min(sleepMs, 60_000), ctx.signal);
     return { output: { pong: true, worker: ctx.workerId } };
   },
+  'asset.verify': assetVerify,
+  'asset.preview': assetPreview,
 };

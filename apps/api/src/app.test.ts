@@ -1,5 +1,5 @@
 import type { Sql } from 'postgres';
-import { ConsoleMailer } from '@storybook/shared';
+import { ConsoleMailer, MemoryObjectStore } from '@storybook/shared';
 import { describe, expect, it } from 'vitest';
 import { createApp } from './app';
 
@@ -15,6 +15,7 @@ const make = (db = true) => {
       throw new Error('invalid');
     },
     mailer: new ConsoleMailer(() => {}),
+    store: new MemoryObjectStore(),
     appBaseUrl: 'http://127.0.0.1:5173',
     inviteTtlDays: 14,
     log: (l) => lines.push(l),
