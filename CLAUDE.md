@@ -37,6 +37,7 @@ Do not load these all at once. Read the one(s) the current task needs:
 - `pnpm env:local` — write `.env` from `.env.example` + `supabase status` (never read or print `.env`)
 - `pnpm db:smoke` — run and check `supabase/tests/rls_and_queue_smoke.sql` (via `docker exec` into `supabase_db_katha`; psql is not installed on the host)
 - `pnpm job:ping` — enqueue a `system.ping` job for the worker
+- Sign-in codes in local dev and e2e come from Mailpit (http://127.0.0.1:55324). API tests use real local users via `apps/api/src/test/harness.ts`.
 - Local Supabase uses ports 553xx (API 55321, DB 55322), not 543xx, because another local project uses the defaults.
 
 If a command here is wrong or missing, fix this file in the same change.

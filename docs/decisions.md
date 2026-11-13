@@ -37,10 +37,12 @@ Source documents: the 24 September 2026 research and launch dossier (parts 1–5
 | TBD-10 | Audio module and its file/button mapping rules. | `button-map.json` maps button 1–6 to track filenames 01.mp3–06.mp3; assembly tool is a later step. | M10 assembly tool |
 | TBD-11 | Payment provider. | Adapter with `mock`; Razorpay (India) or Stripe (US) once TBD-01 is decided. | M10 |
 | TBD-12 | Email provider. | Adapter with `console` provider in dev; Supabase Auth emails for login. | M1 invites in production |
+| TBD-14 | Must the account claiming an invite use the same email the invite was sent to? | Yes: claim succeeds only when the signed-in email equals the invited email (safer: a forwarded link does not let someone else in). Organiser re-invites if a person uses another address. | M1 invite UX |
 | TBD-13 | Loudness target for tracks. | −16 LUFS integrated, −1.5 dBTP true peak, mono 44.1 kHz MP3 at 128 kbit/s; confirm by listening on the real speaker. | M7 final values |
 
 ## Change log
 
 Add a dated line here whenever a TBD is resolved or a decision changes.
 
+- 2026-11-14 — TBD-14 added with a provisional default (invite email must match the signed-in email). Founder to confirm.
 - 2026-11-13 — File created from the dossier, the November update and the founder roadmap.

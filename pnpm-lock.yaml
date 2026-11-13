@@ -208,12 +208,19 @@ importers:
       hono:
         specifier: ^4.13.18
         version: 4.13.18
+      jose:
+        specifier: ^6.2.17
+        version: 6.2.17
       postgres:
         specifier: ^4.1.1
         version: 4.1.1
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+    devDependencies:
+      '@supabase/supabase-js':
+        specifier: ^2.119.0
+        version: 2.119.0
 
   apps/web:
     dependencies:
@@ -266,6 +273,9 @@ importers:
       '@playwright/test':
         specifier: ^1.65.0
         version: 1.65.0
+      '@supabase/supabase-js':
+        specifier: ^2.119.0
+        version: 2.119.0
 
   packages/shared:
     dependencies:
@@ -1013,6 +1023,9 @@ packages:
 
   isexe@2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
+
+  jose@6.2.17:
+    resolution: {integrity: sha512-wOuK9V1yujQFH5S0ZWmLcDZN7+IKh9bUCC2ZPCf2HDlol3WWHy+PPyNjEI75FXRLMp3vDKQcupP59xhVU95hcg==}
 
   json-schema-traverse@0.4.1:
     resolution: {integrity: sha512-xbbCH5dCYU5T8LcEhhuh7HJ88HXuW3qsI3Y0zOZFKfZEHcpWiHU/Jxzk629Brsab/mMiHQti9wMP+845RPe3Vg==}
@@ -2035,6 +2048,8 @@ snapshots:
       is-extglob: 2.1.1
 
   isexe@2.0.0: {}
+
+  jose@6.2.17: {}
 
   json-schema-traverse@0.4.1: {}
 

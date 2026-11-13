@@ -1,14 +1,18 @@
 import { serve } from '@hono/node-server';
 import postgres from 'postgres';
-import { apiEnvSchema, parseEnv } from '@storybook/shared';
+import { apiEnvSchema, ConsoleMailer, parseEnv } from '@storybook/shared';
 import { createApp } from './app';
+import { supabaseTokenVerifier } from './lib/verify-token';
 
 const env = parseEnv(apiEnvSchema, process.env);
-const sql = postgres(env.DATABASE_URL, { max: 5 });
 
 const app = createApp({
-  webOrigin: env.APP_BASE_URL,
-  checkDb: async () => (await sql`select 1 as ok`).length === 1,
+  sql: postgres(env.DATABASE_URL, { max: 10 }),
+  verifyToken: supabaseTokenVerifier(env.SUPABASE_URL),
+  mailer: new ConsoleMailer(),
+  appBaseUrl: env.APP_BASE_URL,
+  inviteTtlDays: env.INVITE_TTL_DAYS,
+  log: console.log,
 });
 
 serve({ fetch: app.fetch, port: env.API_PORT, hostname: '0.0.0.0' }, (info) => {

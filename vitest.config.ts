@@ -15,6 +15,7 @@ export default defineConfig({
         test: {
           name: 'db',
           include: ['**/*.db.test.ts'],
+          setupFiles: ['./vitest.setup.ts'],
           exclude: ['**/node_modules/**'],
           fileParallelism: false,
           testTimeout: 30_000,

@@ -1,0 +1,44 @@
+import type { Sql } from 'postgres';
+import type { Mailer } from '@storybook/shared';
+
+export interface TokenClaims {
+  userId: string;
+  email: string;
+}
+
+/** Everything the API needs from the outside world. Tests pass their own. */
+export interface Deps {
+  sql: Sql;
+  /** Verifies a Supabase access token; throws if invalid or expired. */
+  verifyToken: (token: string) => Promise<TokenClaims>;
+  mailer: Mailer;
+  /** Web app origin, used for CORS and invite links. */
+  appBaseUrl: string;
+  inviteTtlDays: number;
+  log: (line: string) => void;
+}
+
+export interface AuthedUser {
+  id: string;
+  email: string;
+  isStaff: boolean;
+  adult: boolean;
+}
+
+export interface ProjectAccess {
+  projectId: string;
+  status: import('@storybook/shared').ProjectStatus;
+  version: number;
+  /** Member role, or null for staff with no membership. */
+  role: import('@storybook/shared').MemberRole | null;
+  actors: import('@storybook/shared').Actor[];
+}
+
+export type Env = {
+  Variables: {
+    requestId: string;
+    deps: Deps;
+    user: AuthedUser;
+    access: ProjectAccess;
+  };
+};

@@ -1,43 +1,38 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { requestId, type RequestIdVariables } from 'hono/request-id';
-import { z } from 'zod';
+import { requestId } from 'hono/request-id';
 import { ApiError } from './lib/errors';
-import { parseBody } from './lib/validate';
+import { invitationRoutes } from './routes/invitations';
+import { memberRoutes } from './routes/members';
+import { meRoutes } from './routes/me';
+import { projectRoutes } from './routes/projects';
+import type { Deps, Env } from './deps';
 
-export interface AppOptions {
-  /** Allowed browser origin (APP_BASE_URL). */
-  webOrigin: string;
-  /** Returns true when the database answers. */
-  checkDb: () => Promise<boolean>;
-  log?: (line: string) => void;
-}
-
-export function createApp(opts: AppOptions) {
-  const log = opts.log ?? console.log;
-  const app = new Hono<{ Variables: RequestIdVariables }>();
+export function createApp(deps: Deps) {
+  const { log } = deps;
+  const app = new Hono<Env>();
 
   app.use('*', requestId());
-  app.use('*', cors({ origin: opts.webOrigin, allowHeaders: ['Authorization', 'Content-Type'] }));
+  app.use('*', cors({ origin: deps.appBaseUrl, allowHeaders: ['Authorization', 'Content-Type'] }));
   app.use('*', async (c, next) => {
+    c.set('deps', deps);
     const start = Date.now();
     await next();
-    // Path only, never query strings: they could carry tokens.
+    // Path only, never query strings or bodies: they could carry tokens.
     log(
       `${c.get('requestId')} ${c.req.method} ${c.req.path} ${c.res.status} ${Date.now() - start}ms`,
     );
   });
 
   app.get('/health', async (c) => {
-    const db = await opts.checkDb().catch(() => false);
+    const db = await deps.sql`select 1 as ok`.then((r) => r.length === 1).catch(() => false);
     return c.json({ ok: db, db }, db ? 200 : 503);
   });
 
-  // Dev-only echo route proving the zod helper and error shape. Remove when real routes exist (M1).
-  app.post('/v1/_echo', async (c) => {
-    const body = await parseBody(c, z.object({ message: z.string().min(1).max(200) }));
-    return c.json({ message: body.message });
-  });
+  app.route('/', meRoutes);
+  app.route('/', projectRoutes);
+  app.route('/', invitationRoutes);
+  app.route('/', memberRoutes);
 
   app.notFound((c) =>
     c.json({ error: { code: 'not_found', message: 'We could not find that.' } }, 404),

@@ -2,7 +2,7 @@
 
 A private, mobile-first web app where a group of friends contributes photos, voice notes and written memories, which become a printed six-chapter book with the original voices playable from it.
 
-Status: **M0 Foundations** done. See `docs/progress.md`.
+Status: **M1 Accounts, projects, invitations** done. See `docs/progress.md`.
 
 ## Setup (macOS)
 
@@ -17,6 +17,8 @@ pnpm dev                # web http://127.0.0.1:5173, api http://127.0.0.1:8787, 
 ```
 
 Local Supabase runs on ports **553xx** (API 55321, DB 55322, Studio 55323, Mailpit 55324), so it can run beside other local Supabase projects that use the default 543xx ports.
+
+Sign in with any email: local emails (with the 6-digit code) land in Mailpit at http://127.0.0.1:55324.
 
 Seeded local users (password `storybook-local`, local only): `staff@storybook.test`, `organiser@storybook.test`, `asha@storybook.test`, `ravi@storybook.test`. Demo project: "Hostel Block C, 2019–2023".
 

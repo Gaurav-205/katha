@@ -1,11 +1,22 @@
+import type { Sql } from 'postgres';
+import { ConsoleMailer } from '@storybook/shared';
 import { describe, expect, it } from 'vitest';
 import { createApp } from './app';
+
+// Fake sql: only the health check touches it in these tests.
+const fakeSql = (up: boolean) =>
+  (() => (up ? Promise.resolve([{ ok: 1 }]) : Promise.reject(new Error('down')))) as unknown as Sql;
 
 const make = (db = true) => {
   const lines: string[] = [];
   const app = createApp({
-    webOrigin: 'http://127.0.0.1:5173',
-    checkDb: async () => db,
+    sql: fakeSql(db),
+    verifyToken: async () => {
+      throw new Error('invalid');
+    },
+    mailer: new ConsoleMailer(() => {}),
+    appBaseUrl: 'http://127.0.0.1:5173',
+    inviteTtlDays: 14,
     log: (l) => lines.push(l),
   });
   return { app, lines };
@@ -20,25 +31,19 @@ describe('api shell', () => {
   });
 
   it('health returns 503 when db is down', async () => {
-    const res = await make(false).app.request('/health');
-    expect(res.status).toBe(503);
+    expect((await make(false).app.request('/health')).status).toBe(503);
   });
 
-  it('validates bodies with zod and returns 400 with a code', async () => {
+  it('write routes need a valid sign-in', async () => {
     const { app } = make();
-    const bad = await app.request('/v1/_echo', {
+    const none = await app.request('/v1/projects', { method: 'POST', body: '{}' });
+    expect(none.status).toBe(401);
+    const bad = await app.request('/v1/projects', {
       method: 'POST',
-      body: JSON.stringify({ message: '' }),
+      body: '{}',
+      headers: { Authorization: 'Bearer x' },
     });
-    expect(bad.status).toBe(400);
-    expect(await bad.json()).toMatchObject({ error: { code: 'validation_failed' } });
-    const notJson = await app.request('/v1/_echo', { method: 'POST', body: 'x' });
-    expect(await notJson.json()).toMatchObject({ error: { code: 'invalid_json' } });
-    const ok = await app.request('/v1/_echo', {
-      method: 'POST',
-      body: JSON.stringify({ message: 'hi' }),
-    });
-    expect(await ok.json()).toEqual({ message: 'hi' });
+    expect(await bad.json()).toMatchObject({ error: { code: 'unauthenticated' } });
   });
 
   it('unknown routes are 404 with the standard error shape', async () => {

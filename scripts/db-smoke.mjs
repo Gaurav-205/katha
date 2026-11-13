@@ -4,7 +4,11 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const container = process.env.SUPABASE_DB_CONTAINER ?? 'supabase_db_katha';
-const sql = readFileSync('supabase/tests/rls_and_queue_smoke.sql', 'utf8');
+// The SQL assumes an empty jobs table. Clear it inside the script's own transaction (rolled back at the end).
+const sql = readFileSync('supabase/tests/rls_and_queue_smoke.sql', 'utf8').replace(
+  /^begin;$/m,
+  'begin;\ndelete from public.jobs;',
+);
 const run = spawnSync(
   'docker',
   ['exec', '-i', container, 'psql', '-U', 'postgres', '-At', '-F', '|'],

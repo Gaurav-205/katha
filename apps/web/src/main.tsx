@@ -3,10 +3,18 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Layout } from './App';
+import { SessionProvider, RequireMember } from './lib/session';
+import { BookHome } from './routes/BookHome';
+import { CreateBook } from './routes/CreateBook';
 import { Home } from './routes/Home';
-import { SignIn } from './routes/SignIn';
+import { Invite } from './routes/Invite';
 import { NotFound } from './routes/NotFound';
+import { People } from './routes/People';
+import { SignIn } from './routes/SignIn';
+import { Welcome } from './routes/Welcome';
 import './styles.css';
+
+const member = (el: React.ReactNode) => <RequireMember>{el}</RequireMember>;
 
 const router = createBrowserRouter([
   {
@@ -14,17 +22,26 @@ const router = createBrowserRouter([
     children: [
       { path: '/', element: <Home /> },
       { path: '/sign-in', element: <SignIn /> },
+      { path: '/welcome', element: <Welcome /> },
+      { path: '/invite', element: <Invite /> },
+      { path: '/books/new', element: member(<CreateBook />) },
+      { path: '/books/:pid', element: member(<BookHome />) },
+      { path: '/books/:pid/people', element: member(<People />) },
       { path: '*', element: <NotFound /> },
     ],
   },
 ]);
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } },
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <SessionProvider>
+        <RouterProvider router={router} />
+      </SessionProvider>
     </QueryClientProvider>
   </StrictMode>,
 );
