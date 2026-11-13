@@ -20,12 +20,19 @@ export interface TextModel {
   complete(req: TextModelRequest): Promise<TextModelResult>;
 }
 
-/** Returns canned responses keyed by promptId. Unknown ids throw, so tests never pass by accident. */
+/**
+ * Returns canned responses: a map keyed by promptId, or a function of the request (for per-input fixtures).
+ * Unknown ids throw, so tests never pass by accident.
+ */
 export class MockTextModel implements TextModel {
-  constructor(private readonly fixtures: Record<string, string> = {}) {}
+  constructor(
+    private readonly fixtures:
+      Record<string, string> | ((req: TextModelRequest) => string | undefined) = {},
+  ) {}
 
   async complete(req: TextModelRequest): Promise<TextModelResult> {
-    const text = this.fixtures[req.promptId];
+    const text =
+      typeof this.fixtures === 'function' ? this.fixtures(req) : this.fixtures[req.promptId];
     if (text === undefined) throw new Error(`MockTextModel: no fixture for ${req.promptId}`);
     return {
       provider: 'mock',

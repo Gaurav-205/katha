@@ -14,6 +14,7 @@ const app = createApp({
   store: s3StoreFromEnv(env),
   appBaseUrl: env.APP_BASE_URL,
   inviteTtlDays: env.INVITE_TTL_DAYS,
+  textModelId: `${env.AI_TEXT_PROVIDER}/${env.AI_TEXT_MODEL || 'default'}`,
   log: console.log,
 });
 

@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { MockTranscriber } from '@storybook/shared';
+import { MockTextModel, MockTranscriber } from '@storybook/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { handlers } from '../../worker/src/handlers';
 import { toSpeechFlac } from '../../worker/src/media/ffmpeg';
@@ -19,6 +19,7 @@ const run = (workerId = 'w-m3') =>
   runOnce({
     queue,
     transcriber,
+    textModel: new MockTextModel(),
     sql: h.sql,
     store: h.store,
     handlers,
@@ -142,6 +143,7 @@ describe('transcription', () => {
       store: h.store,
       queue,
       transcriber: new MockTranscriber(50),
+      textModel: new MockTextModel(),
     };
     await h.sql`delete from public.transcripts where asset_id = ${assetId}`;
     await Promise.all([
@@ -174,6 +176,7 @@ describe('transcription', () => {
       store: h.store,
       queue,
       transcriber,
+      textModel: new MockTextModel(),
     });
     await new Promise((r) => setTimeout(r, 1300));
     expect(await run('w-rescue')).toBe(true);

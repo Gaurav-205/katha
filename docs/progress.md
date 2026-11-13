@@ -4,8 +4,8 @@ Claude Code updates this file at the end of every session. Newest entry first.
 
 ## Current state
 
-- Current milestone: M3 — Transcription and corrections (done, awaiting founder review)
-- Next milestone: M4 — Claims, timeline and questions. **Build plan says hold M4–M6 until Gate 1 (people have paid).**
+- Current milestone: M4 — Claims, timeline and questions (done, awaiting founder review). Founder chose to build past Gate 1 (decisions.md, 2026-11-14).
+- Next milestone: M5 — Outline
 - Blocked by: nothing for local work. TBD-12 (email provider) before invites go to production.
 
 ## Milestone status
@@ -16,7 +16,7 @@ Claude Code updates this file at the end of every session. Newest entry first.
 | M1 Accounts, projects, invitations | done | 2026-11-14 | Awaiting founder review and `/verify M1` |
 | M2 Memories and uploads | done | 2026-11-14 | Awaiting founder review and `/verify M2` |
 | M3 Transcription and corrections | done | 2026-11-14 | Mock transcriber only (TBD-06). Awaiting `/verify M3` |
-| M4 Claims, timeline, questions | not started | | |
+| M4 Claims, timeline, questions | done | 2026-11-14 | Mock text model only (no real model call yet). Awaiting `/verify M4` |
 | M5 Outline | not started | | |
 | M6 Chapters and review | not started | | |
 | M7 Audio tracks | not started | | |
@@ -39,6 +39,8 @@ Claude Code updates this file at the end of every session. Newest entry first.
 - The worker reads a whole file into memory to hash it (max 100 MB). Fine for one worker; stream it if memory gets tight.
 - Transcripts: editors can correct through the API, but the read-only memory view has no correct button yet (speakers have the full UI). Organisers can read, not correct (per architecture).
 - Real transcription provider not chosen (TBD-06); see `docs/transcription-providers.md`.
+- Claims: extraction runs with `SentenceMockTextModel` locally (one claim per sentence) and fixture `MockTextModel` in tests. No `AnthropicTextModel` yet: the founder asked to review `apps/worker/prompts/extract-claims.v1.md` before any real model call (TBD-07).
+- Conflict detection only compares `event` claims that share the same people. Duplicates with compatible dates stay separate until an editor merges them.
 - People in the story: add and list in the UI; the edit endpoint (`PATCH /v1/projects/:pid/people/:id`) exists but has no UI yet.
 - Console mailer logs only recipient and subject (bodies hold invite links). In dev, the organiser sees the link on screen once.
 - CI workflow (`.github/workflows/ci.yml`) is written but has not run: no GitHub remote yet.
@@ -54,6 +56,14 @@ Claude Code updates this file at the end of every session. Newest entry first.
 - Open questions for the founder:
 - Next step:
 -->
+
+### 2026-11-14 — M4 — Claims, timeline and questions
+- Built: prompt file `apps/worker/prompts/extract-claims.v1.md` (no-invention rules verbatim, JSON contract); shared zod contracts `packages/shared/src/ai.ts`; worker `generateJson` (parse + zod, one retry with the error, then permanent failure), `verifyClaims` (excerpt must be in the named source, ids only from input, quotes must be in the source, feelings need the author or a person named in the source, any date not found in someone's words → metadata-only → `unresolved`), `extract.claims` job (re-extraction replaces untouched claims; kept-out memories skipped; new people → `person_suggestions`), deterministic conflict detection (same people + similar words + non-overlapping dates or different places → one `disputed` claim holding both accounts, a neutral question to each author). Migration `20261114010000_claims_accounts.sql` (`claim_sources.account`, `claims.prompt_version`, `claims.origin_contribution_id`, `person_suggestions` with RLS). API: `POST /extract`, claim edit/approve/resolve/merge, person suggestion accept/ignore, question answer; every change audited and calls `invalidate_dependants`. Web screen 4 `/books/:pid/timeline`: questions for you first, facts grouped by year with "around …" date wording and status badges, sources and both accounts one tap away, editor tools (approve, resolve with the four options, edit, merge), suggestions.
+- How to try it: as organiser, open a book → Timeline and questions → Find facts in submitted memories. Resolving needs an editor: sign in as `staff@storybook.test` (code in Mailpit).
+- Tests added / passing: `pnpm test` 80/80 (new 5 M4 integration: fixture traps (bad excerpt, unknown person, unowned feeling dropped and logged; EXIF-only and ungrounded dates `unresolved`; suggestions), bad JSON retried once then failed, conflicting months → one disputed claim + two questions + RLS on questions + answer rules + resolution recorded + later edit invalidates an edition, single_account/merge/corroborate/suggestion accept, re-extraction and permissions). `pnpm test:e2e` 6/6 (new: two phones disagree on the month → disputed claim with both accounts → contributor answers → staff resolve with a wider date). Lint, typecheck clean.
+- Decisions taken: founder override of the Gate 1 timing (decisions.md).
+- Open questions for the founder: review `apps/worker/prompts/extract-claims.v1.md` before a real model is wired (TBD-07: provider/model and API key in `.env`).
+- Next step: M5 outline.
 
 ### 2026-11-14 — M3 — Transcription and corrections
 - Built: worker `audio.transcode` (FFmpeg → bit-exact 16 kHz mono FLAC as a derived asset; original untouched) and `transcribe` (Transcriber interface, `MockTranscriber` makes one segment per 4 s; hints = people names/aliases + places from submitted memories and the speaker's own). Accepted recordings flow verify → transcode → transcribe automatically. Migration `20261114000000_transcript_history.sql`: unique transcript per (recording, provider, model) and `transcript_segment_edits` history with RLS matching the segment. API: `PATCH /transcripts/:tid/segments/:sid` (speaker or editor/staff; updates `text` only; version → 409; history row; resets confirmation; `invalidate_dependants`), `POST /transcripts/:tid/confirm` (speaker only). Web: recording with transcript, ▶ per segment plays exactly its time range, uncertain words highlighted, Correct (markers removed in the editor), "Corrected N times" history with the original words, Confirm my transcript. Fix found by the e2e test: browsers label `.webm` voice notes as `video/webm`, which the screen refused; now mapped (`declaredAudioType`), the worker still rejects real video.

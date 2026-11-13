@@ -2,7 +2,7 @@
 
 A private, mobile-first web app where a group of friends contributes photos, voice notes and written memories, which become a printed six-chapter book with the original voices playable from it.
 
-Status: **M3 Transcription and corrections** done (M0–M3 = everything the build plan says to build before Gate 1). See `docs/progress.md`.
+Status: **M4 Claims, timeline and questions** done. See `docs/progress.md`.
 
 ## Setup (macOS)
 

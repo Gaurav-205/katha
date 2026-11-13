@@ -12,6 +12,7 @@ import { Memory, NewMemory } from './routes/Memory';
 import { NotFound } from './routes/NotFound';
 import { People } from './routes/People';
 import { SignIn } from './routes/SignIn';
+import { Timeline } from './routes/Timeline';
 import { Welcome } from './routes/Welcome';
 import './styles.css';
 
@@ -28,6 +29,7 @@ const router = createBrowserRouter([
       { path: '/books/new', element: member(<CreateBook />) },
       { path: '/books/:pid', element: member(<BookHome />) },
       { path: '/books/:pid/people', element: member(<People />) },
+      { path: '/books/:pid/timeline', element: member(<Timeline />) },
       { path: '/books/:pid/memories/new', element: member(<NewMemory />) },
       { path: '/books/:pid/memories/:cid', element: member(<Memory />) },
       { path: '*', element: <NotFound /> },

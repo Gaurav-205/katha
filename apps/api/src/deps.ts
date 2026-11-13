@@ -17,6 +17,8 @@ export interface Deps {
   /** Web app origin, used for CORS and invite links. */
   appBaseUrl: string;
   inviteTtlDays: number;
+  /** "provider/model" of the text model the worker uses; part of AI job idempotency keys. */
+  textModelId: string;
   log: (line: string) => void;
 }
 

@@ -24,6 +24,7 @@ export function createHarness() {
     store,
     appBaseUrl: 'http://127.0.0.1:5173',
     inviteTtlDays: 14,
+    textModelId: 'mock/default',
     log: () => {},
   });
   const admin = createClient(url, secret, { auth: { persistSession: false } });

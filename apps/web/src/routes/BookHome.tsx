@@ -50,6 +50,9 @@ export function BookHome() {
       ) : (
         <p>This book is not collecting new memories right now.</p>
       )}
+      <p>
+        <Link to={`/books/${b.id}/timeline`}>Timeline and questions</Link>
+      </p>
       <Memories pid={b.id} manages={manages} />
       {manages && (
         <p>

@@ -31,6 +31,9 @@ export const apiEnvSchema = z.object({
   INVITE_TTL_DAYS: z.coerce.number().int().positive().default(14),
   EMAIL_PROVIDER: z.enum(['console']).default('console'),
   PAYMENT_PROVIDER: z.enum(['mock']).default('mock'),
+  /** Part of AI job idempotency keys, so switching model re-runs work. */
+  AI_TEXT_PROVIDER: z.enum(['mock', 'anthropic']).default('mock'),
+  AI_TEXT_MODEL: z.string().default(''),
   ...storageEnv,
 });
 

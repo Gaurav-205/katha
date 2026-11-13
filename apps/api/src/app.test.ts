@@ -18,6 +18,7 @@ const make = (db = true) => {
     store: new MemoryObjectStore(),
     appBaseUrl: 'http://127.0.0.1:5173',
     inviteTtlDays: 14,
+    textModelId: 'mock/default',
     log: (l) => lines.push(l),
   });
   return { app, lines };

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import postgres from 'postgres';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { handlers, PermanentJobError } from './handlers';
-import { MemoryObjectStore, MockTranscriber } from '@storybook/shared';
+import { MemoryObjectStore, MockTextModel, MockTranscriber } from '@storybook/shared';
 import { createQueue } from './queue';
 import { runOnce } from './runner';
 
@@ -40,6 +40,7 @@ describe('worker queue loop', () => {
       await runOnce({
         queue,
         transcriber: new MockTranscriber(),
+        textModel: new MockTextModel(),
         sql,
         store,
         handlers,
@@ -53,6 +54,7 @@ describe('worker queue loop', () => {
       await runOnce({
         queue,
         transcriber: new MockTranscriber(),
+        textModel: new MockTextModel(),
         sql,
         store,
         handlers,
@@ -73,6 +75,7 @@ describe('worker queue loop', () => {
     await runOnce({
       queue,
       transcriber: new MockTranscriber(),
+      textModel: new MockTextModel(),
       sql,
       store,
       handlers: flaky,
@@ -92,6 +95,7 @@ describe('worker queue loop', () => {
     await runOnce({
       queue,
       transcriber: new MockTranscriber(),
+      textModel: new MockTextModel(),
       sql,
       store,
       handlers: broken,
@@ -111,6 +115,7 @@ describe('worker queue loop', () => {
       await runOnce({
         queue,
         transcriber: new MockTranscriber(),
+        textModel: new MockTextModel(),
         sql,
         store,
         handlers,
@@ -124,6 +129,7 @@ describe('worker queue loop', () => {
       await runOnce({
         queue,
         transcriber: new MockTranscriber(),
+        textModel: new MockTextModel(),
         sql,
         store,
         handlers,
@@ -165,6 +171,7 @@ describe('worker queue loop', () => {
         await runOnce({
           queue,
           transcriber: new MockTranscriber(),
+          textModel: new MockTextModel(),
           sql,
           store,
           handlers,

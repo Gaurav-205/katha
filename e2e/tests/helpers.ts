@@ -31,7 +31,13 @@ export async function signInWithCode(page: Page, email: string, name: string) {
   await page.getByRole('button', { name: 'Email me a code' }).click();
   await page.getByLabel('6-digit code').fill(await latestCode(email, sentAt));
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
+  // Seeded users have already confirmed 18+; new users see the welcome step.
+  const welcome = page.getByRole('heading', { name: 'Welcome' });
+  const isNew = await welcome.waitFor({ timeout: 4000 }).then(
+    () => true,
+    () => false,
+  );
+  if (!isNew) return;
   await page.getByLabel('What should the group call you?').fill(name);
   await page.getByLabel('I am 18 or older').check();
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -51,6 +57,7 @@ export async function createBookAndInvite(
   await page.getByRole('button', { name: 'Create book' }).click();
   await page.getByLabel('Invite by email').fill(inviteEmail);
   await page.getByRole('button', { name: 'Invite', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: inviteEmail })).toBeVisible();
   return page.getByTestId('invite-link').inputValue();
 }
 
@@ -67,4 +74,21 @@ export async function fakeMicrophone(ctx: BrowserContext) {
       return dest.stream;
     };
   });
+}
+
+/** A contributor joins by link and submits one written memory. */
+export async function joinAndSubmit(
+  page: Page,
+  link: string,
+  email: string,
+  name: string,
+  memory: string,
+) {
+  await page.goto(link);
+  await signInWithCode(page, email, name);
+  await page.getByRole('link', { name: 'Add a memory' }).click();
+  await page.getByLabel('Write it down').fill(memory);
+  await expect(page.getByTestId('save-status')).toContainText('Saved', { timeout: 10_000 });
+  await page.getByRole('button', { name: 'Submit' }).click();
+  await expect(page.getByText('The organiser can see this memory now.')).toBeVisible();
 }

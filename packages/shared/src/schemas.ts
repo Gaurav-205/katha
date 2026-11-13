@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PROJECT_STATUSES } from './enums';
+import { CLAIM_RESOLUTIONS, CLAIM_TYPES, DATE_PRECISIONS, PROJECT_STATUSES } from './enums';
 import { DECLARED_TYPES, MAX_BYTES, UPLOAD_KINDS } from './media';
 
 const text = (max: number) => z.string().trim().max(max);
@@ -127,6 +127,56 @@ export const segmentCorrectionSchema = z.object({
     .min(1, 'A segment cannot be empty. Use the original words if unsure.')
     .max(5000),
   version: z.number().int().positive(),
+});
+
+const version = z.number().int().positive();
+const optDate = isoDate.nullable().optional();
+
+export const claimUpdateSchema = z.object({
+  statement: text(500).min(1).optional(),
+  type: z.enum(CLAIM_TYPES).optional(),
+  dateText: text(80).optional(),
+  dateStart: optDate,
+  dateEnd: optDate,
+  datePrecision: z.enum(DATE_PRECISIONS).optional(),
+  location: text(200).optional(),
+  version,
+});
+
+export const claimApproveSchema = z.object({ version });
+
+export const claimResolveSchema = z
+  .object({
+    resolution: z.enum(CLAIM_RESOLUTIONS),
+    note: text(500).default(''),
+    /** single_account: the source whose account is kept */
+    keepSourceId: z.uuid().optional(),
+    /** approximate: the wider date the group agreed */
+    dateText: text(80).optional(),
+    dateStart: optDate,
+    dateEnd: optDate,
+    datePrecision: z.enum(DATE_PRECISIONS).optional(),
+    version,
+  })
+  .superRefine((v, ctx) => {
+    if (v.resolution === 'single_account' && !v.keepSourceId)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['keepSourceId'],
+        message: 'Choose whose account to keep.',
+      });
+    if (v.resolution === 'approximate' && !v.dateText)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['dateText'],
+        message: 'Write the wider date, e.g. "late summer 2019".',
+      });
+  });
+
+export const claimMergeSchema = z.object({ otherClaimId: z.uuid(), version });
+
+export const questionAnswerSchema = z.object({
+  answer: text(2000).min(1, 'Write an answer, or say you do not remember.'),
 });
 
 export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;

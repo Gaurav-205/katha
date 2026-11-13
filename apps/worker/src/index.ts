@@ -4,6 +4,7 @@ import { s3StoreFromEnv } from '@storybook/shared/s3';
 import { createQueue } from './queue';
 import { handlers } from './handlers';
 import { runOnce } from './runner';
+import { SentenceMockTextModel } from './ai/sentence-mock';
 
 const env = parseEnv(workerEnvSchema, process.env);
 const sql = postgres(env.DATABASE_URL, { max: 3 });
@@ -11,6 +12,8 @@ const queue = createQueue(sql);
 const store = s3StoreFromEnv(env);
 // TBD-06: only the mock exists until a provider is chosen; add a case here per provider.
 const transcriber = new MockTranscriber(env.TRANSCRIBE_MOCK_DELAY_MS);
+// TBD-07: AnthropicTextModel comes after the founder reviews prompts/extract-claims.v1.md.
+const textModel = new SentenceMockTextModel();
 let stopping = false;
 
 for (const sig of ['SIGINT', 'SIGTERM'] as const) {
@@ -28,6 +31,7 @@ while (!stopping) {
       sql,
       store,
       transcriber,
+      textModel,
       handlers,
       workerId: env.WORKER_ID,
       leaseSeconds: env.WORKER_LEASE_SECONDS,

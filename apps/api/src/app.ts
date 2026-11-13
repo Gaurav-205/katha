@@ -3,6 +3,7 @@ import { cors } from 'hono/cors';
 import { requestId } from 'hono/request-id';
 import { ApiError } from './lib/errors';
 import { assetRoutes } from './routes/assets';
+import { claimRoutes } from './routes/claims';
 import { contributionRoutes } from './routes/contributions';
 import { invitationRoutes } from './routes/invitations';
 import { memberRoutes } from './routes/members';
@@ -39,6 +40,7 @@ export function createApp(deps: Deps) {
   app.route('/', contributionRoutes);
   app.route('/', assetRoutes);
   app.route('/', transcriptRoutes);
+  app.route('/', claimRoutes);
 
   app.notFound((c) =>
     c.json({ error: { code: 'not_found', message: 'We could not find that.' } }, 404),

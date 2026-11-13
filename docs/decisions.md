@@ -44,6 +44,7 @@ Source documents: the 24 September 2026 research and launch dossier (parts 1–5
 
 Add a dated line here whenever a TBD is resolved or a decision changes.
 
+- 2026-11-14 — Founder chose to build M4 onward before Gate 1 (build-plan timing table overridden; roadmap gates for the business still apply).
 - 2026-11-14 — TBD-14 resolved by the founder as D-13: invite email must match the signed-in email.
 - 2026-11-14 — TBD-14 added with a provisional default (invite email must match the signed-in email).
 - 2026-11-13 — File created from the dossier, the November update and the founder roadmap.
