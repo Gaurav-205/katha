@@ -4,8 +4,8 @@ Claude Code updates this file at the end of every session. Newest entry first.
 
 ## Current state
 
-- Current milestone: M6 — Chapters and review (done, awaiting founder review). Founder chose to build past Gate 1 (decisions.md, 2026-11-14).
-- Next milestone: M7 — Audio tracks
+- Current milestone: M7 — Audio tracks (done, awaiting founder review). Founder chose to build past Gate 1 (decisions.md, 2026-11-14).
+- Next milestone: M8 — Layout and proofs (needs printer spec; defaults from TBD-08/09 meanwhile)
 - Blocked by: nothing for local work. TBD-12 (email provider) before invites go to production.
 
 ## Milestone status
@@ -19,7 +19,7 @@ Claude Code updates this file at the end of every session. Newest entry first.
 | M4 Claims, timeline, questions | done | 2026-11-14 | Mock text model only (no real model call yet). Awaiting `/verify M4` |
 | M5 Outline | done | 2026-11-14 | Mock text model. Awaiting `/verify M5` |
 | M6 Chapters and review | done | 2026-11-14 | Mock text model; `pnpm eval` on fixture replies. Awaiting `/verify M6` |
-| M7 Audio tracks | not started | | |
+| M7 Audio tracks | done | 2026-11-14 | FFmpeg 9.0.2 pinned in notes; TBD-13 loudness default. Awaiting `/verify M7` |
 | M8 Layout and proofs | not started | | |
 | M9 Edition freeze and export | not started | | |
 | M10 Production, orders, delivery | not started | | |
@@ -73,6 +73,14 @@ Eval 2026-11-13: all checks passed (text model: mock, using fixture replies)
 - Open questions for the founder:
 - Next step:
 -->
+
+### 2026-11-14 — M7 — Audio tracks
+- Built: migration `20261114020000_voice_approval_checksum.sql` (`consents.target_sha256`). `packages/shared/src/audio.ts` (`AUDIO_SPEC` = TBD-13 default: −16 LUFS integrated, −1.5 dBTP, mono 44.1 kHz MP3 128 kbit/s, 40 ms fades; schemas). Worker `media/track.ts` (`makeTrack`: cut, gentle `afftdn` only if asked, fades, two-pass `loudnorm` with measured values, bit-exact MP3 without metadata, measures output LUFS) and `audio.process` job (new derived asset `track-<id>-v<version>.mp3`; records sha256, duration, measured LUFS, FFmpeg version in job output; stale versions skip). API `routes/tracks.ts`: create clip (editor/staff; chapter of approved outline; accepted recording from a submitted, not-kept-out memory; within the recording), trim (new version, clears processed file, `invalidate_dependants('audio_track')` marks the speaker's approval stale), speaker approve/reject bound to version + checksum (`publish_voice` consent). Web: "Audio for this chapter" on the chapter page: tracks with status, duration, LUFS, explicit players (book track and original to compare), trim, add clip from transcript segments, noise-reduction choice, speaker Approve my voice / Not this clip.
+- Determinism: same original + settings → identical MP3 bytes on FFmpeg 9.0.2 (Homebrew, macOS arm64). A different FFmpeg version may give different bytes; record the version (it is in each job's output) and re-process on upgrade.
+- How to try it: as a contributor add a memory with a voice note and submit; as staff on an approved outline's chapter page use "Add a clip"; as the contributor open the chapter and "Approve my voice".
+- Tests added / passing: `pnpm test` 103/103 (3 M7 integration with real FFmpeg and storage: separate normalised MP3 within ±1 LU of −16, duration, original bytes and row untouched, FFmpeg version recorded; same trim → same checksum, approval bound to checksum, trim change → consent stale and re-approval needed, stale version 409; drafts/kept-out/past-end/non-editor refused). `pnpm test:e2e` 7/7 (long flow now includes a voice-only memory → clip for chapter 1 → speaker approves). Lint, typecheck clean.
+- Open questions for the founder: listen on the real speaker module and confirm or change TBD-13.
+- Next step: M8 layout and proofs.
 
 ### 2026-11-14 — M6 — Chapters and review
 - Built: `packages/shared/src/chapter.ts` (contracts; `checkChapter`: links to this chapter's approved facts, capitalised names/numbers/months must be in linked facts or people, banned weather/inner-state words need a fact containing them, quotation marks only in remembered quotes with words from a quote fact, ±15% word budget). Prompts `chapter-draft.v1.md`, `chapter-check.v1.md`. Worker `chapter.draft` (links enforced inside validation; one credit reserved at enqueue, refunded on final failure; saves a draft revision, gap questions, queues the check) and `chapter.check` (deterministic + model check stored in `check_results`). API: draft (422 `no_credits`), revisions (new version per save, 409 with the latest text for reconcile, 422 for unlinked passages, invalidates reviews of the previous version), status (in_review needs a finished check with no high issue; approved needs no open sensitive objection), reviews (tied to the version in review), resolve objection, comments, `GET /blockers` (stub for the edition screen). Web screen 5 `/books/:pid/chapters/:eid`: passages with sources, check results inline, "About you" highlights and attributed quotes, approve/object (reason, sensitive), comments, version history, editor draft/edit/send/approve, reconcile view on 409. Invite page now explains the book before sign-in ("Sign in to join") instead of redirecting at once. Eval: `apps/worker/eval/` fixture project with the five traps; `pnpm eval` writes the "Latest eval" block in this file. Eval found and fixed a real gap: a feeling's owner must be named in the cited excerpt, not anywhere in the memory.

@@ -1,10 +1,28 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { createBookAndInvite, joinAndSubmit, signInWithCode, uniqueEmail } from './helpers';
+
+const voice = join(mkdtempSync(join(tmpdir(), 'sb-e2e-')), 'voice.webm');
+execFileSync('ffmpeg', [
+  '-v',
+  'error',
+  '-y',
+  '-f',
+  'lavfi',
+  '-i',
+  'sine=frequency=300:duration=9',
+  '-c:a',
+  'libopus',
+  voice,
+]);
 
 test('approved facts become a six-chapter outline; the organiser approves; a chapter is drafted, checked and reviewed; an edit needs approval again', async ({
   browser,
 }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const page = async () => (await browser.newContext()).newPage();
   const org = await page();
   const ashaEmail = uniqueEmail('asha');
@@ -16,6 +34,14 @@ test('approved facts become a six-chapter outline; the organiser approves; a cha
     (_, i) => `In ${2016 + i} we did thing number ${i + 1} together.`,
   ).join(' ');
   await joinAndSubmit(asha, link, ashaEmail, 'Asha', story);
+
+  // A second memory with only a voice note (for M7)
+  await asha.goto(bookUrl);
+  await asha.getByRole('link', { name: 'Add a memory' }).click();
+  await asha.getByText('Or upload a voice note').locator('input[type=file]').setInputFiles(voice);
+  await expect(asha.getByLabel('Transcript')).toBeVisible({ timeout: 30_000 });
+  await asha.getByRole('button', { name: 'Submit' }).click();
+  await expect(asha.getByText('The organiser can see this memory now.')).toBeVisible();
 
   await org.goto(bookUrl);
   org.once('dialog', (d) => d.accept());
@@ -71,6 +97,19 @@ test('approved facts become a six-chapter outline; the organiser approves; a cha
   await staff.getByRole('button', { name: 'Mark resolved' }).click();
   await staff.getByRole('button', { name: 'Approve chapter' }).click();
   await expect(staff.getByTestId('chapter-status')).toContainText('approved');
+
+  // M7: a clip for chapter 1, approved by the speaker
+  await staff.getByLabel('Recording').selectOption({ index: 1 });
+  await staff.getByLabel('To').selectOption({ index: 1 });
+  await staff.getByLabel('Gentle noise reduction').check();
+  await staff.getByRole('button', { name: 'Add clip' }).click();
+  await expect(staff.getByTestId('track')).toContainText('waiting for the speaker', {
+    timeout: 30_000,
+  });
+  await expect(staff.getByTestId('track')).toContainText('LUFS');
+  await asha.goto(chapterUrl);
+  await asha.getByRole('button', { name: 'Approve my voice' }).click();
+  await expect(asha.getByTestId('track')).toContainText('approved by the speaker');
 
   await org.goto(`${bookUrl}/outline`);
   await org.getByRole('button', { name: 'Edit' }).click();

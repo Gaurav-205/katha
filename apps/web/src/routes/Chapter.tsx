@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import type { CheckIssue, Passage } from '@storybook/shared';
+import { AudioTracks } from '../components/AudioTracks';
 import { apiFetch, ApiRequestError } from '../lib/api';
 import { useProfile, useSession } from '../lib/session';
 import { supabase } from '../lib/supabase';
@@ -466,6 +467,7 @@ export function Chapter() {
           </button>
         </div>
       )}
+      <AudioTracks pid={pid} eid={eid} editor={editor} me={me} />
       {revisions.length > 1 && (
         <details className="card">
           <summary>Version history ({revisions.length})</summary>

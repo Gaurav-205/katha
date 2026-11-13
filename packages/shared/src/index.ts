@@ -13,3 +13,4 @@ export * from './transcript';
 export * from './ai';
 export * from './outline';
 export * from './chapter';
+export * from './audio';

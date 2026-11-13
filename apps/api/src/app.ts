@@ -11,6 +11,7 @@ import { outlineRoutes } from './routes/outlines';
 import { memberRoutes } from './routes/members';
 import { meRoutes } from './routes/me';
 import { projectRoutes } from './routes/projects';
+import { trackRoutes } from './routes/tracks';
 import { transcriptRoutes } from './routes/transcripts';
 import type { Deps, Env } from './deps';
 
@@ -45,6 +46,7 @@ export function createApp(deps: Deps) {
   app.route('/', claimRoutes);
   app.route('/', outlineRoutes);
   app.route('/', chapterRoutes);
+  app.route('/', trackRoutes);
 
   app.notFound((c) =>
     c.json({ error: { code: 'not_found', message: 'We could not find that.' } }, 404),

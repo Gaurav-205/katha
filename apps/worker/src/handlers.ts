@@ -2,6 +2,7 @@ import type { Sql } from 'postgres';
 import type { ObjectStore, TextModel, Transcriber } from '@storybook/shared';
 import { assetPreview } from './jobs/asset-preview';
 import { assetVerify } from './jobs/asset-verify';
+import { audioProcess } from './jobs/audio-process';
 import { audioTranscode } from './jobs/audio-transcode';
 import { chapterCheck } from './jobs/chapter-check';
 import { chapterDraft } from './jobs/chapter-draft';
@@ -59,4 +60,5 @@ export const handlers: Record<string, JobHandler> = {
   'outline.propose': outlinePropose,
   'chapter.draft': chapterDraft,
   'chapter.check': chapterCheck,
+  'audio.process': audioProcess,
 };
