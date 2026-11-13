@@ -13,6 +13,7 @@ Do not load these all at once. Read the one(s) the current task needs:
 - `docs/architecture.md` — stack, folders, API, storage, jobs, security.
 - `docs/ai-pipeline.md` — transcription, claims, outline, chapter drafting, the no-invention rules, prompt and JSON contracts.
 - `docs/decisions.md` — settled decisions and open TBDs. Never silently decide a TBD.
+- `docs/transcription-providers.md` — TBD-06 research (Sarvam, Deepgram, ElevenLabs) and test plan.
 - `docs/progress.md` — what is done, what is next, known issues. Update it at the end of every session.
 - `supabase/migrations/` — the schema is the source of truth for data shapes.
 

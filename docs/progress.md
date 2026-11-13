@@ -4,8 +4,8 @@ Claude Code updates this file at the end of every session. Newest entry first.
 
 ## Current state
 
-- Current milestone: M2 — Memories and uploads (done, awaiting founder review)
-- Next milestone: M3 — Transcription and corrections
+- Current milestone: M3 — Transcription and corrections (done, awaiting founder review)
+- Next milestone: M4 — Claims, timeline and questions. **Build plan says hold M4–M6 until Gate 1 (people have paid).**
 - Blocked by: nothing for local work. TBD-12 (email provider) before invites go to production.
 
 ## Milestone status
@@ -15,7 +15,7 @@ Claude Code updates this file at the end of every session. Newest entry first.
 | M0 Foundations | done | 2026-11-14 | Awaiting founder review and `/verify M0` |
 | M1 Accounts, projects, invitations | done | 2026-11-14 | Awaiting founder review and `/verify M1` |
 | M2 Memories and uploads | done | 2026-11-14 | Awaiting founder review and `/verify M2` |
-| M3 Transcription and corrections | not started | | |
+| M3 Transcription and corrections | done | 2026-11-14 | Mock transcriber only (TBD-06). Awaiting `/verify M3` |
 | M4 Claims, timeline, questions | not started | | |
 | M5 Outline | not started | | |
 | M6 Chapters and review | not started | | |
@@ -37,6 +37,8 @@ Claude Code updates this file at the end of every session. Newest entry first.
 - Playwright replaces the microphone with a Web Audio tone: Chromium's fake device hangs on macOS behind the system microphone permission.
 - HEIC photos are not accepted (iPhones usually convert to JPEG when picking from the browser).
 - The worker reads a whole file into memory to hash it (max 100 MB). Fine for one worker; stream it if memory gets tight.
+- Transcripts: editors can correct through the API, but the read-only memory view has no correct button yet (speakers have the full UI). Organisers can read, not correct (per architecture).
+- Real transcription provider not chosen (TBD-06); see `docs/transcription-providers.md`.
 - People in the story: add and list in the UI; the edit endpoint (`PATCH /v1/projects/:pid/people/:id`) exists but has no UI yet.
 - Console mailer logs only recipient and subject (bodies hold invite links). In dev, the organiser sees the link on screen once.
 - CI workflow (`.github/workflows/ci.yml`) is written but has not run: no GitHub remote yet.
@@ -52,6 +54,15 @@ Claude Code updates this file at the end of every session. Newest entry first.
 - Open questions for the founder:
 - Next step:
 -->
+
+### 2026-11-14 — M3 — Transcription and corrections
+- Built: worker `audio.transcode` (FFmpeg → bit-exact 16 kHz mono FLAC as a derived asset; original untouched) and `transcribe` (Transcriber interface, `MockTranscriber` makes one segment per 4 s; hints = people names/aliases + places from submitted memories and the speaker's own). Accepted recordings flow verify → transcode → transcribe automatically. Migration `20261114000000_transcript_history.sql`: unique transcript per (recording, provider, model) and `transcript_segment_edits` history with RLS matching the segment. API: `PATCH /transcripts/:tid/segments/:sid` (speaker or editor/staff; updates `text` only; version → 409; history row; resets confirmation; `invalidate_dependants`), `POST /transcripts/:tid/confirm` (speaker only). Web: recording with transcript, ▶ per segment plays exactly its time range, uncertain words highlighted, Correct (markers removed in the editor), "Corrected N times" history with the original words, Confirm my transcript. Fix found by the e2e test: browsers label `.webm` voice notes as `video/webm`, which the screen refused; now mapped (`declaredAudioType`), the worker still rejects real video.
+- Research: `docs/transcription-providers.md` compares Sarvam, Deepgram and ElevenLabs (price, hints, Hindi/Hinglish, retention, training), with unverified items marked and a test plan for TBD-06. Not integrated.
+- How to try it: `pnpm dev`; in a book, add a person (e.g. Arjun) on People; add a memory; record or upload a voice note; the transcript appears in a few seconds under the player.
+- Tests added / passing: `pnpm test` 75/75 (new: transcript helpers, mock transcriber, `declaredAudioType`; 8 M3 integration: speech copy + segments cover the recording + hints marked, deterministic FLAC, 3 concurrent runs + re-run → one transcript, worker dies after saving → retry finishes with one transcript, correction updates text only + history + 409, draft transcript private, after submit others read but only speaker/editor correct, confirm rules, outsiders 404 + audit). `pnpm test:e2e` 5/5 (new: upload 9 s voice note on phone → highlights → segment 0:04–0:08 plays and stops at 8 s → correct → history → confirm). Lint, typecheck clean.
+- Decisions taken: none on TBDs. Transcription runs on drafts too, so speakers can fix words before submitting.
+- Open questions for the founder: TBD-06 provider (run the test plan in the note); TBD-03 launch language. Build plan holds M4–M6 until Gate 1 — confirm whether to continue.
+- Next step: `/verify M3`. Then either pause app work for Gate 1, or start M4 if you decide to.
 
 ### 2026-11-14 — M2 — Memories and uploads
 - Built: contributions API (create with client-chosen id = safe retry; autosave PATCH with version → 409; submit needs text or one accepted file; edits after submit call `invalidate_dependants`). Uploads: `POST /uploads` creates a `pending_upload` asset and a presigned PUT with the exact byte size signed; `upload-url` re-signs the same asset for retries; `complete` takes the browser's SHA-256 and enqueues `asset.verify`; `DELETE` marks removed; `GET …/url` gives 5-minute links after the same `can_see_asset` check RLS uses. S3 adapter `@storybook/shared/s3` (Supabase Storage locally, R2 later). Worker: `asset.verify` (exists, size, SHA-256, real type from bytes via `file-type`, photo size + EXIF date via `sharp`/`exifr`, audio duration via `ffprobe`) → `ingested` or `rejected` with a reason; `asset.preview` (WebP ≤1600 px, metadata stripped, derived asset). Web screen 3: one photo + one memory first, recorder (record, play, re-record), voice-note upload, text, optional details with "I don't remember", "Keep this out of the book", autosave to the device first (survives reload and offline), upload progress with Try again, submit; organiser reads submitted memories; book home lists memories.
