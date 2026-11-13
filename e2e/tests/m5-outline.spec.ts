@@ -120,4 +120,14 @@ test('approved facts become a six-chapter outline; the organiser approves; a cha
     'Version 2 · Needs the organiser’s approval',
   );
   await expect(org.locator('.episode').nth(1)).toContainText('How it started');
+
+  // M8: whole-book screen proof
+  await org.goto(`${bookUrl}/proof`);
+  await expect(org.getByTestId('proof-summary')).toContainText('pages · 8 × 8 in');
+  const proof = org.frameLocator('iframe[title="Book proof"]');
+  await expect(proof.locator('.page-chapter-opener')).toHaveCount(6);
+  await expect(proof.locator('.page-chapter-opener').first()).toContainText(
+    'Press 1 to hear this chapter',
+  );
+  expect((await proof.locator('.page').count()) % 4).toBe(0);
 });

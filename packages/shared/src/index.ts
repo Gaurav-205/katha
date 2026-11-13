@@ -14,3 +14,6 @@ export * from './ai';
 export * from './outline';
 export * from './chapter';
 export * from './audio';
+export * from './theme';
+export * from './layout';
+export * from './render-html';

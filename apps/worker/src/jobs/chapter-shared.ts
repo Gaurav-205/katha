@@ -3,8 +3,11 @@ import type { CheckClaim } from '@storybook/shared';
 
 export const DRAFT_PROMPT_ID = 'chapter-draft.v1';
 export const CHECK_PROMPT_ID = 'chapter-check.v1';
-/** Until the theme config (M8) gives one per page template. */
-export const DEFAULT_WORD_BUDGET = 400;
+import { CLASSIC_V1 } from '@storybook/shared';
+
+/** From the theme config (classic@1, the only pilot theme, TBD-04). */
+export const DEFAULT_WORD_BUDGET = CLASSIC_V1.chapterWordBudget;
+export const VOICE = CLASSIC_V1.voice;
 
 export interface EpisodeContext {
   episodeId: string;

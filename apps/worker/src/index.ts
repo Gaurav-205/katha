@@ -4,6 +4,7 @@ import { s3StoreFromEnv } from '@storybook/shared/s3';
 import { createQueue } from './queue';
 import { handlers } from './handlers';
 import { runOnce } from './runner';
+import { closePdfBrowser } from './media/pdf';
 import { SentenceMockTextModel } from './ai/sentence-mock';
 
 const env = parseEnv(workerEnvSchema, process.env);
@@ -42,4 +43,5 @@ while (!stopping) {
     await new Promise((r) => setTimeout(r, env.WORKER_POLL_MS * 5));
   }
 }
+await closePdfBrowser();
 await sql.end();

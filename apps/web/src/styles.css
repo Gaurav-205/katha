@@ -450,3 +450,11 @@ fieldset {
 .passage.flagged {
   border-left-color: #b42318;
 }
+
+.proof-frame {
+  width: 100%;
+  height: 80vh;
+  border: 1px solid var(--muted);
+  border-radius: 12px;
+  background: #e7e2da;
+}

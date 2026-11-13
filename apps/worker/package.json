@@ -12,6 +12,7 @@
     "@storybook/shared": "workspace:*",
     "exifr": "^7.1.3",
     "file-type": "^22.3.0",
+    "playwright-core": "^1.65.0",
     "postgres": "^4.1.1",
     "sharp": "^0.35.5",
     "zod": "^4.6.7"

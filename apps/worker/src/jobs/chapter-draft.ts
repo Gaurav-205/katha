@@ -3,7 +3,7 @@ import { generateJson } from '../ai/generate-json';
 import { loadPrompt } from '../ai/prompts';
 import type { JobHandler } from '../handlers';
 import { PermanentJobError } from '../handlers';
-import { DEFAULT_WORD_BUDGET, DRAFT_PROMPT_ID, loadEpisode } from './chapter-shared';
+import { DEFAULT_WORD_BUDGET, DRAFT_PROMPT_ID, loadEpisode, VOICE } from './chapter-shared';
 
 /**
  * Drafts one chapter from its approved claims only. The server, not the model, enforces that every passage links
@@ -19,12 +19,7 @@ export const chapterDraft: JobHandler = async (job, ctx) => {
     episode: { title: episode.title, summary: episode.summary },
     claims: episode.claims,
     people: episode.people,
-    voice: {
-      viewpoint: 'third person, the group as "they"',
-      formality: 'warm and plain',
-      humour: 'only if a claim is funny',
-      readingLevel: 'easy',
-    },
+    voice: VOICE,
     wordBudget: DEFAULT_WORD_BUDGET,
   };
   const schema = chapterDraftOutputSchema.superRefine((v, c) => {

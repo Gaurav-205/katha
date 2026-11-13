@@ -8,6 +8,7 @@ import { chapterCheck } from './jobs/chapter-check';
 import { chapterDraft } from './jobs/chapter-draft';
 import { extractClaims } from './jobs/extract-claims';
 import { outlinePropose } from './jobs/outline-propose';
+import { renderPrint } from './jobs/render-print';
 import { transcribe } from './jobs/transcribe';
 import type { JobRow, Queue } from './queue';
 
@@ -61,4 +62,5 @@ export const handlers: Record<string, JobHandler> = {
   'chapter.draft': chapterDraft,
   'chapter.check': chapterCheck,
   'audio.process': audioProcess,
+  'render.print': renderPrint,
 };

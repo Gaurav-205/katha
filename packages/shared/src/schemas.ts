@@ -179,6 +179,16 @@ export const questionAnswerSchema = z.object({
   answer: text(2000).min(1, 'Write an answer, or say you do not remember.'),
 });
 
+export const photoDecisionSchema = z
+  .object({
+    decision: z.enum(['smaller', 'replace', 'accept', 'exclude']),
+    note: z.string().trim().max(300).default(''),
+  })
+  .refine((v) => v.decision !== 'accept' || v.note.length > 0, {
+    path: ['note'],
+    message: 'Say why the low resolution is acceptable.',
+  });
+
 export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;
 export type ProjectCreate = z.input<typeof projectCreateSchema>;
 export type ProjectUpdate = z.input<typeof projectUpdateSchema>;

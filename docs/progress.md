@@ -4,8 +4,8 @@ Claude Code updates this file at the end of every session. Newest entry first.
 
 ## Current state
 
-- Current milestone: M7 — Audio tracks (done, awaiting founder review). Founder chose to build past Gate 1 (decisions.md, 2026-11-14).
-- Next milestone: M8 — Layout and proofs (needs printer spec; defaults from TBD-08/09 meanwhile)
+- Current milestone: M8 — Layout and proofs (done, awaiting founder review). Founder chose to build past Gate 1 (decisions.md, 2026-11-14).
+- Next milestone: M9 — Edition freeze and export
 - Blocked by: nothing for local work. TBD-12 (email provider) before invites go to production.
 
 ## Milestone status
@@ -20,7 +20,7 @@ Claude Code updates this file at the end of every session. Newest entry first.
 | M5 Outline | done | 2026-11-14 | Mock text model. Awaiting `/verify M5` |
 | M6 Chapters and review | done | 2026-11-14 | Mock text model; `pnpm eval` on fixture replies. Awaiting `/verify M6` |
 | M7 Audio tracks | done | 2026-11-14 | FFmpeg 9.0.2 pinned in notes; TBD-13 loudness default. Awaiting `/verify M7` |
-| M8 Layout and proofs | not started | | |
+| M8 Layout and proofs | done | 2026-11-14 | TBD-08/09 defaults; PDFs intermediate until printer preflight. Awaiting `/verify M8` |
 | M9 Edition freeze and export | not started | | |
 | M10 Production, orders, delivery | not started | | |
 | M11 Hardening | not started | | |
@@ -73,6 +73,13 @@ Eval 2026-11-13: all checks passed (text model: mock, using fixture replies)
 - Open questions for the founder:
 - Next step:
 -->
+
+### 2026-11-14 — M8 — Layout and proofs
+- Built: `packages/shared/src/theme.ts` (`classic@1` theme as versioned config: fonts, size, words per page, photo slots, 200 ppi minimum, narrative voice, chapter word budget, audio cue "Press N to hear this chapter"; `DEFAULT_PRINT_SPEC` = TBD-08/09 defaults 8 × 8 in, 3 mm bleed, 12.7 mm safe area, page multiple 4, placeholder spine 0.06 mm/page). `layout.ts` (`layoutBook`: title page, per chapter an opener with its button number, text pages split between passages, photo pages; effective resolution = pixels ÷ placed inches; low-resolution photos without a decision are held back and reported; blank pages pad to the multiple). `render-html.ts` (one deterministic HTML document: `print` with exact trim + bleed page boxes, `screen` scaled to the viewer with a proof banner; cover with back, spine, front). Server entry `@storybook/shared/book` (`loadBook` from the approved outline, pluggable photo source). Migration `20261114030000_photo_decisions.sql` (smaller / replace / accept-with-note / exclude, RLS). Worker `render.print` (Chromium via `playwright-core` prints interior + cover PDFs; refuses unapproved chapters and undecided low-res photos; `normalisePdf` fixes CreationDate/ModDate so the same content gives byte-identical PDFs; stored as `render` assets). API `GET /book`, `POST /photos/:aid/decision`, `POST /render/print`. Web `/books/:pid/proof`: whole book in a phone-friendly frame, photo choices, print files for staff. Chapter drafting now takes voice and word budget from the theme.
+- How to try it: approve an outline → book page → Proof. Staff: "Make print files" once every chapter is approved.
+- Tests added / passing: `pnpm test` 109/109 (3 unit layout: page multiple + button on every chapter page, low-res held back until a decision and decisions change layout, deterministic + escaped; 3 M8 integration with real Chromium: proof data with presigned photos and 404 for outsiders, print blocked until chapters approved and the low-res photo decided, acceptance recorded with note and who, PDF page count multiple of 4, byte-identical re-render). `pnpm test:e2e` 7/7 (long flow ends at the screen proof: six openers, "Press 1", page count multiple of 4). Lint, typecheck clean.
+- Must check against the real printer (TBD-08/09): trim and bleed, safe area, spine width formula, colour profile (Chromium outputs RGB; most printers want CMYK or accept RGB with conversion), font embedding (system Georgia is embedded by Chromium; licence and availability on Linux workers need checking), minimum 200 ppi.
+- Next step: M9 edition freeze and export.
 
 ### 2026-11-14 — M7 — Audio tracks
 - Built: migration `20261114020000_voice_approval_checksum.sql` (`consents.target_sha256`). `packages/shared/src/audio.ts` (`AUDIO_SPEC` = TBD-13 default: −16 LUFS integrated, −1.5 dBTP, mono 44.1 kHz MP3 128 kbit/s, 40 ms fades; schemas). Worker `media/track.ts` (`makeTrack`: cut, gentle `afftdn` only if asked, fades, two-pass `loudnorm` with measured values, bit-exact MP3 without metadata, measures output LUFS) and `audio.process` job (new derived asset `track-<id>-v<version>.mp3`; records sha256, duration, measured LUFS, FFmpeg version in job output; stale versions skip). API `routes/tracks.ts`: create clip (editor/staff; chapter of approved outline; accepted recording from a submitted, not-kept-out memory; within the recording), trim (new version, clears processed file, `invalidate_dependants('audio_track')` marks the speaker's approval stale), speaker approve/reject bound to version + checksum (`publish_voice` consent). Web: "Audio for this chapter" on the chapter page: tracks with status, duration, LUFS, explicit players (book track and original to compare), trim, add clip from transcript segments, noise-reduction choice, speaker Approve my voice / Not this clip.
