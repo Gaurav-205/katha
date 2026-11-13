@@ -6,6 +6,7 @@ import { assetRoutes } from './routes/assets';
 import { claimRoutes } from './routes/claims';
 import { contributionRoutes } from './routes/contributions';
 import { invitationRoutes } from './routes/invitations';
+import { outlineRoutes } from './routes/outlines';
 import { memberRoutes } from './routes/members';
 import { meRoutes } from './routes/me';
 import { projectRoutes } from './routes/projects';
@@ -41,6 +42,7 @@ export function createApp(deps: Deps) {
   app.route('/', assetRoutes);
   app.route('/', transcriptRoutes);
   app.route('/', claimRoutes);
+  app.route('/', outlineRoutes);
 
   app.notFound((c) =>
     c.json({ error: { code: 'not_found', message: 'We could not find that.' } }, 404),

@@ -4,6 +4,7 @@ import { assetPreview } from './jobs/asset-preview';
 import { assetVerify } from './jobs/asset-verify';
 import { audioTranscode } from './jobs/audio-transcode';
 import { extractClaims } from './jobs/extract-claims';
+import { outlinePropose } from './jobs/outline-propose';
 import { transcribe } from './jobs/transcribe';
 import type { JobRow, Queue } from './queue';
 
@@ -53,4 +54,5 @@ export const handlers: Record<string, JobHandler> = {
   'audio.transcode': audioTranscode,
   transcribe,
   'extract.claims': extractClaims,
+  'outline.propose': outlinePropose,
 };

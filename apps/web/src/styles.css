@@ -408,3 +408,22 @@ fieldset {
   display: grid;
   gap: 8px;
 }
+
+.episodes {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.episode h2 {
+  margin: 0;
+}
+.thumbs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.thumbs .thumb {
+  max-height: 96px;
+  max-width: 30%;
+}

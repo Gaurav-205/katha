@@ -4,8 +4,8 @@ Claude Code updates this file at the end of every session. Newest entry first.
 
 ## Current state
 
-- Current milestone: M4 — Claims, timeline and questions (done, awaiting founder review). Founder chose to build past Gate 1 (decisions.md, 2026-11-14).
-- Next milestone: M5 — Outline
+- Current milestone: M5 — Outline (done, awaiting founder review). Founder chose to build past Gate 1 (decisions.md, 2026-11-14).
+- Next milestone: M6 — Chapters and review
 - Blocked by: nothing for local work. TBD-12 (email provider) before invites go to production.
 
 ## Milestone status
@@ -17,7 +17,7 @@ Claude Code updates this file at the end of every session. Newest entry first.
 | M2 Memories and uploads | done | 2026-11-14 | Awaiting founder review and `/verify M2` |
 | M3 Transcription and corrections | done | 2026-11-14 | Mock transcriber only (TBD-06). Awaiting `/verify M3` |
 | M4 Claims, timeline, questions | done | 2026-11-14 | Mock text model only (no real model call yet). Awaiting `/verify M4` |
-| M5 Outline | not started | | |
+| M5 Outline | done | 2026-11-14 | Mock text model. Awaiting `/verify M5` |
 | M6 Chapters and review | not started | | |
 | M7 Audio tracks | not started | | |
 | M8 Layout and proofs | not started | | |
@@ -56,6 +56,13 @@ Claude Code updates this file at the end of every session. Newest entry first.
 - Open questions for the founder:
 - Next step:
 -->
+
+### 2026-11-14 — M5 — Outline
+- Built: `packages/shared/src/outline.ts` (contracts + `checkOutline`: exact chapter count from `projects.episode_count`, claims exist/approved/used once, people/photos/segments belong to the book; missing photos or facts reported as gaps). Prompt `apps/worker/prompts/outline.v1.md`; worker `outline.propose` runs the checks inside validation (one retry, then fail: nothing invalid saved); dev mock spreads approved facts over six chapters. API: `POST /outline/propose` (idempotent per approved-facts fingerprint + prompt + model), `PUT /outline` saves a whole NEW version (baseVersion must be latest → 409; checks → 422; gap questions; editing an approved outline calls `invalidate_dependants('outline')`), `POST /outlines/:oid/approve` (organiser only, latest version only, re-checks facts, moves FACT_REVIEW → OUTLINE_APPROVED). Web `/books/:pid/outline`: six cards (title, one-line summary, people, photos, facts), suggest, edit (rename, reorder, move facts between chapters, place unused facts), save as new version, approve; organiser button on the book page to stop collecting and check facts.
+- How to try it: organiser → book → "Stop collecting and check the facts" → Timeline → Find facts → staff approves facts → Outline → Suggest an outline → Approve.
+- Tests added / passing: `pnpm test` 87/87 (new: 2 unit `checkOutline`; 5 M5 integration: proposal uses approved facts only, bad proposal retried then nothing saved, save checks + versions + 409 + approval tied to version + needs approval again + invalidation, approval re-checks facts, RLS). `pnpm test:e2e` 7/7 (new: facts → six-chapter outline → approve → edit → version 2 needs approval). Lint, typecheck clean.
+- Open questions for the founder: none new.
+- Next step: M6 chapters and review.
 
 ### 2026-11-14 — M4 — Claims, timeline and questions
 - Built: prompt file `apps/worker/prompts/extract-claims.v1.md` (no-invention rules verbatim, JSON contract); shared zod contracts `packages/shared/src/ai.ts`; worker `generateJson` (parse + zod, one retry with the error, then permanent failure), `verifyClaims` (excerpt must be in the named source, ids only from input, quotes must be in the source, feelings need the author or a person named in the source, any date not found in someone's words → metadata-only → `unresolved`), `extract.claims` job (re-extraction replaces untouched claims; kept-out memories skipped; new people → `person_suggestions`), deterministic conflict detection (same people + similar words + non-overlapping dates or different places → one `disputed` claim holding both accounts, a neutral question to each author). Migration `20261114010000_claims_accounts.sql` (`claim_sources.account`, `claims.prompt_version`, `claims.origin_contribution_id`, `person_suggestions` with RLS). API: `POST /extract`, claim edit/approve/resolve/merge, person suggestion accept/ignore, question answer; every change audited and calls `invalidate_dependants`. Web screen 4 `/books/:pid/timeline`: questions for you first, facts grouped by year with "around …" date wording and status badges, sources and both accounts one tap away, editor tools (approve, resolve with the four options, edit, merge), suggestions.

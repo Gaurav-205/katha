@@ -1,3 +1,4 @@
+import type { OutlineInput } from '../jobs/outline-propose';
 import type {
   ExtractClaimsInput,
   TextModel,
@@ -60,9 +61,10 @@ function findDate(sentence: string) {
  */
 export class SentenceMockTextModel implements TextModel {
   async complete(req: TextModelRequest): Promise<TextModelResult> {
+    const json = req.user.slice(req.user.indexOf('{'), req.user.lastIndexOf('}') + 1);
+    if (req.promptId.startsWith('outline')) return this.outline(JSON.parse(json) as OutlineInput);
     if (!req.promptId.startsWith('extract-claims'))
       throw new Error(`SentenceMockTextModel: no behaviour for ${req.promptId}`);
-    const json = req.user.slice(req.user.indexOf('{'), req.user.lastIndexOf('}') + 1);
     const input = JSON.parse(json) as ExtractClaimsInput;
     const c = input.contribution;
     const sentences = c.text
@@ -86,6 +88,40 @@ export class SentenceMockTextModel implements TextModel {
       provider: 'mock',
       model: 'sentence-mock-1',
       text: JSON.stringify({ claims, newPeopleMentioned: [], possibleConflicts: [] }),
+      inputTokens: 0,
+      outputTokens: 0,
+      costMicros: 0,
+    };
+  }
+
+  /** Approved claims in date order, split evenly into the configured number of chapters; photos shared out in turn. */
+  private outline(input: OutlineInput): TextModelResult {
+    const n = input.brief.episodeCount;
+    const per = Math.ceil(input.claims.length / n);
+    const episodes = Array.from({ length: n }, (_, i) => {
+      const claims = input.claims.slice(i * per, (i + 1) * per);
+      return {
+        position: i + 1,
+        title: claims[0]
+          ? claims[0].statement.split(/\s+/).slice(0, 5).join(' ')
+          : `Chapter ${i + 1}`,
+        summary: claims
+          .map((c) => c.statement)
+          .join(' ')
+          .slice(0, 200),
+        claimIds: claims.map((c) => c.id),
+        peopleIds: [...new Set(claims.flatMap((c) => c.people))],
+        photoAssetIds: input.photos.filter((_, j) => j % n === i).map((p) => p.assetId),
+        audioCandidates: [],
+      };
+    });
+    const gaps = episodes
+      .filter((e) => e.claimIds.length === 0)
+      .map((e) => ({ question: `What else should chapter ${e.position} tell?`, askPersonIds: [] }));
+    return {
+      provider: 'mock',
+      model: 'sentence-mock-1',
+      text: JSON.stringify({ episodes, ordering: 'chronological', unusedClaimIds: [], gaps }),
       inputTokens: 0,
       outputTokens: 0,
       costMicros: 0,

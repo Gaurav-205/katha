@@ -1,4 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiFetch } from '../lib/api';
 import { Link, useParams } from 'react-router';
 import { formatDate, statusLabel } from '../lib/labels';
 import { useSession } from '../lib/session';
@@ -50,8 +52,12 @@ export function BookHome() {
       ) : (
         <p>This book is not collecting new memories right now.</p>
       )}
+      {b.role === 'organiser' && b.status === 'COLLECTING' && (
+        <CloseCollection pid={b.id} version={b.version} />
+      )}
       <p>
-        <Link to={`/books/${b.id}/timeline`}>Timeline and questions</Link>
+        <Link to={`/books/${b.id}/timeline`}>Timeline and questions</Link> ·{' '}
+        <Link to={`/books/${b.id}/outline`}>Outline</Link>
       </p>
       <Memories pid={b.id} manages={manages} />
       {manages && (
@@ -120,6 +126,39 @@ function Memories({ pid, manages }: { pid: string; manages: boolean }) {
         </>
       )}
     </>
+  );
+}
+
+/** Organiser ends collection so facts can be checked (COLLECTING -> FACT_REVIEW). */
+function CloseCollection({ pid, version }: { pid: string; version: number }) {
+  const qc = useQueryClient();
+  const [error, setError] = useState<string>();
+  async function close() {
+    if (
+      !confirm(
+        'Stop collecting new memories and start checking the facts? Contributors can still fix their own memories.',
+      )
+    )
+      return;
+    try {
+      await apiFetch(`/v1/projects/${pid}/transition`, { body: { to: 'FACT_REVIEW', version } });
+      await qc.invalidateQueries({ queryKey: ['book', pid] });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong.');
+    }
+  }
+  return (
+    <p>
+      <button type="button" className="link" onClick={close}>
+        Stop collecting and check the facts
+      </button>
+      {error && (
+        <span className="error" role="alert">
+          {' '}
+          {error}
+        </span>
+      )}
+    </p>
   );
 }
 
