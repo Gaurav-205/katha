@@ -1,0 +1,27 @@
+node_modules/
+dist/
+build/
+coverage/
+.turbo/
+.wrangler/
+playwright-report/
+test-results/
+
+# Secrets
+.env
+.env.local
+.env.production
+.env.staging
+.dev.vars
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
