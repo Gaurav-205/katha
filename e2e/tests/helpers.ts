@@ -85,6 +85,7 @@ export async function joinAndSubmit(
   memory: string,
 ) {
   await page.goto(link);
+  await page.getByRole('link', { name: 'Sign in to join' }).click();
   await signInWithCode(page, email, name);
   await page.getByRole('link', { name: 'Add a memory' }).click();
   await page.getByLabel('Write it down').fill(memory);

@@ -16,7 +16,8 @@
     "typecheck": "pnpm -r --parallel typecheck",
     "db:smoke": "node scripts/db-smoke.mjs",
     "env:local": "node scripts/env-local.mjs",
-    "job:ping": "tsx --env-file-if-exists=.env apps/worker/src/scripts/enqueue-ping.ts"
+    "job:ping": "tsx --env-file-if-exists=.env apps/worker/src/scripts/enqueue-ping.ts",
+    "eval": "tsx apps/worker/eval/run.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { createBookAndInvite, joinAndSubmit, signInWithCode, uniqueEmail } from './helpers';
 
-test('approved facts become a six-chapter outline; the organiser approves; an edit needs approval again', async ({
+test('approved facts become a six-chapter outline; the organiser approves; a chapter is drafted, checked and reviewed; an edit needs approval again', async ({
   browser,
 }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(180_000);
   const page = async () => (await browser.newContext()).newPage();
   const org = await page();
   const ashaEmail = uniqueEmail('asha');
@@ -27,7 +27,7 @@ test('approved facts become a six-chapter outline; the organiser approves; an ed
 
   const staff = await page();
   await staff.goto(`${bookUrl}/timeline`);
-  await signInWithCode(staff, 'staff@storybook.test', 'Staff');
+  await signInWithCode(staff, 'staff2@storybook.test', 'Staff');
   for (let i = 0; i < 7; i++) {
     await staff.getByRole('button', { name: 'Approve' }).first().click();
     await expect(staff.getByText('approved', { exact: true })).toHaveCount(i + 1);
@@ -43,6 +43,36 @@ test('approved facts become a six-chapter outline; the organiser approves; an ed
   await org.getByRole('button', { name: 'Approve this outline' }).click();
   await expect(org.getByTestId('outline-status')).toHaveText('Version 1 · Approved');
 
+  // M6: chapter 1 drafted, checked, reviewed
+  await staff.goto(`${bookUrl}/outline`);
+  await staff.getByRole('link', { name: 'Open chapter' }).first().click();
+  await staff.getByRole('button', { name: 'Draft this chapter' }).click();
+  await expect(staff.getByTestId('chapter-status')).toContainText(
+    'Version 1 · draft · check: 0 serious issues',
+    { timeout: 30_000 },
+  );
+  await staff.getByRole('button', { name: 'Send for review' }).click();
+  await expect(staff.getByTestId('chapter-status')).toContainText('in review');
+  const chapterUrl = staff.url();
+
+  await asha.goto(chapterUrl);
+  await asha
+    .getByLabel('Or tell the editor what is wrong')
+    .fill('Please do not print the year of thing number 1.');
+  await asha.getByLabel(/This is sensitive/).check();
+  await asha.getByRole('button', { name: 'Object' }).click();
+  await expect(asha.getByText('Your objection was sent to the editor.')).toBeVisible();
+
+  await staff.reload();
+  await staff.getByRole('button', { name: 'Approve chapter' }).click();
+  await expect(
+    staff.getByText('A sensitive objection is still open on this chapter.'),
+  ).toBeVisible();
+  await staff.getByRole('button', { name: 'Mark resolved' }).click();
+  await staff.getByRole('button', { name: 'Approve chapter' }).click();
+  await expect(staff.getByTestId('chapter-status')).toContainText('approved');
+
+  await org.goto(`${bookUrl}/outline`);
   await org.getByRole('button', { name: 'Edit' }).click();
   await org.getByLabel('Title of chapter 1').fill('How it started');
   await org.getByRole('button', { name: 'Move chapter 1 down' }).click();

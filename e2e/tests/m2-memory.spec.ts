@@ -31,6 +31,7 @@ test('contributor on a phone adds one photo and one recorded memory, survives of
   await fakeMicrophone(ctx);
   const phone = await ctx.newPage();
   await phone.goto(link);
+  await phone.getByRole('link', { name: 'Sign in to join' }).click();
   await signInWithCode(phone, ashaEmail, 'Asha');
   await phone.getByRole('link', { name: 'Add a memory' }).click();
   await expect(phone.getByRole('heading', { name: 'Add a memory' })).toBeVisible();

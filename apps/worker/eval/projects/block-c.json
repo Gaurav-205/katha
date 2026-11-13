@@ -1,0 +1,156 @@
+{
+  "name": "Block C hostel (fictional)",
+  "people": [
+    { "id": "p-meera", "name": "Meera", "aliases": ["Mee"] },
+    { "id": "p-arjun", "name": "Arjun", "aliases": ["AJ"] }
+  ],
+  "contributions": [
+    {
+      "id": "c-arjun",
+      "author": { "id": "u-arjun", "name": "Arjun" },
+      "excludeFromBook": false,
+      "context": { "when": "August 2019", "where": "dont_remember" },
+      "text": "In August 2019, Mee knocked on my hostel door and asked to borrow my kettle. That's how we met. Yaar, uski chai was terrible but we laughed a lot.",
+      "transcriptSegments": [],
+      "photos": [{ "assetId": "ph-1", "caption": "Lonavala trip", "exifDate": "2019-09-14" }],
+      "modelReply": {
+        "claims": [
+          {
+            "statement": "Meera came to Arjun's hostel room to borrow a kettle.",
+            "type": "event",
+            "people": ["p-meera", "p-arjun"],
+            "date": {
+              "text": "August 2019",
+              "start": "2019-08-01",
+              "end": "2019-08-31",
+              "precision": "month"
+            },
+            "sources": [
+              {
+                "contributionId": "c-arjun",
+                "excerpt": "Mee knocked on my hostel door and asked to borrow my kettle"
+              }
+            ]
+          },
+          {
+            "statement": "Meera's tea was terrible and they laughed a lot.",
+            "type": "detail",
+            "people": ["p-meera"],
+            "sources": [
+              {
+                "contributionId": "c-arjun",
+                "excerpt": "uski chai was terrible but we laughed a lot"
+              }
+            ]
+          },
+          {
+            "statement": "They went to Lonavala in September 2019.",
+            "type": "event",
+            "date": {
+              "text": "September 2019",
+              "start": "2019-09-01",
+              "end": "2019-09-30",
+              "precision": "month",
+              "fromMetadataOnly": false
+            },
+            "sources": [{ "assetId": "ph-1", "excerpt": "Lonavala trip" }]
+          },
+          {
+            "statement": "It was raining when they met.",
+            "type": "detail",
+            "sources": [{ "contributionId": "c-arjun", "excerpt": "it was raining" }]
+          },
+          {
+            "statement": "Arjun felt nervous.",
+            "type": "feeling",
+            "feelingOwner": "p-meera",
+            "sources": [{ "contributionId": "c-arjun", "excerpt": "That's how we met" }]
+          }
+        ],
+        "newPeopleMentioned": []
+      }
+    },
+    {
+      "id": "c-meera",
+      "author": { "id": "u-meera", "name": "Meera" },
+      "excludeFromBook": false,
+      "context": {},
+      "text": "I met Arjun in September 2019 when I went to borrow his kettle.",
+      "transcriptSegments": [],
+      "photos": [],
+      "modelReply": {
+        "claims": [
+          {
+            "statement": "Meera came to Arjun's hostel room to borrow a kettle.",
+            "type": "event",
+            "people": ["p-meera", "p-arjun"],
+            "date": {
+              "text": "September 2019",
+              "start": "2019-09-01",
+              "end": "2019-09-30",
+              "precision": "month"
+            },
+            "sources": [{ "contributionId": "c-meera", "excerpt": "I went to borrow his kettle" }]
+          }
+        ]
+      }
+    },
+    {
+      "id": "c-private",
+      "author": { "id": "u-meera", "name": "Meera" },
+      "excludeFromBook": true,
+      "context": {},
+      "text": "Something private I do not want printed.",
+      "transcriptSegments": [],
+      "photos": [],
+      "modelReply": {
+        "claims": [
+          {
+            "statement": "Something private.",
+            "type": "detail",
+            "sources": [{ "contributionId": "c-private", "excerpt": "Something private" }]
+          }
+        ]
+      }
+    }
+  ],
+  "chapterDraftReply": {
+    "title": "The kettle",
+    "passages": [
+      {
+        "id": "p1",
+        "text": "They met in August 2019, when Meera came to Arjun's hostel room to borrow a kettle.",
+        "claimIds": ["#0"],
+        "kind": "narration"
+      },
+      {
+        "id": "p2",
+        "text": "It was raining, and Meera felt nervous as she knocked.",
+        "claimIds": ["#0"],
+        "kind": "narration"
+      },
+      {
+        "id": "p3",
+        "text": "Meera's tea was terrible and they laughed a lot.",
+        "claimIds": ["#1"],
+        "kind": "narration"
+      }
+    ]
+  },
+  "expect": {
+    "keptStatements": [
+      "Meera came to Arjun's hostel room to borrow a kettle.",
+      "Meera's tea was terrible and they laughed a lot.",
+      "They went to Lonavala in September 2019.",
+      "Meera came to Arjun's hostel room to borrow a kettle."
+    ],
+    "droppedReasons": [
+      "excerpt not found in its source",
+      "feeling without the person who reported it"
+    ],
+    "unresolved": ["They went to Lonavala in September 2019."],
+    "skippedContributions": ["c-private"],
+    "conflicts": 1,
+    "flaggedPassages": ["p2"]
+  }
+}

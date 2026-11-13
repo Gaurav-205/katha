@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 // Needs local Supabase (`supabase start`) and .env. Starts `pnpm dev` unless it is already running.
 export default defineConfig({
   testDir: './tests',
+  // Several flows run at once and background jobs share one worker; give assertions room.
+  expect: { timeout: 10_000 },
   use: {
     baseURL: 'http://127.0.0.1:5173',
     // Recording tests replace getUserMedia with a Web Audio tone (see helpers.ts fakeMicrophone):

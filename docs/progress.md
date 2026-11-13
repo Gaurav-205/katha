@@ -4,8 +4,8 @@ Claude Code updates this file at the end of every session. Newest entry first.
 
 ## Current state
 
-- Current milestone: M5 — Outline (done, awaiting founder review). Founder chose to build past Gate 1 (decisions.md, 2026-11-14).
-- Next milestone: M6 — Chapters and review
+- Current milestone: M6 — Chapters and review (done, awaiting founder review). Founder chose to build past Gate 1 (decisions.md, 2026-11-14).
+- Next milestone: M7 — Audio tracks
 - Blocked by: nothing for local work. TBD-12 (email provider) before invites go to production.
 
 ## Milestone status
@@ -18,12 +18,27 @@ Claude Code updates this file at the end of every session. Newest entry first.
 | M3 Transcription and corrections | done | 2026-11-14 | Mock transcriber only (TBD-06). Awaiting `/verify M3` |
 | M4 Claims, timeline, questions | done | 2026-11-14 | Mock text model only (no real model call yet). Awaiting `/verify M4` |
 | M5 Outline | done | 2026-11-14 | Mock text model. Awaiting `/verify M5` |
-| M6 Chapters and review | not started | | |
+| M6 Chapters and review | done | 2026-11-14 | Mock text model; `pnpm eval` on fixture replies. Awaiting `/verify M6` |
 | M7 Audio tracks | not started | | |
 | M8 Layout and proofs | not started | | |
 | M9 Edition freeze and export | not started | | |
 | M10 Production, orders, delivery | not started | | |
 | M11 Hardening | not started | | |
+
+<!-- eval:start -->
+## Latest eval
+
+Eval 2026-11-13: all checks passed (text model: mock, using fixture replies)
+
+**Block C hostel (fictional)** (block-c.json)
+- PASS claims kept are exactly the supported ones (4 kept)
+- PASS unsupported claims dropped (invented detail, unowned feeling) (excerpt not found in its source; feeling without the person who reported it)
+- PASS date only from photo metadata is unresolved
+- PASS "keep this out of the book" memory not extracted
+- PASS nickname (alias) and Hinglish excerpt kept
+- PASS two people disagreeing on the month is found as a conflict (1 found)
+- PASS checker flags the passage with invented weather and feelings ("raining" needs a fact that says it.; "felt" needs a fact that says it.; "nervous" needs a fact that says it.)
+<!-- eval:end -->
 
 ## Known issues
 
@@ -41,6 +56,8 @@ Claude Code updates this file at the end of every session. Newest entry first.
 - Real transcription provider not chosen (TBD-06); see `docs/transcription-providers.md`.
 - Claims: extraction runs with `SentenceMockTextModel` locally (one claim per sentence) and fixture `MockTextModel` in tests. No `AnthropicTextModel` yet: the founder asked to review `apps/worker/prompts/extract-claims.v1.md` before any real model call (TBD-07).
 - Conflict detection only compares `event` claims that share the same people. Duplicates with compatible dates stay separate until an editor merges them.
+- Playwright: about 1 run in 8 had one flaky assertion under parallel load before fixes; after the invite-page fix and a second staff user, 7 consecutive full runs passed. Watch for it.
+- Chapter editing in the UI edits passage text only (links stay as drafted); changing which facts a passage cites is API-only for now.
 - People in the story: add and list in the UI; the edit endpoint (`PATCH /v1/projects/:pid/people/:id`) exists but has no UI yet.
 - Console mailer logs only recipient and subject (bodies hold invite links). In dev, the organiser sees the link on screen once.
 - CI workflow (`.github/workflows/ci.yml`) is written but has not run: no GitHub remote yet.
@@ -56,6 +73,13 @@ Claude Code updates this file at the end of every session. Newest entry first.
 - Open questions for the founder:
 - Next step:
 -->
+
+### 2026-11-14 — M6 — Chapters and review
+- Built: `packages/shared/src/chapter.ts` (contracts; `checkChapter`: links to this chapter's approved facts, capitalised names/numbers/months must be in linked facts or people, banned weather/inner-state words need a fact containing them, quotation marks only in remembered quotes with words from a quote fact, ±15% word budget). Prompts `chapter-draft.v1.md`, `chapter-check.v1.md`. Worker `chapter.draft` (links enforced inside validation; one credit reserved at enqueue, refunded on final failure; saves a draft revision, gap questions, queues the check) and `chapter.check` (deterministic + model check stored in `check_results`). API: draft (422 `no_credits`), revisions (new version per save, 409 with the latest text for reconcile, 422 for unlinked passages, invalidates reviews of the previous version), status (in_review needs a finished check with no high issue; approved needs no open sensitive objection), reviews (tied to the version in review), resolve objection, comments, `GET /blockers` (stub for the edition screen). Web screen 5 `/books/:pid/chapters/:eid`: passages with sources, check results inline, "About you" highlights and attributed quotes, approve/object (reason, sensitive), comments, version history, editor draft/edit/send/approve, reconcile view on 409. Invite page now explains the book before sign-in ("Sign in to join") instead of redirecting at once. Eval: `apps/worker/eval/` fixture project with the five traps; `pnpm eval` writes the "Latest eval" block in this file. Eval found and fixed a real gap: a feeling's owner must be named in the cited excerpt, not anywhere in the memory.
+- How to try it: approve an outline → Outline → Open chapter (signed in as staff) → Draft this chapter → Send for review; as a contributor open the same chapter and Approve or Object.
+- Tests added / passing: `pnpm test` 100/100 (new: 5 unit `checkChapter` incl. "It was raining"; 8 M6 integration: draft from approved facts with credit + check, cross-chapter link rejected with credit refund, no credits, raining flagged and blocks review, unlinked passages 422, two editors → 409 with latest text, sensitive objection blocks approval and appears in blockers until resolved, reviews stale after a new revision, outsiders 404). `pnpm test:e2e` 7/7 (outline flow extended: draft → check → review → sensitive objection blocks → resolve → approve). `pnpm eval` all checks pass. Lint, typecheck clean.
+- Open questions for the founder: review `chapter-draft.v1.md` and `chapter-check.v1.md` with the extraction prompt before a real model is wired (TBD-07).
+- Next step: M7 audio tracks.
 
 ### 2026-11-14 — M5 — Outline
 - Built: `packages/shared/src/outline.ts` (contracts + `checkOutline`: exact chapter count from `projects.episode_count`, claims exist/approved/used once, people/photos/segments belong to the book; missing photos or facts reported as gaps). Prompt `apps/worker/prompts/outline.v1.md`; worker `outline.propose` runs the checks inside validation (one retry, then fail: nothing invalid saved); dev mock spreads approved facts over six chapters. API: `POST /outline/propose` (idempotent per approved-facts fingerprint + prompt + model), `PUT /outline` saves a whole NEW version (baseVersion must be latest → 409; checks → 422; gap questions; editing an approved outline calls `invalidate_dependants('outline')`), `POST /outlines/:oid/approve` (organiser only, latest version only, re-checks facts, moves FACT_REVIEW → OUTLINE_APPROVED). Web `/books/:pid/outline`: six cards (title, one-line summary, people, photos, facts), suggest, edit (rename, reorder, move facts between chapters, place unused facts), save as new version, approve; organiser button on the book page to stop collecting and check facts.

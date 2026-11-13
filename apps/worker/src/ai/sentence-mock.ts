@@ -63,6 +63,25 @@ export class SentenceMockTextModel implements TextModel {
   async complete(req: TextModelRequest): Promise<TextModelResult> {
     const json = req.user.slice(req.user.indexOf('{'), req.user.lastIndexOf('}') + 1);
     if (req.promptId.startsWith('outline')) return this.outline(JSON.parse(json) as OutlineInput);
+    if (req.promptId.startsWith('chapter-check')) return this.reply({ issues: [] });
+    if (req.promptId.startsWith('chapter-draft')) {
+      // Faithful by construction: each passage is a fact's own statement (quotes attributed as remembered).
+      const input = JSON.parse(json) as {
+        episode: { title: string };
+        claims: { id: string; statement: string; type: string; quoteText: string | null }[];
+      };
+      const passages = input.claims.map((c, i) =>
+        c.type === 'quote' && c.quoteText
+          ? {
+              id: `p${i + 1}`,
+              text: `As it is remembered, "${c.quoteText}"`,
+              claimIds: [c.id],
+              kind: 'remembered_quote',
+            }
+          : { id: `p${i + 1}`, text: c.statement, claimIds: [c.id], kind: 'narration' },
+      );
+      return this.reply({ title: input.episode.title, passages, gaps: [] });
+    }
     if (!req.promptId.startsWith('extract-claims'))
       throw new Error(`SentenceMockTextModel: no behaviour for ${req.promptId}`);
     const input = JSON.parse(json) as ExtractClaimsInput;
@@ -122,6 +141,17 @@ export class SentenceMockTextModel implements TextModel {
       provider: 'mock',
       model: 'sentence-mock-1',
       text: JSON.stringify({ episodes, ordering: 'chronological', unusedClaimIds: [], gaps }),
+      inputTokens: 0,
+      outputTokens: 0,
+      costMicros: 0,
+    };
+  }
+
+  private reply(data: unknown): TextModelResult {
+    return {
+      provider: 'mock',
+      model: 'sentence-mock-1',
+      text: JSON.stringify(data),
       inputTokens: 0,
       outputTokens: 0,
       costMicros: 0,

@@ -34,6 +34,7 @@ test('speaker checks their transcript: highlights, segment playback, correction 
     await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true })
   ).newPage();
   await phone.goto(link);
+  await phone.getByRole('link', { name: 'Sign in to join' }).click();
   await signInWithCode(phone, ashaEmail, 'Asha');
   await phone.getByRole('link', { name: 'Add a memory' }).click();
   await phone.getByText('Or upload a voice note').locator('input[type=file]').setInputFiles(voice);

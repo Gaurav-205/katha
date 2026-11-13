@@ -427,3 +427,26 @@ fieldset {
   max-height: 96px;
   max-width: 30%;
 }
+
+.passages {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.passage {
+  border-left: 4px solid transparent;
+  padding: 4px 12px;
+  display: grid;
+  gap: 4px;
+}
+.passage p {
+  margin: 0;
+}
+.passage.about-me {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.passage.flagged {
+  border-left-color: #b42318;
+}

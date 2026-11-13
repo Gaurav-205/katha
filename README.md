@@ -2,7 +2,7 @@
 
 A private, mobile-first web app where a group of friends contributes photos, voice notes and written memories, which become a printed six-chapter book with the original voices playable from it.
 
-Status: **M5 Outline** done. See `docs/progress.md`.
+Status: **M6 Chapters and review** done. See `docs/progress.md`.
 
 ## Setup (macOS)
 
@@ -33,6 +33,7 @@ Seeded local users (password `storybook-local`, local only): `staff@storybook.te
 | `pnpm lint` / `pnpm typecheck` | Must pass before a milestone is done |
 | `pnpm db:smoke` | Runs `supabase/tests/rls_and_queue_smoke.sql` and checks every expectation |
 | `pnpm job:ping [sleepMs]` | Enqueues a `system.ping` job; the running worker marks it `succeeded` |
+| `pnpm eval` | Runs the AI-pipeline checks on fictional projects with known traps; updates `docs/progress.md` |
 | `supabase db reset` | Rebuild the local database from migrations + `supabase/seed.sql` |
 
 ## Layout

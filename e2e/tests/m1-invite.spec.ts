@@ -33,6 +33,7 @@ test('organiser creates a book and invites; contributor claims on a phone', asyn
   await expect(
     phone.getByRole('heading', { name: 'You are invited to a group book' }),
   ).toBeVisible();
+  await phone.getByRole('link', { name: 'Sign in to join' }).click();
   await signInWithCode(phone, contributorEmail, 'Asha');
   await expect(phone.getByRole('heading', { name: 'Block C, 2019–2023' })).toBeVisible();
   await expect(phone.getByRole('link', { name: 'Add a memory' })).toBeVisible();

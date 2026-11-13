@@ -37,6 +37,7 @@ Do not load these all at once. Read the one(s) the current task needs:
 - `supabase start` / `supabase db reset` — local database from migrations + seed
 - `pnpm env:local` — write `.env` from `.env.example` + `supabase status` (never read or print `.env`)
 - `pnpm db:smoke` — run and check `supabase/tests/rls_and_queue_smoke.sql` (via `docker exec` into `supabase_db_katha`; psql is not installed on the host)
+- `pnpm eval` — AI-pipeline eval on `apps/worker/eval/projects/*.json`; writes the "Latest eval" block in docs/progress.md
 - `pnpm job:ping` — enqueue a `system.ping` job for the worker
 - Sign-in codes in local dev and e2e come from Mailpit (http://127.0.0.1:55324). API tests use real local users via `apps/api/src/test/harness.ts`.
 - Stop `pnpm dev` before `pnpm test`: a running worker steals the jobs the database tests enqueue. `pnpm test:e2e` starts its own API + worker + web if none are running.

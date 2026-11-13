@@ -97,9 +97,15 @@ export function verifyClaims(
     if (claim.type === 'feeling') {
       const owner = claim.feelingOwner;
       const named = owner && owner !== 'author' ? people.get(owner) : undefined;
+      // The owner must be named in the quoted words themselves, not just somewhere in the memory.
+      const excerpts = claim.sources.map((x) => normalise(x.excerpt));
       const ownerMentioned =
         named &&
-        [named.name, ...named.aliases].some((n) => texts.some((t) => t.includes(normalise(n))));
+        [named.name, ...named.aliases].some((n) =>
+          excerpts.some((t) =>
+            new RegExp(`\\b${normalise(n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(t),
+          ),
+        );
       if (owner !== 'author' && !ownerMentioned) {
         drop('feeling without the person who reported it');
         continue;

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router';
 import { apiFetch, ApiRequestError } from '../lib/api';
-import { RequireMember } from '../lib/session';
+import { RequireMember, useSession } from '../lib/session';
 
 const KEY = 'storybook.inviteToken';
 
@@ -22,6 +22,8 @@ function takeToken(): string | null {
 
 export function Invite() {
   const [token] = useState(takeToken);
+  // Signed-out visitors read what they are joining first, then choose to sign in.
+  const { session, loading } = useSession();
   if (!token) {
     return (
       <section>
@@ -33,9 +35,17 @@ export function Invite() {
   return (
     <>
       <InviteExplainer />
-      <RequireMember>
-        <Claim token={token} />
-      </RequireMember>
+      {session ? (
+        <RequireMember>
+          <Claim token={token} />
+        </RequireMember>
+      ) : (
+        !loading && (
+          <Link className="button primary" to="/sign-in?next=%2Finvite">
+            Sign in to join
+          </Link>
+        )
+      )}
     </>
   );
 }

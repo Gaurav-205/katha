@@ -10,7 +10,7 @@ import { NotAvailable, useBook } from './BookHome';
 
 interface Loaded {
   outline: { id: string; version: number; status: string } | null;
-  episodes: OutlineEpisode[];
+  episodes: (OutlineEpisode & { id?: string })[];
   facts: Map<string, string>;
   names: Map<string, string>;
 }
@@ -54,6 +54,7 @@ function useOutline(pid: string, poll: boolean) {
         ).sort((a, b) => a.position - b.position);
         const of = (t: string) => items.filter((i) => i.item_type === t).map((i) => i.item_id);
         return {
+          id: e.id as string,
           title: e.title as string,
           summary: e.summary as string,
           claimIds: of('claim'),
@@ -246,6 +247,9 @@ export function Outline() {
               </div>
             ) : (
               <p className="muted">No photo yet</p>
+            )}
+            {outline?.status === 'approved' && !draft && (e as { id?: string }).id && (
+              <Link to={`/books/${pid}/chapters/${(e as { id?: string }).id}`}>Open chapter</Link>
             )}
             <details>
               <summary>
