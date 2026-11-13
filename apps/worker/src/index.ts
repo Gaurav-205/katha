@@ -1,0 +1,34 @@
+import postgres from 'postgres';
+import { parseEnv, workerEnvSchema } from '@storybook/shared';
+import { createQueue } from './queue';
+import { handlers } from './handlers';
+import { runOnce } from './runner';
+
+const env = parseEnv(workerEnvSchema, process.env);
+const sql = postgres(env.DATABASE_URL, { max: 3 });
+const queue = createQueue(sql);
+let stopping = false;
+
+for (const sig of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(sig, () => {
+    console.log(`${sig}: finishing current job, then exiting`);
+    stopping = true;
+  });
+}
+
+console.log(`worker ${env.WORKER_ID} started; operations: ${Object.keys(handlers).join(', ')}`);
+while (!stopping) {
+  try {
+    const didWork = await runOnce({
+      queue,
+      handlers,
+      workerId: env.WORKER_ID,
+      leaseSeconds: env.WORKER_LEASE_SECONDS,
+    });
+    if (!didWork) await new Promise((r) => setTimeout(r, env.WORKER_POLL_MS));
+  } catch (e) {
+    console.error(`worker loop error: ${String(e)}`);
+    await new Promise((r) => setTimeout(r, env.WORKER_POLL_MS * 5));
+  }
+}
+await sql.end();

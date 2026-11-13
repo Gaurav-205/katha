@@ -1,0 +1,39 @@
+import type { JobRow } from './queue';
+
+export interface JobContext {
+  workerId: string;
+  log: (line: string) => void;
+  /** Aborted when the lease is lost; long handlers should stop early. */
+  signal: AbortSignal;
+}
+
+export interface JobResult {
+  output: unknown;
+  provider?: string;
+  model?: string;
+  costMicros?: number;
+}
+
+/** Handlers must be idempotent: running the same job twice must be harmless. */
+export type JobHandler = (job: JobRow, ctx: JobContext) => Promise<JobResult>;
+
+/** Throw this for errors that retrying cannot fix (bad input, unknown operation). */
+export class PermanentJobError extends Error {}
+
+const sleep = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const t = setTimeout(resolve, ms);
+    signal.addEventListener('abort', () => {
+      clearTimeout(t);
+      reject(new Error('lease lost'));
+    });
+  });
+
+export const handlers: Record<string, JobHandler> = {
+  // No-op used to prove the queue works end to end. `sleepMs` lets tests kill a worker mid-job.
+  'system.ping': async (job, ctx) => {
+    const sleepMs = Number(job.input.sleepMs ?? 0);
+    if (sleepMs > 0) await sleep(Math.min(sleepMs, 60_000), ctx.signal);
+    return { output: { pong: true, worker: ctx.workerId } };
+  },
+};

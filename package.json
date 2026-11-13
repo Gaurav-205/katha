@@ -1,0 +1,33 @@
+{
+  "name": "storybook",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @storybook/api --filter @storybook/worker --filter @storybook/web dev",
+    "test": "vitest run",
+    "test:db": "vitest run --project db",
+    "test:e2e": "pnpm --filter @storybook/e2e test",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "db:smoke": "node scripts/db-smoke.mjs",
+    "env:local": "node scripts/env-local.mjs",
+    "job:ping": "tsx --env-file-if-exists=.env apps/worker/src/scripts/enqueue-ping.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.6",
+    "eslint": "^10.14.0",
+    "postgres": "^4.1.1",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.72.2",
+    "vitest": "^5.1.0",
+    "zod": "^4.6.7"
+  }
+}

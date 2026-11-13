@@ -30,10 +30,14 @@ Do not load these all at once. Read the one(s) the current task needs:
 
 - `pnpm install` — install
 - `pnpm dev` — web + api + worker together
-- `pnpm test` — all unit and integration tests
+- `pnpm test` — all unit and integration tests (`*.db.test.ts` need `supabase start`; `pnpm vitest run --project unit` skips them)
 - `pnpm test:e2e` — Playwright
 - `pnpm lint` / `pnpm typecheck` — must pass before any milestone is called done
 - `supabase start` / `supabase db reset` — local database from migrations + seed
+- `pnpm env:local` — write `.env` from `.env.example` + `supabase status` (never read or print `.env`)
+- `pnpm db:smoke` — run and check `supabase/tests/rls_and_queue_smoke.sql` (via `docker exec` into `supabase_db_katha`; psql is not installed on the host)
+- `pnpm job:ping` — enqueue a `system.ping` job for the worker
+- Local Supabase uses ports 553xx (API 55321, DB 55322), not 543xx, because another local project uses the defaults.
 
 If a command here is wrong or missing, fix this file in the same change.
 

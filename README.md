@@ -1,0 +1,48 @@
+# StoryBook
+
+A private, mobile-first web app where a group of friends contributes photos, voice notes and written memories, which become a printed six-chapter book with the original voices playable from it.
+
+Status: **M0 Foundations** done. See `docs/progress.md`.
+
+## Setup (macOS)
+
+You need: Git, Node.js 22+ (24 recommended), pnpm (`corepack enable pnpm`), Docker Desktop (running), the Supabase CLI (`brew install supabase/tap/supabase`).
+
+```bash
+pnpm install
+supabase start          # first run downloads Docker images (several minutes)
+pnpm env:local          # writes .env from .env.example + `supabase status` (never commit .env)
+pnpm db:smoke           # RLS + job-queue smoke test against local Supabase
+pnpm dev                # web http://127.0.0.1:5173, api http://127.0.0.1:8787, worker
+```
+
+Local Supabase runs on ports **553xx** (API 55321, DB 55322, Studio 55323, Mailpit 55324), so it can run beside other local Supabase projects that use the default 543xx ports.
+
+Seeded local users (password `storybook-local`, local only): `staff@storybook.test`, `organiser@storybook.test`, `asha@storybook.test`, `ravi@storybook.test`. Demo project: "Hostel Block C, 2019–2023".
+
+## Daily commands
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | API + worker + web together |
+| `pnpm test` | All Vitest tests (unit + database; database tests need `supabase start`) |
+| `pnpm vitest run --project unit` | Unit tests only, no database |
+| `pnpm test:e2e` | Playwright tests at 390 px width (starts api and web if not running) |
+| `pnpm lint` / `pnpm typecheck` | Must pass before a milestone is done |
+| `pnpm db:smoke` | Runs `supabase/tests/rls_and_queue_smoke.sql` and checks every expectation |
+| `pnpm job:ping [sleepMs]` | Enqueues a `system.ping` job; the running worker marks it `succeeded` |
+| `supabase db reset` | Rebuild the local database from migrations + `supabase/seed.sql` |
+
+## Layout
+
+```
+apps/web       React + Vite shell (router, TanStack Query, Supabase client)
+apps/api       Hono API (/health, request IDs, error shape, zod body helper)
+apps/worker    Job runner: claims jobs with a lease, heartbeats, retries, sweeps
+packages/shared  SQL enum mirrors, env schemas, provider interfaces + mocks
+supabase/      migrations (source of truth), seed.sql, tests
+e2e/           Playwright
+docs/          Product spec, architecture, AI pipeline, build plan, decisions, progress
+```
+
+Start with `CLAUDE.md`, then `docs/build-plan.md`.
