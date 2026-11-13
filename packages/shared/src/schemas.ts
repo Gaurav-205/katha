@@ -120,6 +120,15 @@ export const uploadRequestSchema = z
 
 export const uploadCompleteSchema = z.object({ sha256: z.string().regex(/^[0-9a-f]{64}$/) });
 
+export const segmentCorrectionSchema = z.object({
+  text: z
+    .string()
+    .trim()
+    .min(1, 'A segment cannot be empty. Use the original words if unsure.')
+    .max(5000),
+  version: z.number().int().positive(),
+});
+
 export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;
 export type ProjectCreate = z.input<typeof projectCreateSchema>;
 export type ProjectUpdate = z.input<typeof projectUpdateSchema>;

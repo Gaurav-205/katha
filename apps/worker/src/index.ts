@@ -1,5 +1,5 @@
 import postgres from 'postgres';
-import { parseEnv, workerEnvSchema } from '@storybook/shared';
+import { MockTranscriber, parseEnv, workerEnvSchema } from '@storybook/shared';
 import { s3StoreFromEnv } from '@storybook/shared/s3';
 import { createQueue } from './queue';
 import { handlers } from './handlers';
@@ -9,6 +9,8 @@ const env = parseEnv(workerEnvSchema, process.env);
 const sql = postgres(env.DATABASE_URL, { max: 3 });
 const queue = createQueue(sql);
 const store = s3StoreFromEnv(env);
+// TBD-06: only the mock exists until a provider is chosen; add a case here per provider.
+const transcriber = new MockTranscriber(env.TRANSCRIBE_MOCK_DELAY_MS);
 let stopping = false;
 
 for (const sig of ['SIGINT', 'SIGTERM'] as const) {
@@ -25,6 +27,7 @@ while (!stopping) {
       queue,
       sql,
       store,
+      transcriber,
       handlers,
       workerId: env.WORKER_ID,
       leaseSeconds: env.WORKER_LEASE_SECONDS,

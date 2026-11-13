@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { fileSizeLabel } from '@storybook/shared';
 import { apiFetch } from '../lib/api';
 import type { UploadState } from '../lib/upload';
+import { Recording } from './Recording';
 
 export interface MediaItem {
   key: string;
@@ -18,10 +19,13 @@ export function AssetView({
   pid,
   assetId,
   kind,
+  speaker = false,
 }: {
   pid: string;
   assetId: string;
   kind: 'photo' | 'audio';
+  /** The viewer recorded this: they may correct and confirm its transcript. */
+  speaker?: boolean;
 }) {
   const [attempt, setAttempt] = useState(0);
   const url = useQuery({
@@ -44,7 +48,13 @@ export function AssetView({
   return kind === 'photo' ? (
     <img className="thumb" src={url.data.preview ?? url.data.original} alt="Your photo" />
   ) : (
-    <audio controls preload="none" src={url.data.original} aria-label="Voice note" />
+    <Recording
+      pid={pid}
+      assetId={assetId}
+      src={url.data.original}
+      canEdit={speaker}
+      isSpeaker={speaker}
+    />
   );
 }
 
@@ -63,7 +73,7 @@ export function MediaRow({
   return (
     <li className="media">
       {s.phase === 'ready' && item.assetId ? (
-        <AssetView pid={pid} assetId={item.assetId} kind={item.kind} />
+        <AssetView pid={pid} assetId={item.assetId} kind={item.kind} speaker />
       ) : null}
       <div className="media-info">
         <span>

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import postgres from 'postgres';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { handlers, PermanentJobError } from './handlers';
-import { MemoryObjectStore } from '@storybook/shared';
+import { MemoryObjectStore, MockTranscriber } from '@storybook/shared';
 import { createQueue } from './queue';
 import { runOnce } from './runner';
 
@@ -39,6 +39,7 @@ describe('worker queue loop', () => {
     expect(
       await runOnce({
         queue,
+        transcriber: new MockTranscriber(),
         sql,
         store,
         handlers,
@@ -51,6 +52,7 @@ describe('worker queue loop', () => {
     expect(
       await runOnce({
         queue,
+        transcriber: new MockTranscriber(),
         sql,
         store,
         handlers,
@@ -70,6 +72,7 @@ describe('worker queue loop', () => {
     };
     await runOnce({
       queue,
+      transcriber: new MockTranscriber(),
       sql,
       store,
       handlers: flaky,
@@ -88,6 +91,7 @@ describe('worker queue loop', () => {
     };
     await runOnce({
       queue,
+      transcriber: new MockTranscriber(),
       sql,
       store,
       handlers: broken,
@@ -106,6 +110,7 @@ describe('worker queue loop', () => {
     expect(
       await runOnce({
         queue,
+        transcriber: new MockTranscriber(),
         sql,
         store,
         handlers,
@@ -118,6 +123,7 @@ describe('worker queue loop', () => {
     expect(
       await runOnce({
         queue,
+        transcriber: new MockTranscriber(),
         sql,
         store,
         handlers,
@@ -158,6 +164,7 @@ describe('worker queue loop', () => {
       if (
         await runOnce({
           queue,
+          transcriber: new MockTranscriber(),
           sql,
           store,
           handlers,

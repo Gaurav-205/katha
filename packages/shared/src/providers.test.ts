@@ -33,7 +33,13 @@ describe('mock providers', () => {
 
   it('transcriber is deterministic', async () => {
     const t = new MockTranscriber();
-    const req = { audio: new Uint8Array(10), mimeType: 'audio/webm', language: 'en', hints: [] };
+    const req = {
+      audio: new Uint8Array(10),
+      mimeType: 'audio/webm',
+      language: 'en',
+      hints: [],
+      durationMs: 5000,
+    };
     expect(await t.transcribe(req)).toEqual(await t.transcribe(req));
   });
 

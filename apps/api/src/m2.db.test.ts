@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { MockTranscriber } from '@storybook/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { handlers } from '../../worker/src/handlers';
 import { createQueue } from '../../worker/src/queue';
@@ -18,6 +19,7 @@ async function drain() {
   for (let i = 0; i < 20; i++) {
     const did = await runOnce({
       queue,
+      transcriber: new MockTranscriber(),
       sql: h.sql,
       store: h.store,
       handlers,

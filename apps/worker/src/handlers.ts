@@ -1,7 +1,9 @@
 import type { Sql } from 'postgres';
-import type { ObjectStore } from '@storybook/shared';
+import type { ObjectStore, Transcriber } from '@storybook/shared';
 import { assetPreview } from './jobs/asset-preview';
 import { assetVerify } from './jobs/asset-verify';
+import { audioTranscode } from './jobs/audio-transcode';
+import { transcribe } from './jobs/transcribe';
 import type { JobRow, Queue } from './queue';
 
 export interface JobContext {
@@ -12,6 +14,7 @@ export interface JobContext {
   sql: Sql;
   store: ObjectStore;
   queue: Queue;
+  transcriber: Transcriber;
 }
 
 export interface JobResult {
@@ -45,4 +48,6 @@ export const handlers: Record<string, JobHandler> = {
   },
   'asset.verify': assetVerify,
   'asset.preview': assetPreview,
+  'audio.transcode': audioTranscode,
+  transcribe,
 };

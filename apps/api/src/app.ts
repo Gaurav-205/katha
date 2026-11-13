@@ -8,6 +8,7 @@ import { invitationRoutes } from './routes/invitations';
 import { memberRoutes } from './routes/members';
 import { meRoutes } from './routes/me';
 import { projectRoutes } from './routes/projects';
+import { transcriptRoutes } from './routes/transcripts';
 import type { Deps, Env } from './deps';
 
 export function createApp(deps: Deps) {
@@ -37,6 +38,7 @@ export function createApp(deps: Deps) {
   app.route('/', memberRoutes);
   app.route('/', contributionRoutes);
   app.route('/', assetRoutes);
+  app.route('/', transcriptRoutes);
 
   app.notFound((c) =>
     c.json({ error: { code: 'not_found', message: 'We could not find that.' } }, 404),

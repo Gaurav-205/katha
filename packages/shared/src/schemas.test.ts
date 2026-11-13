@@ -41,3 +41,13 @@ describe('contribution context', () => {
     );
   });
 });
+
+import { declaredAudioType } from './media';
+describe('declaredAudioType', () => {
+  it('maps container types and empty types from the file name', () => {
+    expect(declaredAudioType('video/webm', 'v.webm')).toBe('audio/webm');
+    expect(declaredAudioType('', 'Voice 001.M4A')).toBe('audio/mp4');
+    expect(declaredAudioType('audio/mpeg', 'x.mp3')).toBe('audio/mpeg');
+    expect(declaredAudioType('', 'noext')).toBe('application/octet-stream');
+  });
+});

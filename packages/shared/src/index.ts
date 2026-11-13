@@ -9,3 +9,4 @@ export * from './providers/payment';
 export * from './project-state';
 export * from './schemas';
 export * from './media';
+export * from './transcript';

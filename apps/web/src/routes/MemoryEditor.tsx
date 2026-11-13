@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import {
   CONTEXT_KEYS,
+  declaredAudioType,
   DONT_REMEMBER,
   REJECTION_MESSAGES,
   uploadRequestSchema,
@@ -101,8 +102,13 @@ export function MemoryEditor({
 
   function onFiles(kind: UploadKind) {
     return (e: ChangeEvent<HTMLInputElement>) => {
-      for (const file of Array.from(e.target.files ?? []))
-        start(kind, file, file.type || 'application/octet-stream', file.name);
+      for (const file of Array.from(e.target.files ?? [])) {
+        const type =
+          kind === 'audio'
+            ? declaredAudioType(file.type, file.name)
+            : file.type || 'application/octet-stream';
+        start(kind, file, type, file.name);
+      }
       e.target.value = '';
     };
   }

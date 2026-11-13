@@ -86,11 +86,13 @@ export const assetVerify: JobHandler = async (job, ctx) => {
            width = ${width}, height = ${height}, exif_taken_at = ${takenAt}, duration_ms = ${durationMs}
      where id = ${a.id} and status = 'pending_upload'
     returning id`;
-  if (done && a.kind === 'photo') {
+  if (done) {
+    // Photos get a preview; recordings get a speech copy and then a transcript.
+    const operation = a.kind === 'photo' ? 'asset.preview' : 'audio.transcode';
     await ctx.queue.enqueue({
       projectId: a.project_id,
-      operation: 'asset.preview',
-      idempotencyKey: `asset.preview:${a.id}`,
+      operation,
+      idempotencyKey: `${operation}:${a.id}`,
       input: { assetId: a.id },
     });
   }

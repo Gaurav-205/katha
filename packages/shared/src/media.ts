@@ -54,3 +54,27 @@ export const REJECTION_MESSAGES: Record<string, string> = {
 
 export const fileSizeLabel = (bytes: number) =>
   bytes >= MB ? `${(bytes / MB).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+const AUDIO_BY_EXT: Record<string, string> = {
+  webm: 'audio/webm',
+  ogg: 'audio/ogg',
+  oga: 'audio/ogg',
+  opus: 'audio/ogg',
+  m4a: 'audio/mp4',
+  mp4: 'audio/mp4',
+  aac: 'audio/aac',
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+};
+
+/**
+ * Browsers often label voice-note files as video (a .webm or .m4a container) or leave the type empty.
+ * Map those to the audio type; the worker still checks the bytes and refuses anything with a video stream.
+ */
+export function declaredAudioType(fileType: string, fileName: string): string {
+  const t = fileType.split(';')[0]!.toLowerCase();
+  if (t === 'video/webm') return 'audio/webm';
+  if (t === 'video/mp4' || t === 'video/quicktime') return 'audio/mp4';
+  if (t) return t;
+  return AUDIO_BY_EXT[fileName.split('.').pop()?.toLowerCase() ?? ''] ?? 'application/octet-stream';
+}

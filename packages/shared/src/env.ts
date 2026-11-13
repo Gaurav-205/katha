@@ -43,6 +43,8 @@ export const workerEnvSchema = z.object({
   WORKER_MEDIA_CONCURRENCY: z.coerce.number().int().positive().default(1),
   AI_TEXT_PROVIDER: z.enum(['mock']).default('mock'),
   TRANSCRIBE_PROVIDER: z.enum(['mock']).default('mock'),
+  /** Mock only: pretend transcription takes this long (to try restarts). */
+  TRANSCRIBE_MOCK_DELAY_MS: z.coerce.number().int().min(0).default(0),
   ...storageEnv,
 });
 

@@ -1,5 +1,5 @@
 import type { Sql } from 'postgres';
-import type { ObjectStore } from '@storybook/shared';
+import type { ObjectStore, Transcriber } from '@storybook/shared';
 import type { Queue } from './queue';
 import { PermanentJobError, type JobHandler } from './handlers';
 
@@ -7,6 +7,7 @@ export interface RunnerOptions {
   queue: Queue;
   sql: Sql;
   store: ObjectStore;
+  transcriber: Transcriber;
   handlers: Record<string, JobHandler>;
   workerId: string;
   leaseSeconds: number;
@@ -51,6 +52,7 @@ export async function runOnce(opts: RunnerOptions): Promise<boolean> {
       sql: opts.sql,
       store: opts.store,
       queue,
+      transcriber: opts.transcriber,
     });
     const ok = await queue.complete(job.id, workerId, result.output, result);
     log(ok ? `succeeded ${job.id}` : `lost lease before completing ${job.id}; result discarded`);
