@@ -6,7 +6,7 @@ Claude Code updates this file at the end of every session. Newest entry first.
 
 - Current milestone: M1 — Accounts, projects, invitations (done, awaiting founder review)
 - Next milestone: M2 — Memories and uploads
-- Blocked by: nothing for local work. TBD-12 (email provider) before invites go to production; TBD-14 (invite email must match) to confirm.
+- Blocked by: nothing for local work. TBD-12 (email provider) before invites go to production.
 
 ## Milestone status
 
@@ -52,7 +52,7 @@ Claude Code updates this file at the end of every session. Newest entry first.
 - How to try it: `supabase start`, `pnpm dev`, open http://127.0.0.1:5173 and sign in with any email; read the code at http://127.0.0.1:55324 (Mailpit). Create a book, invite a second email, open the link shown in a private window (or on your phone via `http://<laptop-ip>:5173`, after setting APP_BASE_URL and VITE_API_URL to that IP), sign in as that email.
 - Tests added / passing: `pnpm test` 43/43 — new: state machine (6), M1 integration against real local Supabase tokens (attestation, create + audit, validation, stale 409, transitions, non-member 404 on all 8 project routes, RLS outsider sees nothing, token hash only, contributor cannot invite/resend/withdraw, organiser cannot invite editors, duplicate invites, withdrawn/expired/old-resent/garbage/wrong-account/used tokens give identical answers, claim rate limit, revoked member loses API and RLS access at once, people CRUD + 409, every action audited, browser cannot write or read audit log), and the SQL smoke test as an automated Vitest assertion. `pnpm test:e2e` 3/3 incl. organiser creates + invites, contributor claims on a 390 px phone viewport. Lint and typecheck clean.
 - Decisions taken: TBD-14 provisional default (invite email must match). Local auth rate limits raised in `supabase/config.toml` (local only). Removed the M0 `/v1/_echo` route.
-- Open questions for the founder: confirm TBD-14. Please review the middleware in `apps/api/src/middleware/` (the M1 note asked to see it before routes; it was built in one pass this time).
+- Open questions for the founder: TBD-14 confirmed as D-13 (2026-11-14). Please review the middleware in `apps/api/src/middleware/` (the M1 note asked to see it before routes; it was built in one pass this time).
 - Next step: `/verify M1`, then M2 plan.
 
 ### 2026-11-14 — M0 — Foundations
