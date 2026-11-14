@@ -66,7 +66,7 @@ export type ExtractClaimsOutput = z.infer<typeof extractClaimsOutputSchema>;
 
 /** The user message sent to the model for one contribution. */
 export interface ExtractClaimsInput {
-  project: { people: { id: string; name: string; aliases: string[] }[] };
+  project: { outputLanguage: string; people: { id: string; name: string; aliases: string[] }[] };
   contribution: {
     id: string;
     author: { id: string; name: string };

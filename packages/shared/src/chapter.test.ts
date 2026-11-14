@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkChapter, type CheckClaim, type Passage } from './chapter';
+import { checkChapter, unsupportedTokens, type CheckClaim, type Passage } from './chapter';
 
 const claims = new Map<string, CheckClaim>([
   [
@@ -80,5 +80,21 @@ describe('checkChapter', () => {
     expect(
       rules([p('As Arjun remembers it, Meera said "I love tea".', ['c2'], 'remembered_quote')]),
     ).toContainEqual(['quote', 'Quoted words must come from a remembered quote.']);
+  });
+
+  it('word budget is a ceiling: a short chapter is fine, a long one is flagged', () => {
+    const short = checkChapter([p('Meera borrowed a kettle.')], claims, people, 400);
+    expect(short.filter((i) => i.rule === 'length')).toEqual([]);
+    const long = checkChapter([p('Meera borrowed a kettle. '.repeat(120))], claims, people, 400);
+    expect(long.filter((i) => i.rule === 'length')).toHaveLength(1);
+  });
+});
+
+describe('unsupportedTokens', () => {
+  it('finds names, numbers and months missing from the source', () => {
+    expect(
+      unsupportedTokens('Meera, aged 19, came in May.', 'Meera asked to borrow my kettle').sort(),
+    ).toEqual(['19', 'May']);
+    expect(unsupportedTokens('Meera came in August 2019.', 'meera came; August 2019')).toEqual([]);
   });
 });

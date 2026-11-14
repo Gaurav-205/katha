@@ -96,7 +96,7 @@ describe('drafting', () => {
     expect(await credits(pid)).toBe(4);
     await drain();
     const [r] = await revisions(e1);
-    expect(r).toMatchObject({ version: 1, status: 'draft', prompt_version: 'chapter-draft.v1' });
+    expect(r).toMatchObject({ version: 1, status: 'draft', prompt_version: 'chapter-draft.v2' });
     expect(r!.passages.flatMap((p: { claimIds: string[] }) => p.claimIds)).toEqual([c1, c2]);
     expect(r!.check_results).toMatchObject({ modelChecked: true, highCount: 0 });
   });
@@ -115,6 +115,35 @@ describe('drafting', () => {
     );
     expect(await revisions(e1)).toEqual([]);
     expect(await credits(pid)).toBe(5);
+  });
+
+  it('the draft input says who told each fact and carries both accounts for both-perspectives facts', async () => {
+    const { pid, e1, c1 } = await approvedBook();
+    const cid = randomUUID();
+    await h.sql`insert into public.contributions (id, project_id, author_id, visibility, submitted_at) values (${cid}, ${pid}, ${asha.id}, 'submitted', now())`;
+    await h.sql`update public.claims set resolution = 'both_perspectives' where id = ${c1}`;
+    await h.sql`insert into public.claim_sources (claim_id, contribution_id, excerpt, account) values
+      (${c1}, ${cid}, 'it was August', ${h.sql.json({ dateText: 'August 2019' })}),
+      (${c1}, ${cid}, 'it was September', ${h.sql.json({ dateText: 'September 2019' })})`;
+    let seen: {
+      claims: { id: string; reportedBy: string[]; accounts?: { by: string; dateText: string }[] }[];
+      maxWords: number;
+    } | null = null;
+    await editor.call('POST', `/v1/projects/${pid}/chapters/${e1}/draft`, {});
+    await drain(
+      new MockTextModel((req) => {
+        if (!req.promptId.startsWith('chapter-draft')) return '{"issues":[]}';
+        seen = JSON.parse(req.user);
+        return JSON.stringify({
+          title: 'x',
+          passages: [{ id: 'p1', text: 'Meera borrowed a kettle.', claimIds: [c1] }],
+        });
+      }),
+    );
+    const claim = seen!.claims.find((c) => c.id === c1)!;
+    expect(claim.reportedBy).toEqual([asha.email]);
+    expect(claim.accounts!.map((a) => a.dateText)).toEqual(['August 2019', 'September 2019']);
+    expect(seen!.maxWords).toBe(400);
   });
 
   it('no credits left: drafting is refused with a clear message', async () => {

@@ -52,7 +52,10 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
       skipped.push(c.id);
       continue;
     }
-    const input: ExtractClaimsInput = { project: { people: fx.people }, contribution: c };
+    const input: ExtractClaimsInput = {
+      project: { outputLanguage: 'en', people: fx.people },
+      contribution: c,
+    };
     const r = verifyClaims(input, extractClaimsOutputSchema.parse(c.modelReply));
     kept.push(...r.accepted.map((a) => ({ ...a, author: c.author.id })));
     dropped.push(...r.dropped.map((d) => d.reason));

@@ -138,6 +138,26 @@ export const BANNED_WORDS = [
 const norm = (s: string) =>
   s.toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ');
 
+/** Whole-word (not substring) match inside already-normalised text. */
+export const containsWord = (haystackNormalised: string, w: string) =>
+  new RegExp(
+    `(^|[^a-z0-9])${w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`,
+  ).test(haystackNormalised);
+
+/**
+ * Capitalised names, numbers and months in `text` that do not appear in `source` (the facts it must stay within).
+ * Shared by the chapter checker and by claim extraction, so both use the same rule.
+ */
+export function unsupportedTokens(text: string, source: string): string[] {
+  const src = norm(source);
+  const tokens = new Set<string>();
+  for (const m of text.matchAll(/\b[A-Z][a-zA-Z'’-]+\b/g))
+    if (!COMMON.has(m[0].toLowerCase())) tokens.add(m[0].replace(/['’]s$/, ''));
+  for (const m of text.matchAll(/\b\d[\d,.]*\b/g)) tokens.add(m[0]);
+  for (const m of text.matchAll(MONTHS)) tokens.add(m[0]);
+  return [...tokens].filter((t) => !containsWord(src, t));
+}
+
 /**
  * Deterministic chapter checks. Every passage must link to approved claims of its own episode; capitalised
  * names, numbers, months and years must appear in the linked claims or the people list; banned words need a
@@ -148,7 +168,7 @@ export function checkChapter(
   passages: Passage[],
   episodeClaims: Map<string, CheckClaim>,
   peopleNames: string[],
-  wordBudget?: number,
+  maxWords?: number,
 ): CheckIssue[] {
   const issues: CheckIssue[] = [];
   const peopleText = norm(peopleNames.join(' '));
@@ -169,19 +189,11 @@ export function checkChapter(
         ' ' +
         peopleText,
     );
-    const has = (w: string) =>
-      new RegExp(
-        `(^|[^a-z0-9])${w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`,
-      ).test(source);
+    const has = (w: string) => containsWord(source, w);
 
     const text = p.text;
-    const tokens = new Set<string>();
-    for (const m of text.matchAll(/\b[A-Z][a-zA-Z'’-]+\b/g))
-      if (!COMMON.has(m[0].toLowerCase())) tokens.add(m[0].replace(/['’]s$/, ''));
-    for (const m of text.matchAll(/\b\d[\d,.]*\b/g)) tokens.add(m[0]);
-    for (const m of text.matchAll(MONTHS)) tokens.add(m[0]);
-    for (const t of tokens)
-      if (!has(t)) add(`"${t}" is not in the linked facts.`, 'high', 'names_numbers');
+    for (const t of unsupportedTokens(text, source))
+      add(`"${t}" is not in the linked facts.`, 'high', 'names_numbers');
 
     const low = norm(text);
     for (const w of BANNED_WORDS) {
@@ -199,12 +211,13 @@ export function checkChapter(
         add('Quoted words must come from a remembered quote.', 'high', 'quote');
     }
   }
-  if (wordBudget) {
+  if (maxWords) {
+    // A ceiling, not a target: a short chapter is fine when the facts are thin.
     const words = passages.reduce((n, p) => n + p.text.split(/\s+/).filter(Boolean).length, 0);
-    if (Math.abs(words - wordBudget) > wordBudget * 0.15)
+    if (words > maxWords * 1.15)
       issues.push({
         passageId: '',
-        unsupported: `About ${words} words; the layout wants ${wordBudget} (±15%).`,
+        unsupported: `About ${words} words; the layout fits at most ${maxWords}.`,
         severity: 'low',
         rule: 'length',
       });

@@ -366,14 +366,14 @@ describe('conflicts, questions and resolution (dev sentence model)', () => {
     await editor.call('POST', `/v1/projects/${pid}/extract`, {});
     await drain(new SentenceMockTextModel());
     let claims = await claimsOf(pid);
-    const jobs =
-      await h.sql`select status, attempts, error, output->'dropped' as dropped, output->'saved' as saved from public.jobs where project_id = ${pid}`;
-    expect(
-      claims,
-      JSON.stringify({ claims: claims.map((c) => [c.statement, c.status]), jobs }),
-    ).toHaveLength(2);
-    await editor.call('POST', `/v1/projects/${pid}/claims/${claims[0]!.id}/approve`, {
-      version: claims[0]!.version,
+    expect(claims.map((c) => c.statement).sort()).toEqual([
+      'Arjun played drums.',
+      'Meera sang at the fest in 2021.',
+    ]);
+    // Claims from one extraction share a timestamp, so pick by statement, never by position.
+    const sang = claims.find((c) => c.statement === 'Meera sang at the fest in 2021.')!;
+    await editor.call('POST', `/v1/projects/${pid}/claims/${sang.id}/approve`, {
+      version: sang.version,
     });
     await asha.call('PATCH', `/v1/projects/${pid}/contributions/${cid}`, {
       bodyText: 'Meera sang at the fest in 2021. Arjun played drums. Ravi danced.',
@@ -382,13 +382,14 @@ describe('conflicts, questions and resolution (dev sentence model)', () => {
     await editor.call('POST', `/v1/projects/${pid}/extract`, {});
     await drain(new SentenceMockTextModel());
     claims = await claimsOf(pid);
-    expect(claims.map((c) => c.status)).toEqual([
-      'approved',
-      'contributor_reported',
-      'contributor_reported',
-      'contributor_reported',
+    const summary = claims.map((c) => `${c.statement} [${c.status}]`).sort();
+    // The approved claim is kept as it is; the other three are the new extraction (so the editor can merge the duplicate).
+    expect(summary).toEqual([
+      'Arjun played drums. [contributor_reported]',
+      'Meera sang at the fest in 2021. [approved]',
+      'Meera sang at the fest in 2021. [contributor_reported]',
+      'Ravi danced. [contributor_reported]',
     ]);
-    expect(claims.filter((c) => c.statement === 'Meera sang at the fest in 2021.')).toHaveLength(2); // approved one kept; editor can merge
 
     const outsider = await h.user();
     expect((await outsider.call('POST', `/v1/projects/${pid}/extract`, {})).status).toBe(404);

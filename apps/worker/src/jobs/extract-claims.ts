@@ -6,7 +6,7 @@ import { verifyClaims } from '../claims/verify';
 import type { JobHandler } from '../handlers';
 import { PermanentJobError } from '../handlers';
 
-export const EXTRACT_PROMPT_ID = 'extract-claims.v1';
+export const EXTRACT_PROMPT_ID = 'extract-claims.v2';
 
 /**
  * Turns one submitted memory into source-linked claims. Model output is checked in code (verifyClaims):
@@ -24,11 +24,12 @@ export const extractClaims: JobHandler = async (job, ctx) => {
       context: Record<string, string>;
       visibility: string;
       exclude_from_book: boolean;
+      output_language: string;
     }[]
   >`
     select c.id, c.project_id, c.author_id, coalesce(nullif(p.display_name, ''), 'The author') as author_name,
-           c.body_text, c.context, c.visibility, c.exclude_from_book
-      from public.contributions c join public.profiles p on p.id = c.author_id where c.id = ${cid}`;
+           c.body_text, c.context, c.visibility, c.exclude_from_book, pj.output_language
+      from public.contributions c join public.profiles p on p.id = c.author_id join public.projects pj on pj.id = c.project_id where c.id = ${cid}`;
   if (!c) throw new PermanentJobError('contribution not found');
   if (c.visibility !== 'submitted') return { output: { skipped: 'not submitted' } };
   if (c.exclude_from_book) return { output: { skipped: 'kept out of the book by its author' } };
@@ -45,7 +46,7 @@ export const extractClaims: JobHandler = async (job, ctx) => {
       from public.assets where contribution_id = ${cid} and kind = 'photo' and derived_from is null and status = 'ingested'`;
 
   const input: ExtractClaimsInput = {
-    project: { people },
+    project: { outputLanguage: c.output_language, people },
     contribution: {
       id: c.id,
       author: { id: c.author_id, name: c.author_name },

@@ -1,5 +1,6 @@
 import {
   stripUncertain,
+  unsupportedTokens,
   type ExtractClaimsInput,
   type ExtractClaimsOutput,
 } from '@storybook/shared';
@@ -110,6 +111,16 @@ export function verifyClaims(
         drop('feeling without the person who reported it');
         continue;
       }
+    }
+    // The statement may only use names, numbers and months found in its own excerpts, the people list, or its own date words.
+    const allowed = [
+      ...claim.sources.map((x) => x.excerpt),
+      ...input.project.people.flatMap((p) => [p.name, ...p.aliases]),
+      claim.date.text,
+    ].join(' ');
+    if (unsupportedTokens(claim.statement, allowed).length) {
+      drop('statement adds details not in its source');
+      continue;
     }
     const d = claim.date;
     const hasDate = d.precision !== 'unknown' || !!d.start;

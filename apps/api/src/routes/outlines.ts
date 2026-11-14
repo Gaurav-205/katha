@@ -25,7 +25,7 @@ for (const path of [
   outlineRoutes.use(path, requireUser, requireAdult, loadProject);
 }
 
-const OUTLINE_PROMPT = 'outline.v1';
+const OUTLINE_PROMPT = 'outline.v2';
 const OUTLINE_OPEN: ProjectStatus[] = ['FACT_REVIEW', 'OUTLINE_APPROVED', 'CHAPTER_REVIEW'];
 const planners = requireActor('organiser', 'editor', 'staff');
 

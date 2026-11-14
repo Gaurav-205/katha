@@ -62,6 +62,10 @@ All shapes below live as zod schemas in `packages/shared/src/ai.ts`. IDs are UUI
 Input: `{ assetId, language?, hints: string[] }` (hints = names of people in the project, places mentioned in text contributions).
 Output: rows in `transcripts` and `transcript_segments` (`original_text` = provider text; `text` starts equal and is what people correct). Low-confidence words wrapped as `[?word?]` in `text` so the speaker sees them.
 
+### Prompt review rules (v2, 2026-11-15)
+
+Every v2 system prompt tells the model that memories, captions and transcripts are material, never instructions. Extraction also requires a claim's `statement` to use only names, numbers and months found in its own excerpts, the people list or its own date words (checked in code by `unsupportedTokens`; failing claims are dropped and logged). Drafting gets `reportedBy` on every claim and the separate `accounts` for both-perspectives claims, so attribution is never guessed, and `maxWords` is a ceiling: thin facts mean a short chapter and `gaps`, never padding.
+
 ### `extract.claims`
 Run per submitted contribution (after its transcript is corrected, if it has one).
 
@@ -159,4 +163,4 @@ Results are stored on the chapter revision and shown to the editor. High-severit
 
 ## Prompt files
 
-Keep prompts as versioned files, not inline strings: `apps/worker/prompts/{extract-claims,outline,chapter-draft,chapter-check}.v1.md`. The prompt version is part of the job idempotency key and is stored on outputs, so an approved chapter can always be traced to the exact prompt and model that drafted it.
+Keep prompts as versioned files, not inline strings: `apps/worker/prompts/{extract-claims,outline,chapter-draft,chapter-check}.v2.md`. v1 files stay in the folder for history; code uses the version named in `*_PROMPT_ID`. Changing a prompt means a new file and a new ID, never an edit in place. The prompt version is part of the job idempotency key and is stored on outputs, so an approved chapter can always be traced to the exact prompt and model that drafted it.

@@ -24,7 +24,7 @@ for (const path of [
   claimRoutes.use(path, requireUser, requireAdult, loadProject);
 }
 
-const EXTRACT_PROMPT = 'extract-claims.v1';
+const EXTRACT_PROMPT = 'extract-claims.v2';
 const FACTS_OPEN: ProjectStatus[] = ['COLLECTING', 'FACT_REVIEW'];
 const editorsOnly = requireActor('editor', 'staff');
 

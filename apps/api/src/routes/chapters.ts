@@ -27,8 +27,8 @@ for (const path of [
   chapterRoutes.use(path, requireUser, requireAdult, loadProject);
 }
 
-const DRAFT_PROMPT = 'chapter-draft.v1';
-const WORD_BUDGET = 400;
+const DRAFT_PROMPT = 'chapter-draft.v2';
+const MAX_WORDS = 400;
 const CHAPTERS_OPEN: ProjectStatus[] = ['OUTLINE_APPROVED', 'CHAPTER_REVIEW', 'PROOF_REVIEW'];
 const editors = requireActor('editor', 'staff');
 const eidParam = (c: import('hono').Context<Env>) => {
@@ -112,7 +112,7 @@ chapterRoutes.post('/v1/projects/:pid/chapters/:eid/revisions', editors, async (
         },
       );
     }
-    const issues = checkChapter(b.passages, ep.claims, ep.names, WORD_BUDGET);
+    const issues = checkChapter(b.passages, ep.claims, ep.names, MAX_WORDS);
     const linkProblems = issues.filter((i) => i.rule === 'links');
     if (linkProblems.length)
       throw new ApiError(

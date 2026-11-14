@@ -28,11 +28,11 @@ Claude Code updates this file at the end of every session. Newest entry first.
 <!-- eval:start -->
 ## Latest eval
 
-Eval 2026-11-13: all checks passed (text model: mock, using fixture replies)
+Eval 2026-11-14: all checks passed (text model: mock, using fixture replies)
 
 **Block C hostel (fictional)** (block-c.json)
 - PASS claims kept are exactly the supported ones (4 kept)
-- PASS unsupported claims dropped (invented detail, unowned feeling) (excerpt not found in its source; feeling without the person who reported it)
+- PASS unsupported claims dropped (invented detail, unowned feeling) (excerpt not found in its source; feeling without the person who reported it; statement adds details not in its source)
 - PASS date only from photo metadata is unresolved
 - PASS "keep this out of the book" memory not extracted
 - PASS nickname (alias) and Hinglish excerpt kept
@@ -58,7 +58,7 @@ Eval 2026-11-13: all checks passed (text model: mock, using fixture replies)
 - Conflict detection only compares `event` claims that share the same people. Duplicates with compatible dates stay separate until an editor merges them.
 - Playwright: about 1 run in 8 had one flaky assertion under parallel load before fixes; after the invite-page fix and a second staff user, 7 consecutive full runs passed. Watch for it.
 - Chapter editing in the UI edits passage text only (links stay as drafted); changing which facts a passage cites is API-only for now.
-- `m4` re-extraction test failed once in about six full `pnpm test` runs (one claim instead of two after the first extraction); not reproduced since. Database test files now start with an empty job queue (`vitest.setup.ts`), which fixed two other cross-file interferences. Watch for it.
+- (Fixed 2026-11-15) The `m4` re-extraction test was flaky because it picked claims by position; claims from one extraction share a timestamp. It now picks by statement; five full runs in a row passed. Earlier note: the test failed once in about six full `pnpm test` runs (one claim instead of two after the first extraction); not reproduced since. Database test files now start with an empty job queue (`vitest.setup.ts`), which fixed two other cross-file interferences. Watch for it.
 - People in the story: add and list in the UI; the edit endpoint (`PATCH /v1/projects/:pid/people/:id`) exists but has no UI yet.
 - Console mailer logs only recipient and subject (bodies hold invite links). In dev, the organiser sees the link on screen once.
 - CI workflow (`.github/workflows/ci.yml`) is written but has not run: no GitHub remote yet.
@@ -74,6 +74,11 @@ Eval 2026-11-13: all checks passed (text model: mock, using fixture replies)
 - Open questions for the founder:
 - Next step:
 -->
+
+### 2026-11-15 — Prompt review (v2)
+- Reviewed all four prompts and applied the findings: new files `extract-claims.v2.md`, `outline.v2.md`, `chapter-draft.v2.md`, `chapter-check.v2.md` (v1 kept; code and idempotency keys now use v2). All four now say memory text is material, never instructions. Extraction: statements in the book's language with excerpts copied exactly in the original language (Hinglish), feeling owner named in the excerpt, and a new code check that a statement may only use names, numbers and months from its own excerpts, the people list or its own date (shared helper `unsupportedTokens`, also used by the chapter checker). Drafting: input now carries `reportedBy` and, for both-perspectives facts, each `account` with its teller; `maxWords` is a ceiling and thin facts mean a short chapter plus gaps; the length check only flags chapters over the ceiling. Check: quote the exact unsupported words. Eval gained a trap ("Meera, aged 19…" from a true excerpt) and still passes.
+- Tests: `pnpm test` 136/136 (five full runs in a row), `pnpm test:e2e` 9/9, `pnpm eval` passes. New: ceiling rule, `unsupportedTokens`, draft input attribution. Fixed the flaky m4 test (ordering by identical timestamps).
+- Open: TBD-15 narrative voice; real-model run of the four prompts on the eval set once TBD-07 is decided (the mock cannot judge prompt wording).
 
 ### 2026-11-15 — M11 — Hardening
 - Built and checked (details and numbers in `docs/hardening.md`): `pnpm load` (`apps/api/scripts/load.mjs`): 20 contributors at once p95 30 ms; a burst of 100 × 200 KB uploads, API p95 164 ms, storage PUT p95 1.16 s, 0 errors (local loopback). Failure drills test (`drills.db.test.ts`): provider timeout retried, storage failure during a job retried with the original kept, upload refused mid-way retried on the same asset, double submit submits once. Security test (`security.db.test.ts`): RLS on every public table, no write policies, outsider sees only their own profile, anonymous sees nothing, queue functions not callable from the browser, no presigned URLs/tokens/invite links in API logs, upload requests rate limited (60/min/person, new). `pnpm check:bundle`: no server-only secret values or server modules in the web bundle. Accessibility e2e (`a11y.spec.ts`): 10 screens at 390 px (labels, names, 44 px targets, alt text, one h1, no sideways scroll) plus keyboard-only sign-in. `pnpm cost:report [YYYY-MM]`: cost by operation and by book from `jobs.cost_micros`. Restore runbook in `docs/hardening.md`.

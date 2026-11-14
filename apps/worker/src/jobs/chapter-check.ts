@@ -3,7 +3,7 @@ import { generateJson } from '../ai/generate-json';
 import { loadPrompt } from '../ai/prompts';
 import type { JobHandler } from '../handlers';
 import { PermanentJobError } from '../handlers';
-import { CHECK_PROMPT_ID, DEFAULT_WORD_BUDGET, loadEpisode, peopleNames } from './chapter-shared';
+import { CHECK_PROMPT_ID, MAX_WORDS, loadEpisode, peopleNames } from './chapter-shared';
 
 /** Deterministic checks, then a separate model check. Results are stored on the revision; they flag, never certify. */
 export const chapterCheck: JobHandler = async (job, ctx) => {
@@ -13,12 +13,7 @@ export const chapterCheck: JobHandler = async (job, ctx) => {
   const episode = await loadEpisode(ctx.sql, rev.episode_id);
   if (!episode) throw new PermanentJobError('chapter is not part of the approved outline');
   const claims = new Map(episode.claims.map((c) => [c.id, c]));
-  const deterministic = checkChapter(
-    rev.passages,
-    claims,
-    peopleNames(episode),
-    DEFAULT_WORD_BUDGET,
-  );
+  const deterministic = checkChapter(rev.passages, claims, peopleNames(episode), MAX_WORDS);
   const input = {
     passages: rev.passages.map((p) => ({
       id: p.id,

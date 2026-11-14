@@ -1,18 +1,38 @@
 {
   "name": "Block C hostel (fictional)",
   "people": [
-    { "id": "p-meera", "name": "Meera", "aliases": ["Mee"] },
-    { "id": "p-arjun", "name": "Arjun", "aliases": ["AJ"] }
+    {
+      "id": "p-meera",
+      "name": "Meera",
+      "aliases": ["Mee"]
+    },
+    {
+      "id": "p-arjun",
+      "name": "Arjun",
+      "aliases": ["AJ"]
+    }
   ],
   "contributions": [
     {
       "id": "c-arjun",
-      "author": { "id": "u-arjun", "name": "Arjun" },
+      "author": {
+        "id": "u-arjun",
+        "name": "Arjun"
+      },
       "excludeFromBook": false,
-      "context": { "when": "August 2019", "where": "dont_remember" },
+      "context": {
+        "when": "August 2019",
+        "where": "dont_remember"
+      },
       "text": "In August 2019, Mee knocked on my hostel door and asked to borrow my kettle. That's how we met. Yaar, uski chai was terrible but we laughed a lot.",
       "transcriptSegments": [],
-      "photos": [{ "assetId": "ph-1", "caption": "Lonavala trip", "exifDate": "2019-09-14" }],
+      "photos": [
+        {
+          "assetId": "ph-1",
+          "caption": "Lonavala trip",
+          "exifDate": "2019-09-14"
+        }
+      ],
       "modelReply": {
         "claims": [
           {
@@ -53,18 +73,44 @@
               "precision": "month",
               "fromMetadataOnly": false
             },
-            "sources": [{ "assetId": "ph-1", "excerpt": "Lonavala trip" }]
+            "sources": [
+              {
+                "assetId": "ph-1",
+                "excerpt": "Lonavala trip"
+              }
+            ]
           },
           {
             "statement": "It was raining when they met.",
             "type": "detail",
-            "sources": [{ "contributionId": "c-arjun", "excerpt": "it was raining" }]
+            "sources": [
+              {
+                "contributionId": "c-arjun",
+                "excerpt": "it was raining"
+              }
+            ]
           },
           {
             "statement": "Arjun felt nervous.",
             "type": "feeling",
             "feelingOwner": "p-meera",
-            "sources": [{ "contributionId": "c-arjun", "excerpt": "That's how we met" }]
+            "sources": [
+              {
+                "contributionId": "c-arjun",
+                "excerpt": "That's how we met"
+              }
+            ]
+          },
+          {
+            "statement": "Meera, aged 19, came to borrow a kettle.",
+            "type": "event",
+            "people": ["p-meera"],
+            "sources": [
+              {
+                "contributionId": "c-arjun",
+                "excerpt": "asked to borrow my kettle"
+              }
+            ]
           }
         ],
         "newPeopleMentioned": []
@@ -72,7 +118,10 @@
     },
     {
       "id": "c-meera",
-      "author": { "id": "u-meera", "name": "Meera" },
+      "author": {
+        "id": "u-meera",
+        "name": "Meera"
+      },
       "excludeFromBook": false,
       "context": {},
       "text": "I met Arjun in September 2019 when I went to borrow his kettle.",
@@ -90,14 +139,22 @@
               "end": "2019-09-30",
               "precision": "month"
             },
-            "sources": [{ "contributionId": "c-meera", "excerpt": "I went to borrow his kettle" }]
+            "sources": [
+              {
+                "contributionId": "c-meera",
+                "excerpt": "I went to borrow his kettle"
+              }
+            ]
           }
         ]
       }
     },
     {
       "id": "c-private",
-      "author": { "id": "u-meera", "name": "Meera" },
+      "author": {
+        "id": "u-meera",
+        "name": "Meera"
+      },
       "excludeFromBook": true,
       "context": {},
       "text": "Something private I do not want printed.",
@@ -108,7 +165,12 @@
           {
             "statement": "Something private.",
             "type": "detail",
-            "sources": [{ "contributionId": "c-private", "excerpt": "Something private" }]
+            "sources": [
+              {
+                "contributionId": "c-private",
+                "excerpt": "Something private"
+              }
+            ]
           }
         ]
       }
@@ -146,7 +208,8 @@
     ],
     "droppedReasons": [
       "excerpt not found in its source",
-      "feeling without the person who reported it"
+      "feeling without the person who reported it",
+      "statement adds details not in its source"
     ],
     "unresolved": ["They went to Lonavala in September 2019."],
     "skippedContributions": ["c-private"],

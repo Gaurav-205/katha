@@ -38,12 +38,14 @@ Source documents: the 24 September 2026 research and launch dossier (parts 1–5
 | TBD-10 | Audio module and its file/button mapping rules. | `button-map.json` maps button 1–6 to track filenames 01.mp3–06.mp3; assembly tool is a later step. | M10 assembly tool |
 | TBD-11 | Payment provider. | Adapter with `mock`; Razorpay (India) or Stripe (US) once TBD-01 is decided. | M10 |
 | TBD-12 | Email provider. | Adapter with `console` provider in dev; Supabase Auth emails for login. | M1 invites in production |
+| TBD-15 | Narrative voice of chapters: third person ("they met in August 2019") or first person plural ("we met…")? | Third person, from the `classic@1` theme config (`voice.viewpoint`). First person plural reads more like the group's own book but blurs who remembers what. | M6 drafting prompt tuning |
 | TBD-13 | Loudness target for tracks. | −16 LUFS integrated, −1.5 dBTP true peak, mono 44.1 kHz MP3 at 128 kbit/s; confirm by listening on the real speaker. | M7 final values |
 
 ## Change log
 
 Add a dated line here whenever a TBD is resolved or a decision changes.
 
+- 2026-11-15 — Prompt review done: prompts moved to v2 (see ai-pipeline.md "Prompt review rules"). Chapter length is now a ceiling (`maxWords` 400 is a placeholder until the layout sets it); TBD-15 added for narrative voice with third person as the provisional default.
 - 2026-11-14 — Founder chose to build M4 onward before Gate 1 (build-plan timing table overridden; roadmap gates for the business still apply).
 - 2026-11-14 — TBD-14 resolved by the founder as D-13: invite email must match the signed-in email.
 - 2026-11-14 — TBD-14 added with a provisional default (invite email must match the signed-in email).

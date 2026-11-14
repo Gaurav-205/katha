@@ -9,7 +9,7 @@ import { loadPrompt } from '../ai/prompts';
 import type { JobHandler } from '../handlers';
 import { PermanentJobError } from '../handlers';
 
-export const OUTLINE_PROMPT_ID = 'outline.v1';
+export const OUTLINE_PROMPT_ID = 'outline.v2';
 
 export interface OutlineInput {
   brief: {
