@@ -34,6 +34,12 @@ export const apiEnvSchema = z.object({
   /** Part of AI job idempotency keys, so switching model re-runs work. */
   AI_TEXT_PROVIDER: z.enum(['mock', 'anthropic']).default('mock'),
   AI_TEXT_MODEL: z.string().default(''),
+  /** TBD-01 placeholders: price per copy in minor units and currency. Market decides real values. */
+  ORDER_PRICE_MINOR: z.coerce.number().int().nonnegative().default(399900),
+  ORDER_CURRENCY: z
+    .string()
+    .regex(/^[A-Z]{3}$/)
+    .default('INR'),
   ...storageEnv,
 });
 

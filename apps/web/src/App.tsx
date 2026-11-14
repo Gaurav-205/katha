@@ -1,11 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, Outlet, useNavigate } from 'react-router';
 import { APP_NAME } from '@storybook/shared';
-import { useSession } from './lib/session';
+import { useProfile, useSession } from './lib/session';
 import { supabase } from './lib/supabase';
 
 export function Layout() {
   const { session } = useSession();
+  const profile = useProfile();
   const qc = useQueryClient();
   const navigate = useNavigate();
 
@@ -25,6 +26,7 @@ export function Layout() {
           {APP_NAME}
         </Link>
         <nav aria-label="Main">
+          {profile.data?.is_staff && <Link to="/production">Production</Link>}
           {session ? (
             <button type="button" className="link" onClick={signOut}>
               Sign out

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import postgres from 'postgres';
-import { ConsoleMailer, apiEnvSchema, parseEnv } from '@storybook/shared';
+import { MockPaymentProvider, ConsoleMailer, apiEnvSchema, parseEnv } from '@storybook/shared';
 import { s3StoreFromEnv } from '@storybook/shared/s3';
 import { createApp } from '../app';
 import { supabaseTokenVerifier } from '../lib/verify-token';
@@ -25,6 +25,8 @@ export function createHarness() {
     appBaseUrl: 'http://127.0.0.1:5173',
     inviteTtlDays: 14,
     textModelId: 'mock/default',
+    payments: new MockPaymentProvider(),
+    pricing: { pricePerCopyMinor: 399900, currency: 'INR' },
     log: () => {},
   });
   const admin = createClient(url, secret, { auth: { persistSession: false } });

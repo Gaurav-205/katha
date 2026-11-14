@@ -1,6 +1,6 @@
 import { serve } from '@hono/node-server';
 import postgres from 'postgres';
-import { apiEnvSchema, ConsoleMailer, parseEnv } from '@storybook/shared';
+import { apiEnvSchema, ConsoleMailer, MockPaymentProvider, parseEnv } from '@storybook/shared';
 import { s3StoreFromEnv } from '@storybook/shared/s3';
 import { createApp } from './app';
 import { supabaseTokenVerifier } from './lib/verify-token';
@@ -12,6 +12,9 @@ const app = createApp({
   verifyToken: supabaseTokenVerifier(env.SUPABASE_URL),
   mailer: new ConsoleMailer(),
   store: s3StoreFromEnv(env),
+  // TBD-11: Razorpay or Stripe once the market (TBD-01) is chosen.
+  payments: new MockPaymentProvider(),
+  pricing: { pricePerCopyMinor: env.ORDER_PRICE_MINOR, currency: env.ORDER_CURRENCY },
   appBaseUrl: env.APP_BASE_URL,
   inviteTtlDays: env.INVITE_TTL_DAYS,
   textModelId: `${env.AI_TEXT_PROVIDER}/${env.AI_TEXT_MODEL || 'default'}`,

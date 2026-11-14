@@ -12,8 +12,10 @@ import { Home } from './routes/Home';
 import { Invite } from './routes/Invite';
 import { Memory, NewMemory } from './routes/Memory';
 import { NotFound } from './routes/NotFound';
+import { MockCheckout, Order } from './routes/Order';
 import { Outline } from './routes/Outline';
 import { People } from './routes/People';
+import { Production } from './routes/Production';
 import { Proof } from './routes/Proof';
 import { SignIn } from './routes/SignIn';
 import { Timeline } from './routes/Timeline';
@@ -38,6 +40,9 @@ const router = createBrowserRouter([
       { path: '/books/:pid/chapters/:eid', element: member(<Chapter />) },
       { path: '/books/:pid/proof', element: member(<Proof />) },
       { path: '/books/:pid/edition', element: member(<Edition />) },
+      { path: '/books/:pid/order', element: member(<Order />) },
+      { path: '/mock-checkout/:oid', element: member(<MockCheckout />) },
+      { path: '/production', element: member(<Production />) },
       { path: '/books/:pid/memories/new', element: member(<NewMemory />) },
       { path: '/books/:pid/memories/:cid', element: member(<Memory />) },
       { path: '*', element: <NotFound /> },

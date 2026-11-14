@@ -1,5 +1,5 @@
 import type { Sql } from 'postgres';
-import type { Mailer, ObjectStore } from '@storybook/shared';
+import type { Mailer, ObjectStore, PaymentProvider } from '@storybook/shared';
 
 export interface TokenClaims {
   userId: string;
@@ -14,6 +14,8 @@ export interface Deps {
   mailer: Mailer;
   /** Private object storage; the API only signs URLs and checks objects. */
   store: ObjectStore;
+  payments: PaymentProvider;
+  pricing: { pricePerCopyMinor: number; currency: string };
   /** Web app origin, used for CORS and invite links. */
   appBaseUrl: string;
   inviteTtlDays: number;

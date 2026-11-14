@@ -59,7 +59,8 @@ export function BookHome() {
         <Link to={`/books/${b.id}/timeline`}>Timeline and questions</Link> ·{' '}
         <Link to={`/books/${b.id}/outline`}>Outline</Link> ·{' '}
         <Link to={`/books/${b.id}/proof`}>Proof</Link> ·{' '}
-        <Link to={`/books/${b.id}/edition`}>Edition</Link>
+        <Link to={`/books/${b.id}/edition`}>Edition</Link> ·{' '}
+        <Link to={`/books/${b.id}/order`}>Order</Link>
       </p>
       <Memories pid={b.id} manages={manages} />
       {manages && (

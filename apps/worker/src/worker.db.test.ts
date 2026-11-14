@@ -14,6 +14,8 @@ const sql = postgres(DATABASE_URL, { max: 2 });
 const queue = createQueue(sql);
 const quiet = () => {};
 const store = new MemoryObjectStore();
+// Only ping: other test files may leave unrelated jobs queued in the shared database.
+const pingOnly = { 'system.ping': handlers['system.ping']! };
 afterAll(() => sql.end());
 
 const ping = (input: Record<string, unknown> = {}) =>
@@ -43,7 +45,7 @@ describe('worker queue loop', () => {
         textModel: new MockTextModel(),
         sql,
         store,
-        handlers,
+        handlers: pingOnly,
         workerId: 'w-test',
         leaseSeconds: 30,
         log: quiet,
@@ -57,7 +59,7 @@ describe('worker queue loop', () => {
         textModel: new MockTextModel(),
         sql,
         store,
-        handlers,
+        handlers: pingOnly,
         workerId: 'w-test',
         leaseSeconds: 30,
         log: quiet,
@@ -118,7 +120,7 @@ describe('worker queue loop', () => {
         textModel: new MockTextModel(),
         sql,
         store,
-        handlers,
+        handlers: pingOnly,
         workerId: 'w-live',
         leaseSeconds: 30,
         log: quiet,
@@ -132,7 +134,7 @@ describe('worker queue loop', () => {
         textModel: new MockTextModel(),
         sql,
         store,
-        handlers,
+        handlers: pingOnly,
         workerId: 'w-live',
         leaseSeconds: 30,
         log: quiet,
@@ -174,7 +176,7 @@ describe('worker queue loop', () => {
           textModel: new MockTextModel(),
           sql,
           store,
-          handlers,
+          handlers: pingOnly,
           workerId: 'w-rescue',
           leaseSeconds: 30,
           log: quiet,

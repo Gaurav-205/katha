@@ -9,6 +9,7 @@ import { claimRoutes } from './routes/claims';
 import { editionRoutes } from './routes/editions';
 import { contributionRoutes } from './routes/contributions';
 import { invitationRoutes } from './routes/invitations';
+import { orderRoutes } from './routes/orders';
 import { outlineRoutes } from './routes/outlines';
 import { memberRoutes } from './routes/members';
 import { meRoutes } from './routes/me';
@@ -51,6 +52,7 @@ export function createApp(deps: Deps) {
   app.route('/', trackRoutes);
   app.route('/', bookRoutes);
   app.route('/', editionRoutes);
+  app.route('/', orderRoutes);
 
   app.notFound((c) =>
     c.json({ error: { code: 'not_found', message: 'We could not find that.' } }, 404),

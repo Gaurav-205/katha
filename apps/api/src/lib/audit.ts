@@ -2,7 +2,8 @@ import type { TransactionSql } from 'postgres';
 
 export interface AuditEvent {
   projectId: string | null;
-  actorId: string;
+  /** null for provider events (payment webhooks). */
+  actorId: string | null;
   action: string;
   targetType?: string;
   targetId?: string;
