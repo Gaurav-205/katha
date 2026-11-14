@@ -366,7 +366,12 @@ describe('conflicts, questions and resolution (dev sentence model)', () => {
     await editor.call('POST', `/v1/projects/${pid}/extract`, {});
     await drain(new SentenceMockTextModel());
     let claims = await claimsOf(pid);
-    expect(claims).toHaveLength(2);
+    const jobs =
+      await h.sql`select status, attempts, error, output->'dropped' as dropped, output->'saved' as saved from public.jobs where project_id = ${pid}`;
+    expect(
+      claims,
+      JSON.stringify({ claims: claims.map((c) => [c.statement, c.status]), jobs }),
+    ).toHaveLength(2);
     await editor.call('POST', `/v1/projects/${pid}/claims/${claims[0]!.id}/approve`, {
       version: claims[0]!.version,
     });

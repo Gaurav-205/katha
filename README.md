@@ -2,7 +2,7 @@
 
 A private, mobile-first web app where a group of friends contributes photos, voice notes and written memories, which become a printed six-chapter book with the original voices playable from it.
 
-Status: **M10 Production, orders and delivery** done (mock payments). See `docs/progress.md`.
+Status: **M0–M11 built** with mock AI, transcription and payment providers. See `docs/progress.md` and `docs/hardening.md`. See `docs/progress.md`.
 
 ## Setup (macOS)
 
@@ -34,6 +34,9 @@ Seeded local users (password `storybook-local`, local only): `staff@storybook.te
 | `pnpm db:smoke` | Runs `supabase/tests/rls_and_queue_smoke.sql` and checks every expectation |
 | `pnpm job:ping [sleepMs]` | Enqueues a `system.ping` job; the running worker marks it `succeeded` |
 | `node scripts/verify-package.mjs package.tar` | Checks an exported edition package (checksums, manifest, tracks vs buttons) |
+| `pnpm load` | Load test against a running API (20 contributors + 100-upload burst) |
+| `pnpm check:bundle` | Builds the web app and checks no server secrets are in it |
+| `pnpm cost:report [YYYY-MM]` | Processing cost per operation and per book from the job log |
 | `pnpm eval` | Runs the AI-pipeline checks on fictional projects with known traps; updates `docs/progress.md` |
 | `supabase db reset` | Rebuild the local database from migrations + `supabase/seed.sql` |
 

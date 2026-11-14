@@ -17,7 +17,10 @@
     "db:smoke": "node scripts/db-smoke.mjs",
     "env:local": "node scripts/env-local.mjs",
     "job:ping": "tsx --env-file-if-exists=.env apps/worker/src/scripts/enqueue-ping.ts",
-    "eval": "tsx apps/worker/eval/run.ts"
+    "eval": "tsx apps/worker/eval/run.ts",
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "load": "node apps/api/scripts/load.mjs",
+    "cost:report": "node scripts/cost-report.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

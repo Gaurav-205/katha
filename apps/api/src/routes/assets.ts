@@ -10,12 +10,20 @@ import { actAs } from '../lib/as-user';
 import { audit } from '../lib/audit';
 import { ApiError, notFound, UUID_RE } from '../lib/errors';
 import { parseBody } from '../lib/validate';
+import { rateLimitPerUser } from '../lib/rate-limit';
 import { requireAdult, requireUser } from '../middleware/auth';
 import { loadProject } from '../middleware/project';
 import type { Env } from '../deps';
 
 export const assetRoutes = new Hono<Env>();
-assetRoutes.use('/v1/projects/:pid/uploads', requireUser, requireAdult, loadProject);
+// 60 upload requests a minute per person covers a big photo batch while stopping runaway clients (M11).
+assetRoutes.use(
+  '/v1/projects/:pid/uploads',
+  requireUser,
+  requireAdult,
+  rateLimitPerUser(60, 60_000),
+  loadProject,
+);
 assetRoutes.use('/v1/projects/:pid/assets/*', requireUser, requireAdult, loadProject);
 
 const EXT: Record<string, string> = {

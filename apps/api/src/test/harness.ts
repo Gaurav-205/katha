@@ -16,6 +16,8 @@ export function createHarness() {
   }
   const sql = postgres(process.env.DATABASE_URL, { max: 5 });
   const mailer = new ConsoleMailer(() => {});
+  /** Every line the API logged, for checks that secrets never reach logs. */
+  const logs: string[] = [];
   const store = s3StoreFromEnv(parseEnv(apiEnvSchema, process.env));
   const app = createApp({
     sql,
@@ -27,7 +29,7 @@ export function createHarness() {
     textModelId: 'mock/default',
     payments: new MockPaymentProvider(),
     pricing: { pricePerCopyMinor: 399900, currency: 'INR' },
-    log: () => {},
+    log: (line: string) => logs.push(line),
   });
   const admin = createClient(url, secret, { auth: { persistSession: false } });
 
@@ -60,7 +62,7 @@ export function createHarness() {
     return { id: data.user.id, email, token, client, call };
   }
 
-  return { app, sql, mailer, store, user, close: () => sql.end() };
+  return { app, sql, mailer, store, user, logs, close: () => sql.end() };
 }
 
 export type TestUser = Awaited<ReturnType<ReturnType<typeof createHarness>['user']>>;

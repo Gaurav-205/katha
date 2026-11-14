@@ -4,8 +4,8 @@ Claude Code updates this file at the end of every session. Newest entry first.
 
 ## Current state
 
-- Current milestone: M10 — Production, orders and delivery (done with the mock payment provider, awaiting founder review). Founder chose to build past Gate 1 (decisions.md, 2026-11-14).
-- Next milestone: M11 — Hardening
+- Current milestone: M11 — Hardening (local parts done; hosted parts listed in `docs/hardening.md`). All milestones M0–M11 built; awaiting founder review.
+- Next: founder decisions (TBD-01, 02, 06, 07, 08/09, 11, 13), prompt review, a staging environment, then the hosted M11 items (load from the user region, restore test).
 - Blocked by: nothing for local work. TBD-12 (email provider) before invites go to production.
 
 ## Milestone status
@@ -23,7 +23,7 @@ Claude Code updates this file at the end of every session. Newest entry first.
 | M8 Layout and proofs | done | 2026-11-14 | TBD-08/09 defaults; PDFs intermediate until printer preflight. Awaiting `/verify M8` |
 | M9 Edition freeze and export | done | 2026-11-14 | TBD-02 undecided: exports tracks + button-map.json only. Awaiting `/verify M9` |
 | M10 Production, orders, delivery | done | 2026-11-14 | Mock payments (TBD-11), placeholder price/currency (TBD-01). Awaiting `/verify M10` |
-| M11 Hardening | not started | | |
+| M11 Hardening | partly done | 2026-11-15 | Local checks done; staging load, restore and screen-reader pass still to do (`docs/hardening.md`) |
 
 <!-- eval:start -->
 ## Latest eval
@@ -74,6 +74,12 @@ Eval 2026-11-13: all checks passed (text model: mock, using fixture replies)
 - Open questions for the founder:
 - Next step:
 -->
+
+### 2026-11-15 — M11 — Hardening
+- Built and checked (details and numbers in `docs/hardening.md`): `pnpm load` (`apps/api/scripts/load.mjs`): 20 contributors at once p95 30 ms; a burst of 100 × 200 KB uploads, API p95 164 ms, storage PUT p95 1.16 s, 0 errors (local loopback). Failure drills test (`drills.db.test.ts`): provider timeout retried, storage failure during a job retried with the original kept, upload refused mid-way retried on the same asset, double submit submits once. Security test (`security.db.test.ts`): RLS on every public table, no write policies, outsider sees only their own profile, anonymous sees nothing, queue functions not callable from the browser, no presigned URLs/tokens/invite links in API logs, upload requests rate limited (60/min/person, new). `pnpm check:bundle`: no server-only secret values or server modules in the web bundle. Accessibility e2e (`a11y.spec.ts`): 10 screens at 390 px (labels, names, 44 px targets, alt text, one h1, no sideways scroll) plus keyboard-only sign-in. `pnpm cost:report [YYYY-MM]`: cost by operation and by book from `jobs.cost_micros`. Restore runbook in `docs/hardening.md`.
+- Tests: `pnpm test` 133/133 (three runs in a row), `pnpm test:e2e` 9/9, lint and typecheck clean.
+- Not done (needs hosted staging): load from the user region on a real network, p95 measured there, restore into a separate project, monthly cost report with real provider bills, manual screen-reader pass, CSP header on the web host.
+- Next step: founder review of everything and the open TBDs.
 
 ### 2026-11-14 — M10 — Production, orders and delivery
 - Built: `packages/shared/src/orders.ts` (QA checklist items, allowed payment moves, address/order/unit/QA/ship schemas). Config `ORDER_PRICE_MINOR`, `ORDER_CURRENCY` (TBD-01 placeholders: ₹3,999 per copy). API `routes/orders.ts`: organiser orders copies of an approved edition (mock checkout, `provider_ref`); `POST /v1/webhooks/payments/mock` (signature checked; status moves only along `PAYMENT_MOVES`, so replays and late older events change nothing; provider events audited with no actor); staff-only `/v1/production/*` (404 for everyone else): start production (paid AND approved, exported edition; never payment alone), register unit serials, assembly view data (project, order, edition, serial), record loaded checksums per button, QA (passes only if every button's loaded checksum equals the manifest and all 8 checklist items are recorded and passed; reasons returned), ship with tracking, delivered. Project status follows: APPROVED_EDITION → IN_PRODUCTION → QA_PASSED → SHIPPED → DELIVERED, each audited. Web: `/books/:pid/order` (order form, status, digital copy download after shipping), `/mock-checkout/:oid` (test payment), `/production` for staff (queue, start, units, assembly view with large identifiers first, loaded checksums, QA checklist, ship, delivered; "Production" link in the header for staff).
