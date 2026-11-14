@@ -130,4 +130,11 @@ test('approved facts become a six-chapter outline; the organiser approves; a cha
     'Press 1 to hear this chapter',
   );
   expect((await proof.locator('.page').count()) % 4).toBe(0);
+
+  // M9: the edition cannot be approved while chapters and tracks are missing
+  await org.goto(`${bookUrl}/edition`);
+  await org.getByRole('button', { name: 'Make a candidate edition' }).click();
+  await expect(org.getByTestId('edition-status')).toHaveText('Waiting for approval');
+  await expect(org.getByTestId('blockers')).toContainText('Chapter 2');
+  await expect(org.getByRole('button', { name: 'Approve this edition' })).toBeDisabled();
 });

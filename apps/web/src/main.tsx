@@ -7,6 +7,7 @@ import { SessionProvider, RequireMember } from './lib/session';
 import { BookHome } from './routes/BookHome';
 import { Chapter } from './routes/Chapter';
 import { CreateBook } from './routes/CreateBook';
+import { Edition } from './routes/Edition';
 import { Home } from './routes/Home';
 import { Invite } from './routes/Invite';
 import { Memory, NewMemory } from './routes/Memory';
@@ -36,6 +37,7 @@ const router = createBrowserRouter([
       { path: '/books/:pid/outline', element: member(<Outline />) },
       { path: '/books/:pid/chapters/:eid', element: member(<Chapter />) },
       { path: '/books/:pid/proof', element: member(<Proof />) },
+      { path: '/books/:pid/edition', element: member(<Edition />) },
       { path: '/books/:pid/memories/new', element: member(<NewMemory />) },
       { path: '/books/:pid/memories/:cid', element: member(<Memory />) },
       { path: '*', element: <NotFound /> },

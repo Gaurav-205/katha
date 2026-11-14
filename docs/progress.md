@@ -4,8 +4,8 @@ Claude Code updates this file at the end of every session. Newest entry first.
 
 ## Current state
 
-- Current milestone: M8 — Layout and proofs (done, awaiting founder review). Founder chose to build past Gate 1 (decisions.md, 2026-11-14).
-- Next milestone: M9 — Edition freeze and export
+- Current milestone: M9 — Edition freeze and export (done, awaiting founder review). Founder chose to build past Gate 1 (decisions.md, 2026-11-14).
+- Next milestone: M10 — Production, orders, delivery (needs TBD-01 market and TBD-11 payment provider; mock until then)
 - Blocked by: nothing for local work. TBD-12 (email provider) before invites go to production.
 
 ## Milestone status
@@ -21,7 +21,7 @@ Claude Code updates this file at the end of every session. Newest entry first.
 | M6 Chapters and review | done | 2026-11-14 | Mock text model; `pnpm eval` on fixture replies. Awaiting `/verify M6` |
 | M7 Audio tracks | done | 2026-11-14 | FFmpeg 9.0.2 pinned in notes; TBD-13 loudness default. Awaiting `/verify M7` |
 | M8 Layout and proofs | done | 2026-11-14 | TBD-08/09 defaults; PDFs intermediate until printer preflight. Awaiting `/verify M8` |
-| M9 Edition freeze and export | not started | | |
+| M9 Edition freeze and export | done | 2026-11-14 | TBD-02 undecided: exports tracks + button-map.json only. Awaiting `/verify M9` |
 | M10 Production, orders, delivery | not started | | |
 | M11 Hardening | not started | | |
 
@@ -73,6 +73,15 @@ Eval 2026-11-13: all checks passed (text model: mock, using fixture replies)
 - Open questions for the founder:
 - Next step:
 -->
+
+### 2026-11-14 — M9 — Edition freeze and export
+- Built: server entry `@storybook/shared/edition` (`buildEditionSnapshot`: refs to outline, approved chapter revisions, the claims they cite, those claims' contributions and transcript segments, photos (with checksums) and tracks (version + checksum), approvals in force; blockers: chapter not approved, no track / not exactly one track approved by its speaker for the exact file, open sensitive objection, low-res photo without a decision). API `routes/editions.ts`: create candidate (snapshot + blockers), live blockers, organiser approve (zero blockers and snapshot still identical; moves CHAPTER_REVIEW/PROOF_REVIEW → APPROVED_EDITION, audited), staff export (only `approved`; invalidated editions refused with the reason), consent withdrawal (marks the track rejected and invalidates). Worker `edition.export`: re-checks chapter revisions and track checksums against the snapshot, renders interior + cover, copies tracks to `tracks/NN.mp3`, writes `button-map.json`, `edition-manifest.json` (project, edition, approver, theme, print spec, chapter order, track files, speakers, durations, checksums, files), `assembly-checklist.pdf`, `checksums.sha256`, all in one deterministic tar (`media/tar.ts`). `scripts/verify-package.mjs` checks a package on a laptop. Web screen 7 `/books/:pid/edition`: make candidate, "Still to do" blockers, approve disabled with reasons, tracks to listen to, export and download for staff.
+- Invalidation wired and proven per endpoint (each test approves an edition, changes one source through the API, checks the edition is `invalidated` with a reason and that export is refused): contribution edit, transcript correction, claim edit, chapter revision, track trim, consent withdrawal, photo decision, asset removal. (Outline edits after approval and claim resolve/merge also call it.)
+- How to try it: a book with every chapter approved and one speaker-approved track per chapter → Edition → Make a candidate → Approve → (staff) Export package → Download → `node scripts/verify-package.mjs package.tar`.
+- Tests added / passing: `pnpm test` 119/119 (10 M9 integration: blockers + refusal + roles; approve → APPROVED_EDITION → export → manifest/tracks/button map → verify script and `shasum -c` pass; 8 invalidation cases). `pnpm test:e2e` 7/7 (long flow ends at the edition screen with blockers and a disabled Approve). Lint, typecheck clean.
+- Decisions taken: TBD-02 still open, so the export has tracks + `button-map.json` only (no QR). Consents required in the pilot: the speaker's voice approval per track (other consent purposes in the schema are not yet collected; see open questions).
+- Open questions for the founder: TBD-02 (buttons, QR, both). Which other consents must block an edition (photo publishing per person in the photo? story portrayal?) before the pilot.
+- Next step: M10 production, orders and delivery (mock payments until TBD-01/11).
 
 ### 2026-11-14 — M8 — Layout and proofs
 - Built: `packages/shared/src/theme.ts` (`classic@1` theme as versioned config: fonts, size, words per page, photo slots, 200 ppi minimum, narrative voice, chapter word budget, audio cue "Press N to hear this chapter"; `DEFAULT_PRINT_SPEC` = TBD-08/09 defaults 8 × 8 in, 3 mm bleed, 12.7 mm safe area, page multiple 4, placeholder spine 0.06 mm/page). `layout.ts` (`layoutBook`: title page, per chapter an opener with its button number, text pages split between passages, photo pages; effective resolution = pixels ÷ placed inches; low-resolution photos without a decision are held back and reported; blank pages pad to the multiple). `render-html.ts` (one deterministic HTML document: `print` with exact trim + bleed page boxes, `screen` scaled to the viewer with a proof banner; cover with back, spine, front). Server entry `@storybook/shared/book` (`loadBook` from the approved outline, pluggable photo source). Migration `20261114030000_photo_decisions.sql` (smaller / replace / accept-with-note / exclude, RLS). Worker `render.print` (Chromium via `playwright-core` prints interior + cover PDFs; refuses unapproved chapters and undecided low-res photos; `normalisePdf` fixes CreationDate/ModDate so the same content gives byte-identical PDFs; stored as `render` assets). API `GET /book`, `POST /photos/:aid/decision`, `POST /render/print`. Web `/books/:pid/proof`: whole book in a phone-friendly frame, photo choices, print files for staff. Chapter drafting now takes voice and word budget from the theme.

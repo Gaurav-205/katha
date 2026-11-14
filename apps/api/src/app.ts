@@ -6,6 +6,7 @@ import { assetRoutes } from './routes/assets';
 import { bookRoutes } from './routes/book';
 import { chapterRoutes } from './routes/chapters';
 import { claimRoutes } from './routes/claims';
+import { editionRoutes } from './routes/editions';
 import { contributionRoutes } from './routes/contributions';
 import { invitationRoutes } from './routes/invitations';
 import { outlineRoutes } from './routes/outlines';
@@ -49,6 +50,7 @@ export function createApp(deps: Deps) {
   app.route('/', chapterRoutes);
   app.route('/', trackRoutes);
   app.route('/', bookRoutes);
+  app.route('/', editionRoutes);
 
   app.notFound((c) =>
     c.json({ error: { code: 'not_found', message: 'We could not find that.' } }, 404),

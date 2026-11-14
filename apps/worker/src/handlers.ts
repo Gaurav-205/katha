@@ -6,6 +6,7 @@ import { audioProcess } from './jobs/audio-process';
 import { audioTranscode } from './jobs/audio-transcode';
 import { chapterCheck } from './jobs/chapter-check';
 import { chapterDraft } from './jobs/chapter-draft';
+import { editionExport } from './jobs/edition-export';
 import { extractClaims } from './jobs/extract-claims';
 import { outlinePropose } from './jobs/outline-propose';
 import { renderPrint } from './jobs/render-print';
@@ -63,4 +64,5 @@ export const handlers: Record<string, JobHandler> = {
   'chapter.check': chapterCheck,
   'audio.process': audioProcess,
   'render.print': renderPrint,
+  'edition.export': editionExport,
 };
