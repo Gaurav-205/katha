@@ -55,13 +55,25 @@ export function BookHome() {
       {b.role === 'organiser' && b.status === 'COLLECTING' && (
         <CloseCollection pid={b.id} version={b.version} />
       )}
-      <p>
-        <Link to={`/books/${b.id}/timeline`}>Timeline and questions</Link> ·{' '}
-        <Link to={`/books/${b.id}/outline`}>Outline</Link> ·{' '}
-        <Link to={`/books/${b.id}/proof`}>Proof</Link> ·{' '}
-        <Link to={`/books/${b.id}/edition`}>Edition</Link> ·{' '}
-        <Link to={`/books/${b.id}/order`}>Order</Link>
-      </p>
+      <nav aria-label="This book">
+        <ul className="book-nav">
+          <li>
+            <Link to={`/books/${b.id}/timeline`}>Timeline and questions</Link>
+          </li>
+          <li>
+            <Link to={`/books/${b.id}/outline`}>Outline</Link>
+          </li>
+          <li>
+            <Link to={`/books/${b.id}/proof`}>Proof</Link>
+          </li>
+          <li>
+            <Link to={`/books/${b.id}/edition`}>Edition</Link>
+          </li>
+          <li>
+            <Link to={`/books/${b.id}/order`}>Order</Link>
+          </li>
+        </ul>
+      </nav>
       <Memories pid={b.id} manages={manages} />
       {manages && (
         <p>

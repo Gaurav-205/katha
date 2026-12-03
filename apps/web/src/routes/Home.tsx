@@ -10,12 +10,18 @@ export function Home() {
   if (loading) return <p role="status">Loading…</p>;
   if (!session) {
     return (
-      <section aria-labelledby="home-title">
+      <section aria-labelledby="home-title" className="hero">
+        <p className="eyebrow">A book your friends write together</p>
         <h1 id="home-title">{APP_NAME}</h1>
-        <p>Turn your group's photos, voices and memories into one printed book.</p>
+        <p className="lede">Turn your group's photos, voices and memories into one printed book.</p>
         <Link className="button primary" to="/sign-in">
           Sign in
         </Link>
+        <ol className="steps" aria-label="How it works">
+          <li>Everyone adds photos, voice notes and written memories from their phone.</li>
+          <li>You check the facts together and approve each chapter.</li>
+          <li>We print the book, with a button for each chapter that plays your voices.</li>
+        </ol>
       </section>
     );
   }
