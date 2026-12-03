@@ -14,7 +14,7 @@ Claude Code updates this file at the end of every session. Newest entry first.
 - Built: `apps/worker/src/ai/anthropic.ts` (Claude text model, streaming, server-side refusal fallback, refusal = permanent job error, cost per job). `apps/worker/src/transcribe/{sarvam,deepgram}.ts` (Sarvam `saaras:v4` in 25 s chunks with keyterms; Deepgram `nova-3` with `mip_opt_out=true`, keyterms, speaker labels, low-confidence words highlighted). `apps/worker/scripts/score-transcription.ts` (`pnpm score:transcription <folder>`: WER and names right per provider). `apps/api/src/lib/razorpay.ts` (hosted Payment Links; HMAC-SHA256 webhook; paid / cancelled / expired). Webhook route now takes the provider's name and signature header; the order page leaves the app for a hosted checkout. `pnpm eval` sends memories to Claude when `AI_TEXT_PROVIDER=anthropic` (exact-wording checks become REVIEW lines).
 - GitHub: private repo `Gaurav-205/katha`; CI (lint, typecheck, unit, eval, SQL smoke, DB tests, e2e) green. CI now installs FFmpeg, and Chromium before the DB tests (PDF rendering).
 - Staging: `render.yaml` (Render, Singapore: API and worker as Docker, web static), `deploy/{api,worker}.Dockerfile` (both built and started locally; Chromium and FFmpeg checked in the worker image), `docs/staging.md`.
-- Tests: 151 Vitest locally, CI green.
+- Tests: 145 Vitest locally, CI green.
 - Open: refunds through Razorpay are manual (dashboard); Sarvam cost uses a fixed ₹84/US$ rate; Supabase Storage CORS for browser uploads on the hosted project is unchecked.
 
 ## Milestone status
