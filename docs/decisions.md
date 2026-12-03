@@ -21,29 +21,30 @@ Source documents: the 24 September 2026 research and launch dossier (parts 1–5
 | D-11 | Payment success never releases production. Only an `approved` edition can be produced. | 2026-09 | |
 | D-12 | The physical device is offline: no microphone, no wireless, no app needed to listen. | 2026-09 | The app produces the track files and button map; programming the module is a staff step. |
 | D-13 | An invitation can only be claimed by an account signed in with the email it was sent to. | 2026-11-14 | Was TBD-14. A forwarded link does not let someone else in; the organiser re-invites if a person uses another address. |
+| D-14 | First market is India; payments through Razorpay hosted Payment Links, priced in INR. | 2026-12-03 | Was TBD-01 + TBD-11. `PAYMENT_PROVIDER=razorpay`; the signed webhook (`/v1/webhooks/payments/razorpay`) is the only thing that marks an order paid. Refunds are done by staff in the Razorpay dashboard for now. Real price, GST and shipping still to set. |
+| D-15 | Version 1 plays voices from built-in buttons only; no QR codes. | 2026-12-03 | Was TBD-02. Export stays tracks + `button-map.json`; no public or hosted audio links. |
+| D-16 | Chapters are written in the third person ("they met in August 2019"). | 2026-12-03 | Was TBD-15. Keeps clear who remembers what; `classic@1` theme `voice.viewpoint`. |
+| D-17 | Text generation uses Claude (`claude-opus-5-5` by default) through the official SDK, with server-side refusal fallback. | 2026-12-03 | Was TBD-07. `AI_TEXT_PROVIDER=anthropic`, optional `AI_TEXT_MODEL`, key in `ANTHROPIC_API_KEY`. Cost recorded per job at $4/$20 per million tokens. |
 
 ## Open — Claude Code must ask, not guess
 
 | ID | Question | Default until decided | Blocks |
 | --- | --- | --- | --- |
-| TBD-01 | First market: India or United States? | Build market-agnostic: currency, tax and shipping are config. No market-specific code before M10. | M10 payments, shipping |
-| TBD-02 | Audio in version 1: built-in buttons, QR codes, or both? | Export always produces tracks + `button-map.json`. QR delivery needs a hosting and privacy decision first. | M9 export variants |
 | TBD-03 | Launch language. | English for UI and output. Store input/output/transcription language per project anyway. | Prompt tuning, transcription provider choice |
 | TBD-04 | Theme catalogue. | One default theme, `classic@1`, as a versioned config. Do not add speculative themes. | M8 |
 | TBD-05 | Brand/product name. | Use "StoryBook" as a working name in code and UI copy behind one constant. | Marketing pages |
-| TBD-06 | Transcription provider. | `mock` provider in dev/tests; real provider chosen after testing names, accents, noise and mixed-language speech on a consented sample. | M3 production use |
-| TBD-07 | Text generation model. | Anthropic Claude via the official SDK; model ID from env (`AI_TEXT_MODEL`). Record provider + model + cost on every job. | — |
+| TBD-06 | Transcription provider. | Sarvam (`saaras:v4`) and Deepgram (`nova-3`, `mip_opt_out=true`) adapters are both built; `mock` in dev/tests. Founder picks one after `pnpm score:transcription` on 10–15 consented samples and written data terms. | Real voice notes in production |
 | TBD-08 | PDF renderer. | Playwright/Chromium printing HTML+CSS with explicit trim, bleed and safe area. Treat output as intermediate until it passes the chosen printer's preflight. | M8, printer choice |
 | TBD-09 | Trim size, page count multiple, bleed, cover/spine spec. | 8 × 8 in, 3 mm bleed, page count multiple of 4, placeholder spine width from config. | M8 final values |
 | TBD-10 | Audio module and its file/button mapping rules. | `button-map.json` maps button 1–6 to track filenames 01.mp3–06.mp3; assembly tool is a later step. | M10 assembly tool |
-| TBD-11 | Payment provider. | Adapter with `mock`; Razorpay (India) or Stripe (US) once TBD-01 is decided. | M10 |
 | TBD-12 | Email provider. | Adapter with `console` provider in dev; Supabase Auth emails for login. | M1 invites in production |
-| TBD-15 | Narrative voice of chapters: third person ("they met in August 2019") or first person plural ("we met…")? | Third person, from the `classic@1` theme config (`voice.viewpoint`). First person plural reads more like the group's own book but blurs who remembers what. | M6 drafting prompt tuning |
 | TBD-13 | Loudness target for tracks. | −16 LUFS integrated, −1.5 dBTP true peak, mono 44.1 kHz MP3 at 128 kbit/s; confirm by listening on the real speaker. | M7 final values |
 
 ## Change log
 
 Add a dated line here whenever a TBD is resolved or a decision changes.
+
+- 2026-12-03 — Founder decided: India + Razorpay (D-14), buttons only (D-15), third person (D-16), Claude for text (D-17). TBD-06 narrowed to Sarvam vs Deepgram, both built, choice after the sample test.
 
 - 2026-11-15 — Prompt review done: prompts moved to v2 (see ai-pipeline.md "Prompt review rules"). Chapter length is now a ceiling (`maxWords` 400 is a placeholder until the layout sets it); TBD-15 added for narrative voice with third person as the provisional default.
 - 2026-11-14 — Founder chose to build M4 onward before Gate 1 (build-plan timing table overridden; roadmap gates for the business still apply).

@@ -3,6 +3,7 @@ import postgres from 'postgres';
 import { apiEnvSchema, ConsoleMailer, MockPaymentProvider, parseEnv } from '@storybook/shared';
 import { s3StoreFromEnv } from '@storybook/shared/s3';
 import { createApp } from './app';
+import { RazorpayPaymentProvider } from './lib/razorpay';
 import { supabaseTokenVerifier } from './lib/verify-token';
 
 const env = parseEnv(apiEnvSchema, process.env);
@@ -12,8 +13,15 @@ const app = createApp({
   verifyToken: supabaseTokenVerifier(env.SUPABASE_URL),
   mailer: new ConsoleMailer(),
   store: s3StoreFromEnv(env),
-  // TBD-11: Razorpay or Stripe once the market (TBD-01) is chosen.
-  payments: new MockPaymentProvider(),
+  // D-14: Razorpay for India; the mock in local dev and tests.
+  payments:
+    env.PAYMENT_PROVIDER === 'razorpay'
+      ? new RazorpayPaymentProvider(
+          env.RAZORPAY_KEY_ID,
+          env.RAZORPAY_KEY_SECRET,
+          env.PAYMENT_WEBHOOK_SECRET,
+        )
+      : new MockPaymentProvider(),
   pricing: { pricePerCopyMinor: env.ORDER_PRICE_MINOR, currency: env.ORDER_CURRENCY },
   appBaseUrl: env.APP_BASE_URL,
   inviteTtlDays: env.INVITE_TTL_DAYS,

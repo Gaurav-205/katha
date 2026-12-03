@@ -12,6 +12,17 @@ import {
 } from '@storybook/shared';
 import { incompatible, sameEvent } from '../src/claims/conflicts';
 import { verifyClaims, type AcceptedClaim } from '../src/claims/verify';
+import { AnthropicTextModel, DEFAULT_ANTHROPIC_MODEL } from '../src/ai/anthropic';
+import { generateJson } from '../src/ai/generate-json';
+import { loadPrompt } from '../src/ai/prompts';
+import { EXTRACT_PROMPT_ID } from '../src/jobs/extract-claims';
+
+// AI_TEXT_PROVIDER=anthropic sends each memory to Claude with the live extraction prompt (costs money).
+// Wording then differs from the fixtures, so checks that compare exact statements become REVIEW lines.
+const real = process.env.AI_TEXT_PROVIDER === 'anthropic';
+const modelName = process.env.AI_TEXT_MODEL || DEFAULT_ANTHROPIC_MODEL;
+const model = real ? new AnthropicTextModel(modelName) : null;
+let costMicros = 0;
 
 interface Fixture {
   name: string;
@@ -38,6 +49,9 @@ const check = (label: string, ok: boolean, detail = '') => {
   lines.push(`- ${ok ? 'PASS' : 'FAIL'} ${label}${detail ? ` (${detail})` : ''}`);
   if (!ok) failures++;
 };
+/** Exact-wording checks: graded against fixtures with the mock, listed for a human with a real model. */
+const checkExact = (label: string, ok: boolean, detail = '') =>
+  real ? lines.push(`- REVIEW ${label} (${detail})`) : check(label, ok, detail);
 const same = (a: unknown[], b: unknown[]) =>
   JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
 
@@ -56,29 +70,38 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
       project: { outputLanguage: 'en', people: fx.people },
       contribution: c,
     };
-    const r = verifyClaims(input, extractClaimsOutputSchema.parse(c.modelReply));
+    const reply = model
+      ? await generateJson(
+          model,
+          loadPrompt(EXTRACT_PROMPT_ID),
+          input,
+          extractClaimsOutputSchema,
+          4000,
+        )
+      : { data: extractClaimsOutputSchema.parse(c.modelReply), meta: { costMicros: 0 } };
+    costMicros += reply.meta.costMicros;
+    const r = verifyClaims(input, reply.data);
     kept.push(...r.accepted.map((a) => ({ ...a, author: c.author.id })));
     dropped.push(...r.dropped.map((d) => d.reason));
   }
-  check(
+  checkExact(
     'claims kept are exactly the supported ones',
     same(
       kept.map((k) => k.statement),
       fx.expect.keptStatements,
     ),
-    `${kept.length} kept`,
+    real ? kept.map((k) => `"${k.statement}"`).join('; ') : `${kept.length} kept`,
   );
-  check(
+  checkExact(
     'unsupported claims dropped (invented detail, unowned feeling)',
     same(dropped, fx.expect.droppedReasons),
     dropped.join('; '),
   );
-  check(
+  const unresolved = kept.filter((k) => k.status === 'unresolved').map((k) => k.statement);
+  checkExact(
     'date only from photo metadata is unresolved',
-    same(
-      kept.filter((k) => k.status === 'unresolved').map((k) => k.statement),
-      fx.expect.unresolved,
-    ),
+    same(unresolved, fx.expect.unresolved),
+    unresolved.join('; '),
   );
   check(
     '"keep this out of the book" memory not extracted',
@@ -141,7 +164,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
   );
 }
 
-const summary = `Eval ${new Date().toISOString().slice(0, 10)}: ${failures === 0 ? 'all checks passed' : `${failures} check(s) failed`} (text model: ${process.env.AI_TEXT_PROVIDER ?? 'mock'}, using fixture replies)`;
+const summary = `Eval ${new Date().toISOString().slice(0, 10)}: ${failures === 0 ? 'all checks passed' : `${failures} check(s) failed`} (text model: ${real ? `anthropic/${modelName}, live extraction, US$ ${(costMicros / 1e6).toFixed(4)}; chapter check uses fixture drafts` : 'mock, using fixture replies'})`;
 console.log(`${summary}\n${lines.join('\n')}`);
 const progress = fileURLToPath(new URL('../../../docs/progress.md', import.meta.url));
 const text = readFileSync(progress, 'utf8');

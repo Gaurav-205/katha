@@ -87,7 +87,9 @@ export function Order() {
       const r = await apiFetch<{ redirectUrl: string }>(`/v1/projects/${pid}/orders`, {
         body: { editionId: edition.data!.id, copies: Number(copies), shippingAddress: a },
       });
-      navigate(r.redirectUrl);
+      // Real providers send the buyer to their hosted page; the mock checkout is a route in this app.
+      if (/^https?:\/\//.test(r.redirectUrl)) window.location.assign(r.redirectUrl);
+      else navigate(r.redirectUrl);
     } catch (err) {
       setErrors(
         err instanceof ApiRequestError

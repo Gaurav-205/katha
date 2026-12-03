@@ -28,12 +28,12 @@ Claude Code updates this file at the end of every session. Newest entry first.
 <!-- eval:start -->
 ## Latest eval
 
-Eval 2026-11-14: all checks passed (text model: mock, using fixture replies)
+Eval 2026-12-03: all checks passed (text model: mock, using fixture replies)
 
 **Block C hostel (fictional)** (block-c.json)
 - PASS claims kept are exactly the supported ones (4 kept)
 - PASS unsupported claims dropped (invented detail, unowned feeling) (excerpt not found in its source; feeling without the person who reported it; statement adds details not in its source)
-- PASS date only from photo metadata is unresolved
+- PASS date only from photo metadata is unresolved (They went to Lonavala in September 2019.)
 - PASS "keep this out of the book" memory not extracted
 - PASS nickname (alias) and Hinglish excerpt kept
 - PASS two people disagreeing on the month is found as a conflict (1 found)

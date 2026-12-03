@@ -1,20 +1,31 @@
 import postgres from 'postgres';
-import { MockTranscriber, parseEnv, workerEnvSchema } from '@storybook/shared';
+import { MockTranscriber, parseEnv, workerEnvSchema, type Transcriber } from '@storybook/shared';
+import { SarvamTranscriber } from './transcribe/sarvam';
+import { DeepgramTranscriber } from './transcribe/deepgram';
 import { s3StoreFromEnv } from '@storybook/shared/s3';
 import { createQueue } from './queue';
 import { handlers } from './handlers';
 import { runOnce } from './runner';
 import { closePdfBrowser } from './media/pdf';
 import { SentenceMockTextModel } from './ai/sentence-mock';
+import { AnthropicTextModel, DEFAULT_ANTHROPIC_MODEL } from './ai/anthropic';
 
 const env = parseEnv(workerEnvSchema, process.env);
 const sql = postgres(env.DATABASE_URL, { max: 3 });
 const queue = createQueue(sql);
 const store = s3StoreFromEnv(env);
-// TBD-06: only the mock exists until a provider is chosen; add a case here per provider.
-const transcriber = new MockTranscriber(env.TRANSCRIBE_MOCK_DELAY_MS);
-// TBD-07: AnthropicTextModel comes after the founder reviews prompts/extract-claims.v1.md.
-const textModel = new SentenceMockTextModel();
+// TBD-06: Sarvam and Deepgram are both built so they can be scored on real samples before one is chosen.
+const transcriber: Transcriber =
+  env.TRANSCRIBE_PROVIDER === 'sarvam'
+    ? new SarvamTranscriber(env.TRANSCRIBE_API_KEY)
+    : env.TRANSCRIBE_PROVIDER === 'deepgram'
+      ? new DeepgramTranscriber(env.TRANSCRIBE_API_KEY)
+      : new MockTranscriber(env.TRANSCRIBE_MOCK_DELAY_MS);
+// TBD-07: Claude when AI_TEXT_PROVIDER=anthropic; the sentence mock otherwise.
+const textModel =
+  env.AI_TEXT_PROVIDER === 'anthropic'
+    ? new AnthropicTextModel(env.AI_TEXT_MODEL || DEFAULT_ANTHROPIC_MODEL)
+    : new SentenceMockTextModel();
 let stopping = false;
 
 for (const sig of ['SIGINT', 'SIGTERM'] as const) {

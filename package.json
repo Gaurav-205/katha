@@ -20,7 +20,8 @@
     "eval": "tsx apps/worker/eval/run.ts",
     "check:bundle": "node scripts/check-bundle.mjs",
     "load": "node apps/api/scripts/load.mjs",
-    "cost:report": "node scripts/cost-report.mjs"
+    "cost:report": "node scripts/cost-report.mjs",
+    "score:transcription": "tsx apps/worker/scripts/score-transcription.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

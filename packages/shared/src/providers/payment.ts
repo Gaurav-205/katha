@@ -2,6 +2,8 @@ export interface CheckoutRequest {
   orderId: string;
   amountMinor: number;
   currency: string;
+  /** Where the provider sends the buyer back after paying (the order page). */
+  returnUrl: string;
 }
 
 export interface CheckoutSession {
@@ -16,12 +18,18 @@ export interface PaymentEvent {
 
 /** TBD-11. Payment success never releases production on its own (D-11). */
 export interface PaymentProvider {
+  /** Path segment of the webhook URL: /v1/webhooks/payments/<name>. */
+  readonly name: string;
+  /** Request header that carries the webhook signature. */
+  readonly signatureHeader: string;
   createCheckout(req: CheckoutRequest): Promise<CheckoutSession>;
-  /** Verify signature and parse; throws on a bad signature. */
-  parseWebhook(rawBody: string, signature: string | null): Promise<PaymentEvent>;
+  /** Verify signature and parse; throws on a bad signature. Null for well-signed events we do not act on. */
+  parseWebhook(rawBody: string, signature: string | null): Promise<PaymentEvent | null>;
 }
 
 export class MockPaymentProvider implements PaymentProvider {
+  readonly name = 'mock';
+  readonly signatureHeader = 'x-signature';
   async createCheckout(req: CheckoutRequest): Promise<CheckoutSession> {
     return { providerRef: `mock_${req.orderId}`, redirectUrl: `/mock-checkout/${req.orderId}` };
   }

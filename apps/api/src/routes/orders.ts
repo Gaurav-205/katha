@@ -52,6 +52,7 @@ orderRoutes.post('/v1/projects/:pid/orders', async (c) => {
     orderId: order.id,
     amountMinor: amount,
     currency: deps.pricing.currency,
+    returnUrl: `${deps.appBaseUrl}/books/${access.projectId}/order`,
   });
   await deps.sql`update public.orders set provider_ref = ${checkout.providerRef} where id = ${order.id}`;
   return c.json(
@@ -70,17 +71,18 @@ orderRoutes.post('/v1/projects/:pid/orders', async (c) => {
  * out-of-order duplicates change nothing. Always 2xx for well-signed events so the provider stops retrying.
  */
 orderRoutes.post('/v1/webhooks/payments/:provider', async (c) => {
-  if (c.req.param('provider') !== 'mock') throw notFound();
   const deps = c.get('deps');
+  if (c.req.param('provider') !== deps.payments.name) throw notFound();
   let event;
   try {
     event = await deps.payments.parseWebhook(
       await c.req.text(),
-      c.req.header('x-signature') ?? null,
+      c.req.header(deps.payments.signatureHeader) ?? null,
     );
   } catch {
     throw new ApiError(401, 'bad_signature', 'Invalid webhook.');
   }
+  if (!event) return c.json({ ok: true, changed: false });
   const changed = await deps.sql.begin(async (tx) => {
     const [o] = await tx<{ id: string; project_id: string; payment_status: string }[]>`
       select id, project_id, payment_status from public.orders where provider_ref = ${event.providerRef} for update`;
