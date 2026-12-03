@@ -16,6 +16,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm vitest run --project unit
+      - run: pnpm eval
 
   integration:
     runs-on: ubuntu-latest
@@ -26,6 +27,7 @@ jobs:
         with: { node-version: 24, cache: pnpm }
       - uses: supabase/setup-cli@v1
         with: { version: latest }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pnpm install --frozen-lockfile
       - run: supabase start -x imgproxy,studio,edge-runtime,logflare,vector,supavisor
       - run: pnpm env:local
