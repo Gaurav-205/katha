@@ -5,8 +5,17 @@ Claude Code updates this file at the end of every session. Newest entry first.
 ## Current state
 
 - Current milestone: M11 — Hardening (local parts done; hosted parts listed in `docs/hardening.md`). All milestones M0–M11 built; awaiting founder review.
-- Next: founder decisions (TBD-01, 02, 06, 07, 08/09, 11, 13), prompt review, a staging environment, then the hosted M11 items (load from the user region, restore test).
-- Blocked by: nothing for local work. TBD-12 (email provider) before invites go to production.
+- Next: real-model eval (`AI_TEXT_PROVIDER=anthropic pnpm eval`, needs `ANTHROPIC_API_KEY`), TBD-06 sample test (`pnpm score:transcription`), create staging (`docs/staging.md`), then the hosted M11 items.
+- Blocked by: TBD-12 (email provider) before invitation emails are sent; organisers copy invite links meanwhile. Real price, GST and shipping before real orders.
+
+## 2026-12-03 — Real providers, GitHub CI, staging config
+
+- Founder decisions: D-14 India + Razorpay, D-15 buttons only, D-16 third person, D-17 Claude (`claude-opus-5-5`). TBD-06 narrowed to Sarvam vs Deepgram.
+- Built: `apps/worker/src/ai/anthropic.ts` (Claude text model, streaming, server-side refusal fallback, refusal = permanent job error, cost per job). `apps/worker/src/transcribe/{sarvam,deepgram}.ts` (Sarvam `saaras:v4` in 25 s chunks with keyterms; Deepgram `nova-3` with `mip_opt_out=true`, keyterms, speaker labels, low-confidence words highlighted). `apps/worker/scripts/score-transcription.ts` (`pnpm score:transcription <folder>`: WER and names right per provider). `apps/api/src/lib/razorpay.ts` (hosted Payment Links; HMAC-SHA256 webhook; paid / cancelled / expired). Webhook route now takes the provider's name and signature header; the order page leaves the app for a hosted checkout. `pnpm eval` sends memories to Claude when `AI_TEXT_PROVIDER=anthropic` (exact-wording checks become REVIEW lines).
+- GitHub: private repo `Gaurav-205/katha`; CI (lint, typecheck, unit, eval, SQL smoke, DB tests, e2e) green. CI now installs FFmpeg, and Chromium before the DB tests (PDF rendering).
+- Staging: `render.yaml` (Render, Singapore: API and worker as Docker, web static), `deploy/{api,worker}.Dockerfile` (both built and started locally; Chromium and FFmpeg checked in the worker image), `docs/staging.md`.
+- Tests: 151 Vitest locally, CI green.
+- Open: refunds through Razorpay are manual (dashboard); Sarvam cost uses a fixed ₹84/US$ rate; Supabase Storage CORS for browser uploads on the hosted project is unchecked.
 
 ## Milestone status
 
