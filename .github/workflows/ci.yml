@@ -32,6 +32,6 @@ jobs:
       - run: supabase start -x imgproxy,studio,edge-runtime,logflare,vector,supavisor
       - run: pnpm env:local
       - run: pnpm db:smoke
-      - run: pnpm vitest run --project db
       - run: pnpm --filter @storybook/e2e exec playwright install --with-deps chromium
+      - run: pnpm vitest run --project db
       - run: pnpm test:e2e

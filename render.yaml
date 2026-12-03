@@ -1,0 +1,102 @@
+# Staging on Render (Singapore, nearest Render region to India). Database, auth and file storage are a hosted
+# Supabase project (Mumbai); its URLs and keys are entered in the Render Dashboard (sync: false), never here.
+# Steps: docs/staging.md.
+projects:
+  - name: katha
+    environments:
+      - name: staging
+        services:
+          - type: web
+            name: katha-api
+            runtime: docker
+            dockerfilePath: ./deploy/api.Dockerfile
+            region: singapore
+            plan: starter
+            healthCheckPath: /health
+            autoDeployTrigger: checksPass
+            envVars:
+              - key: API_PORT
+                value: '10000'
+              - key: SUPABASE_URL
+                sync: false
+              - key: SUPABASE_SECRET_KEY
+                sync: false
+              - key: DATABASE_URL
+                sync: false
+              - key: APP_BASE_URL
+                sync: false
+              - key: STORAGE_ENDPOINT
+                sync: false
+              - key: STORAGE_REGION
+                sync: false
+              - key: STORAGE_BUCKET
+                value: storybook-private
+              - key: STORAGE_ACCESS_KEY_ID
+                sync: false
+              - key: STORAGE_SECRET_ACCESS_KEY
+                sync: false
+              - key: AI_TEXT_PROVIDER
+                value: anthropic
+              - key: PAYMENT_PROVIDER
+                value: mock
+              - key: RAZORPAY_KEY_ID
+                sync: false
+              - key: RAZORPAY_KEY_SECRET
+                sync: false
+              - key: PAYMENT_WEBHOOK_SECRET
+                sync: false
+
+          - type: worker
+            name: katha-worker
+            runtime: docker
+            dockerfilePath: ./deploy/worker.Dockerfile
+            region: singapore
+            # Chromium (print PDFs) and FFmpeg need more memory than the smallest plan.
+            plan: standard
+            autoDeployTrigger: checksPass
+            maxShutdownDelaySeconds: 120
+            envVars:
+              - key: WORKER_ID
+                value: render-staging-1
+              - key: DATABASE_URL
+                sync: false
+              - key: STORAGE_ENDPOINT
+                sync: false
+              - key: STORAGE_REGION
+                sync: false
+              - key: STORAGE_BUCKET
+                value: storybook-private
+              - key: STORAGE_ACCESS_KEY_ID
+                sync: false
+              - key: STORAGE_SECRET_ACCESS_KEY
+                sync: false
+              - key: AI_TEXT_PROVIDER
+                value: anthropic
+              - key: ANTHROPIC_API_KEY
+                sync: false
+              - key: TRANSCRIBE_PROVIDER
+                value: mock
+              - key: TRANSCRIBE_API_KEY
+                sync: false
+
+          - type: web
+            name: katha-web
+            runtime: static
+            buildCommand: corepack enable && pnpm install --frozen-lockfile --filter @storybook/web... && pnpm --filter @storybook/web build
+            staticPublishPath: ./apps/web/dist
+            autoDeployTrigger: checksPass
+            routes:
+              - type: rewrite
+                source: /*
+                destination: /index.html
+            envVars:
+              - key: NODE_VERSION
+                value: '24'
+              - key: VITE_SUPABASE_URL
+                sync: false
+              - key: VITE_SUPABASE_PUBLISHABLE_KEY
+                sync: false
+              - key: VITE_API_URL
+                sync: false
+              - key: VITE_APP_NAME
+                value: StoryBook
