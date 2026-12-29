@@ -7,5 +7,7 @@ minimumReleaseAge: 4320
 # Security fixes that our direct dependencies have not picked up yet.
 overrides:
   cross-spawn: ^7.1.1
+  # Only the Astryx command line tool uses it (developer machines and CI). Remove once linkedom moves to it itself.
+  htmlparser2>domutils: ^4.1.0
 allowBuilds:
   esbuild: true
