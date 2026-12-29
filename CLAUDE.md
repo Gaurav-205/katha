@@ -16,6 +16,7 @@ Do not load these all at once. Read the one(s) the current task needs:
 - `docs/transcription-providers.md` — TBD-06 research (Sarvam, Deepgram, ElevenLabs) and test plan.
 - `docs/security.md` — security layers, staff accounts, alerts, incident steps. Read before touching auth, roles or limits.
 - `docs/progress.md` — what is done, what is next, known issues. Update it at the end of every session.
+- `CHANGELOG.md` — what changed for people using or running the app. Add a line under "Unreleased" with every change they would notice.
 - `supabase/migrations/` — the schema is the source of truth for data shapes.
 
 ## Stack (summary — details in architecture.md)

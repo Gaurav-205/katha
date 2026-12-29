@@ -63,7 +63,8 @@ No accepted contribution was lost in any drill.
 Screens covered: landing, sign in, create a book, people and invitations, book home, add a memory, timeline, outline, edition, order. Sign-in also works keyboard-only. All pass.
 
 - **Not covered automatically:** chapter review, proof and production. These need seeded approved content or a staff sign-in. They are covered by the flow tests but not by this checklist.
-- **Not checked:** colour contrast was not measured with a tool. The palette is dark ink on cream, roughly 13:1. Text scaling to 200% was not tested.
+- **Colour contrast** is measured since M13: `e2e/tests/contrast.spec.ts` checks all text on the public and member pages, light and dark.
+- **Not checked:** text scaling to 200%.
 - **Next step:** a manual screen-reader pass, VoiceOver on iPhone and TalkBack on Android, on the contributor screens.
 
 ## Security review

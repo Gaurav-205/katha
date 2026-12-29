@@ -100,14 +100,13 @@ Eval 2026-12-29: all checks passed (text model: mock, using fixture replies)
 - The worker reads a whole file into memory to hash it (max 100 MB). Fine for one worker; stream it if memory gets tight.
 - Transcripts: editors can correct through the API, but the read-only memory view has no correct button yet (speakers have the full UI). Organisers can read, not correct (per architecture).
 - Real transcription provider not chosen (TBD-06); see `docs/transcription-providers.md`.
-- Claims: extraction runs with `SentenceMockTextModel` locally (one claim per sentence) and fixture `MockTextModel` in tests. No `AnthropicTextModel` yet: the founder asked to review `apps/worker/prompts/extract-claims.v1.md` before any real model call (TBD-07).
+- Claims: extraction runs with `SentenceMockTextModel` locally (one claim per sentence) and fixture `MockTextModel` in tests. The Claude adapter exists (`AI_TEXT_PROVIDER=anthropic`) but the eval has not been run against the real model yet.
 - Conflict detection only compares `event` claims that share the same people. Duplicates with compatible dates stay separate until an editor merges them.
 - Playwright: about 1 run in 8 had one flaky assertion under parallel load before fixes; after the invite-page fix and a second staff user, 7 consecutive full runs passed. Watch for it.
 - Chapter editing in the UI edits passage text only (links stay as drafted); changing which facts a passage cites is API-only for now.
 - (Fixed 2026-11-15) The `m4` re-extraction test was flaky because it picked claims by position; claims from one extraction share a timestamp. It now picks by statement; five full runs in a row passed. Earlier note: the test failed once in about six full `pnpm test` runs (one claim instead of two after the first extraction); not reproduced since. Database test files now start with an empty job queue (`vitest.setup.ts`), which fixed two other cross-file interferences. Watch for it.
 - People in the story: add and list in the UI; the edit endpoint (`PATCH /v1/projects/:pid/people/:id`) exists but has no UI yet.
 - Console mailer logs only recipient and subject (bodies hold invite links). In dev, the organiser sees the link on screen once.
-- CI workflow (`.github/workflows/ci.yml`) is written but has not run: no GitHub remote yet.
 
 ## Session log
 

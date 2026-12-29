@@ -67,6 +67,10 @@ Alerts are log lines starting `SECURITY_ALERT`, and emails to `SECURITY_ALERT_EM
 | Resend key | Render API | Resend dashboard, new key, update, delete the old one |
 | Everyone's sessions | Supabase | Rotate the JWT signing key |
 
+## Reviews
+
+- 2026-12-29, M12 to M16, by Claude Code: no high or medium finding. Two low ones fixed (guessable retry key on alert emails; stray text kept around a pasted call link). This does not replace the penetration test below.
+
 ## Known limits
 
 - An export package that was already built still contains a photo or voice that is removed later. It goes when the book is deleted.

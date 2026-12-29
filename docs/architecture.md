@@ -90,8 +90,17 @@ All under `/v1`. `:pid` is a project ID; every handler re-checks membership.
 
 - Controls come from Astryx (`@astryxdesign/core`). Our colours, type and small changes are in `apps/web/src/theme/katha.source.ts`; run `pnpm theme` in `apps/web` after editing it. CI fails if the built files are out of date.
 - CSS layers, weakest first: `reset, legacy, astryx-base, astryx-theme`. Old styles live in `legacy`, so they cannot override a component.
+- Two inks (P-09): green for what people read, red only for what they press. Words that end up in the book use the book's typeface (`--book`). Lines and space separate things, not cards and shadows.
+- Sign-in, welcome and invitation share one layout, `components/Doorway.tsx`.
+- Fonts are ours (`src/theme/fonts/`), cut down to the letters we use.
 - React Bits components are for the public pages only. Notices: `THIRD_PARTY_NOTICES.md`.
 - `/` and `/sample` are static: the sample book is data in the web app (`src/sample/block-c.ts`), never a real project.
+
+### What a visitor downloads
+
+- `lib/session-store.ts` knows who is signed in without the Supabase client. The client loads only for someone with a saved sign-in, or on a screen that needs it. Do not import `lib/supabase` or `@storybook/shared` schemas from `main.tsx`, `App.tsx`, `lib/session.tsx` or `routes/Home.tsx`.
+- `lib/zod-setup.ts` must stay the first import in `main.tsx`: the page policy forbids the code zod would otherwise generate.
+- `unused-css.ts` removes Astryx classes that no script of the build mentions. Never build an Astryx class name from pieces.
 
 ## Email
 

@@ -212,7 +212,8 @@ Acceptance
 
 Scope
 - Astryx as the only source of app controls, with our colours and type in one file (`apps/web/src/theme/katha.source.ts`).
-- Shared pieces and the everyday screens moved to it. Chapter, Outline, Timeline, Edition, Proof, Order and Production keep their old styles for now.
+- The two-ink look (P-09) on every screen; new landing, sign-in, welcome and invitation screens.
+- Shared pieces and the everyday screens moved to Astryx. Chapter, Outline, Timeline, Edition, Proof, Order and Production keep their old styles for now.
 
 Acceptance
 - Accessible names unchanged; 44 px targets; AA contrast in light and dark; no sideways scroll at 390 px (`a11y.spec.ts`, `contrast.spec.ts`).
