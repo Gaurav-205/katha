@@ -94,7 +94,7 @@ export function Order() {
       setErrors(
         err instanceof ApiRequestError
           ? { ...err.fieldErrors(), form: err.message }
-          : { form: 'Something went wrong.' },
+          : { form: 'We could not place the order. You have not been charged. Please try again.' },
       );
     }
   }
@@ -108,10 +108,10 @@ export function Order() {
       {orders.data!.map((o) => (
         <div key={o.id} className="card" data-testid="order">
           <p>
-            {o.copies} cop{o.copies === 1 ? 'y' : 'ies'} of edition {o.editions?.version} ·{' '}
-            {money(o.amount_minor, o.currency)} · payment {o.payment_status} ·{' '}
+            {o.copies} cop{o.copies === 1 ? 'y' : 'ies'} of edition {o.editions?.version},{' '}
+            {money(o.amount_minor, o.currency)}, payment {o.payment_status}.{' '}
             <strong>{FULFIL[o.fulfilment_status]}</strong>
-            {o.tracking_ref && ` · tracking ${o.tracking_ref}`}
+            {o.tracking_ref && `, tracking number ${o.tracking_ref}`}
           </p>
           {['shipped', 'delivered'].includes(o.fulfilment_status) &&
             o.editions?.export_asset_id && (

@@ -78,7 +78,7 @@ export function ClaimCard({
       setMode('none');
       onChange();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong.');
+      setError(e instanceof Error ? e.message : 'We could not save that fact. Please try again.');
     }
   }
 

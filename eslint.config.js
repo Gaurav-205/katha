@@ -9,6 +9,9 @@ export default tseslint.config(
       'coverage/**',
       'playwright-report/**',
       'test-results/**',
+      // Third-party or generated.
+      'apps/web/src/components/reactbits/**',
+      'apps/web/src/theme/built/**',
     ],
   },
   js.configs.recommended,

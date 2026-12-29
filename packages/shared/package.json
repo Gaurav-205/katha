@@ -3,9 +3,11 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./s3": "./src/s3.ts",
+    "./totp": "./src/totp.ts",
     "./book": "./src/book-load.ts",
     "./edition": "./src/edition-build.ts"
   },

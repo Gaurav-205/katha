@@ -9,6 +9,7 @@ import {
 } from '@storybook/shared';
 import { audit } from '../lib/audit';
 import { ApiError, forbidden, notFound, staleVersion, UUID_RE } from '../lib/errors';
+import { limitHeavyJobs } from '../lib/rate-limit';
 import { parseBody } from '../lib/validate';
 import { requireAdult, requireUser } from '../middleware/auth';
 import { loadProject, requireActor } from '../middleware/project';
@@ -32,6 +33,7 @@ const editorsOnly = requireActor('editor', 'staff');
 claimRoutes.post(
   '/v1/projects/:pid/extract',
   requireActor('organiser', 'editor', 'staff'),
+  limitHeavyJobs,
   async (c) => {
     const access = c.get('access');
     if (!FACTS_OPEN.includes(access.status))
@@ -45,7 +47,8 @@ claimRoutes.post(
     const jobs = await sql.begin(async (tx) => {
       const rows = await tx<{ id: string; version: number }[]>`
       select id, version from public.contributions
-       where project_id = ${access.projectId} and visibility = 'submitted' and not exclude_from_book`;
+       where project_id = ${access.projectId} and visibility = 'submitted' and not exclude_from_book
+       order by submitted_at, id`;
       const out = [];
       for (const r of rows) {
         const [j] = await tx<{ id: string; status: string }[]>`

@@ -33,6 +33,7 @@ export function renderBookHtml(
   theme: Theme,
   spec: PrintSpec,
   mode: 'print' | 'screen',
+  notice = 'Screen proof: colours and sizes are approximate. The printed book uses the print files.',
 ): string {
   const bleed = inch(spec.bleedMm);
   const pageW = spec.trimWidthIn + 2 * bleed;
@@ -72,9 +73,7 @@ export function renderBookHtml(
     )
     .join('\n');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Book</title><style>${css}</style></head><body>${
-    mode === 'screen'
-      ? '<div class="proof">Screen proof: colours and sizes are approximate. The printed book uses the print files.</div>'
-      : ''
+    mode === 'screen' ? `<div class="proof">${esc(notice)}</div>` : ''
   }<div class="wrap">${body}</div></body></html>`;
 }
 

@@ -1,6 +1,6 @@
 import type { MemberRole, ProjectStatus } from './enums';
 
-/** Who acts: a member role, StoryBook staff, or the system (another endpoint, e.g. edition approval). */
+/** Who acts: a member role, Katha staff, or the system (another endpoint, e.g. edition approval). */
 export type Actor = MemberRole | 'staff';
 type Trigger = Actor | 'system';
 

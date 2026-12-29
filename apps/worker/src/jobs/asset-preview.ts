@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
+import { MAX_PHOTO_PIXELS } from '@storybook/shared';
 import type { JobHandler } from '../handlers';
 import { PermanentJobError } from '../handlers';
 
@@ -27,7 +28,7 @@ export const assetPreview: JobHandler = async (job, ctx) => {
 
   const original = await ctx.store.get(a.storage_key);
   if (!original) throw new Error('original missing from storage'); // retryable: storage may be briefly unavailable
-  const { data, info } = await sharp(original)
+  const { data, info } = await sharp(original, { limitInputPixels: MAX_PHOTO_PIXELS })
     .rotate()
     .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
     .webp({ quality: 80 })

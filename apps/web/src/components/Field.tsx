@@ -1,14 +1,46 @@
-import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useId, type ChangeEvent, type HTMLInputAutoCompleteAttribute } from 'react';
+import { TextInput } from '@astryxdesign/core/TextInput';
 
-interface Props extends InputHTMLAttributes<HTMLInputElement> {
+interface Props {
   label: string;
-  hint?: ReactNode;
+  hint?: string;
   error?: string;
+  type?: 'text' | 'email' | 'url' | 'date' | 'datetime-local' | 'number';
+  value: string;
+  onChange: (e: ChangeEvent<HTMLInputElement>) => void;
+  autoComplete?: HTMLInputAutoCompleteAttribute;
+  inputMode?: 'numeric' | 'email' | 'url';
+  required?: boolean;
+  min?: number | string;
+  max?: number;
 }
 
-/** Labelled input with hint and inline error wired to aria-describedby. */
-export function Field({ label, hint, error, ...input }: Props) {
+/** Labelled input with hint and inline error. Dates and numbers keep the phone's own picker. */
+export function Field({
+  label,
+  hint,
+  error,
+  type = 'text',
+  onChange,
+  required,
+  min,
+  max,
+  ...input
+}: Props) {
   const id = useId();
+  if (type === 'text' || type === 'email' || type === 'url') {
+    return (
+      <TextInput
+        {...input}
+        type={type}
+        label={label}
+        description={hint}
+        aria-required={required}
+        status={error ? { type: 'error', message: error } : undefined}
+        onChange={(_value, e) => onChange(e)}
+      />
+    );
+  }
   const describedBy =
     [hint ? `${id}-hint` : '', error ? `${id}-err` : ''].filter(Boolean).join(' ') || undefined;
   return (
@@ -19,7 +51,17 @@ export function Field({ label, hint, error, ...input }: Props) {
           {hint}
         </p>
       )}
-      <input id={id} aria-invalid={!!error} aria-describedby={describedBy} {...input} />
+      <input
+        id={id}
+        type={type}
+        required={required}
+        min={min}
+        max={max}
+        aria-invalid={!!error}
+        aria-describedby={describedBy}
+        onChange={onChange}
+        {...input}
+      />
       {error && (
         <p className="error" id={`${id}-err`}>
           {error}

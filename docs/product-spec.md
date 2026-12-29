@@ -10,8 +10,8 @@ A group invites its members, each adds photos, voice notes and written memories 
 | --- | --- | --- |
 | Organiser | The person who starts and usually pays for the book | Create project, invite and remove contributors, see submitted memories, approve outline and final edition, enter delivery details |
 | Contributor | A group member invited by link | Add, edit and submit their own memories; correct their own transcripts; answer questions; review chapters they appear in; approve or object to their own portrayal, photos and voice |
-| Editor (staff) | StoryBook team | Everything in projects assigned to them: run extraction, resolve claims, draft and edit chapters, select audio, prepare proofs |
-| Production (staff) | StoryBook team | Production queue, export packages, record print and audio assembly, unit QA, shipment |
+| Editor (staff) | Katha team | Everything in projects assigned to them: run extraction, resolve claims, draft and edit chapters, select audio, prepare proofs |
+| Production (staff) | Katha team | Production queue, export packages, record print and audio assembly, unit QA, shipment |
 
 A **person in the story** is not the same as an **app user**. Someone can appear in a photo without having an account; a contributor can tell a story about several people. Consent is never inferred from either record existing.
 
@@ -36,6 +36,13 @@ A **person in the story** is not the same as an **app user**. Someone can appear
 Project states move forward only through explicit actions; the API rejects illegal transitions. Jobs have their own states and never pretend a missing contribution is "still generating".
 
 Blocking conditions — production is refused, with a reason shown, if any of these hold: an expired or withdrawn permission covering included material; an unresolved sensitive objection; an invalid print file; an audio track whose checksum does not match the edition manifest; an edition that is not `approved`.
+
+## Two ways to start
+
+1. **Do it yourself.** Create a book, invite people, collect memories (the steps above).
+2. **Ask for a call.** `/request` makes the book and the invitations and asks for a group call. Staff set a time (`/production/calls`). After the call each person gets their own words as private drafts. They fix them, remove what they do not want and submit. Then the steps above continue from Extract. Voice notes for the six buttons are still recorded one by one.
+
+Visitors can read a fictional sample book at `/sample` without an account.
 
 ## The eight screens
 
@@ -79,6 +86,8 @@ Accept: a unit cannot be marked QA-passed unless every button's track checksum m
 - Removing a member revokes access immediately; it cannot recall files already downloaded — say so in the UI.
 - Withdrawing consent for material removes it from future editions and invalidates current approvals that include it.
 - Paid generation actions spend project credits reserved atomically when the job is enqueued; double clicks cannot exceed the allowance.
+- Words from a group call belong to the person who said them. Staff cannot submit for someone, and cannot read a draft before it is submitted.
+- Nothing from a call is imported unless staff confirm that everyone on it agreed to be recorded.
 - Every staff action on a project is audited.
 - Delivered books play offline; nothing about listening depends on an account or subscription.
 

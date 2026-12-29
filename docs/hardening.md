@@ -36,7 +36,9 @@ No accepted contribution was lost in any drill.
 
 ## Restore
 
-**Not done.** It needs a second hosted Supabase project. Steps when staging exists:
+**Database part done locally (2026-12-29).** `pg_dump` of the local database restored into a second database in about a second: same counts of projects, memories, claims, audit rows and users, all 29 read policies and 12 triggers present, row security on everywhere, and `katha_api` still unable to edit audit rows. Files were not part of it.
+
+**Hosted drill not done.** It needs a second hosted Supabase project. Steps when staging exists:
 
 1. Create a new Supabase project (for example `storybook-restore-test`) in the same region. Note its URL and keys.
 2. Run `supabase db dump --db-url <production db url> -f backup.sql` (or use the daily backup / PITR download from the dashboard).
@@ -61,7 +63,8 @@ No accepted contribution was lost in any drill.
 Screens covered: landing, sign in, create a book, people and invitations, book home, add a memory, timeline, outline, edition, order. Sign-in also works keyboard-only. All pass.
 
 - **Not covered automatically:** chapter review, proof and production. These need seeded approved content or a staff sign-in. They are covered by the flow tests but not by this checklist.
-- **Not checked:** colour contrast was not measured with a tool. The palette is dark ink on cream, roughly 13:1. Text scaling to 200% was not tested.
+- **Colour contrast** is measured since M13: `e2e/tests/contrast.spec.ts` checks all text on the public and member pages, light and dark.
+- **Not checked:** text scaling to 200%.
 - **Next step:** a manual screen-reader pass, VoiceOver on iPhone and TalkBack on Android, on the contributor screens.
 
 ## Security review
@@ -80,7 +83,6 @@ Screens covered: landing, sign in, create a book, people and invitations, book h
   - invite claim: 10 per minute per person;
   - upload requests: 60 per minute per person (M11).
 
-  Both are in memory per API instance. Move them to shared storage before running several instances.
+  Since M12 these are counted in Postgres and cover every change (`docs/security.md`).
 - Still open:
-  - a Content Security Policy header for the web app (to set on the host);
   - a third-party penetration test before scale.

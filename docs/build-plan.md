@@ -1,6 +1,6 @@
 # Build plan
 
-Twelve milestones, built in order. Each one ends with something the founder can run and click through. Do not start a milestone until the previous one meets its acceptance criteria and `docs/progress.md` says so.
+Milestones, built in order. Each one ends with something the founder can run and click through. Do not start a milestone until the previous one meets its acceptance criteria and `docs/progress.md` says so.
 
 The dossier's build order applies: permissions first, then uploads, transcripts and timeline, then outline and chapters, then audio and approval, then export and production, then hardening. "Start with the route through which one real group can finish one correct book."
 
@@ -188,3 +188,64 @@ Scope and acceptance (from the dossier's release gates)
 - Cost report: monthly infrastructure and per-book processing cost from `jobs.cost_micros` and provider bills, compared with the dossier's assumptions.
 - Accessibility pass (keyboard, labels, contrast, text scaling, touch targets) on all eight screens.
 - Security review: RLS tests across all tables, no secrets in client bundle, presigned URLs absent from logs, rate limits on claim/upload endpoints.
+
+## M12 — Security layers
+
+Before anything public. Details and open items: `docs/security.md`.
+
+Scope
+- Staff authenticator codes, enforced by the API and by `is_staff()`.
+- Shared rate limits, body limit, timeouts, security headers, Content Security Policy.
+- Least-privilege database logins, read-only browser roles, append-only audit trail.
+- Worker: no root, limits on media tools, no network for the PDF browser, daily AI cap per book.
+- Removed files leave storage; an organiser can delete a book.
+- CI: pinned actions, read-only token, CodeQL, Dependabot, dependency audit.
+
+Acceptance
+- A staff account without its authenticator code reads nothing through the API or directly from Supabase.
+- Limits hold across two API instances; oversized bodies get 413.
+- Audit rows cannot be changed; the API login cannot alter tables or make staff.
+- The page policy stops an injected script in the built app.
+- `/security-review` has no open high or medium finding.
+
+## M13 — Design foundation
+
+Scope
+- Astryx as the only source of app controls, with our colours and type in one file (`apps/web/src/theme/katha.source.ts`).
+- The two-ink look (P-09) on every screen; new landing, sign-in, welcome and invitation screens.
+- Shared pieces and the everyday screens moved to Astryx. Chapter, Outline, Timeline, Edition, Proof, Order and Production keep their old styles for now.
+
+Acceptance
+- Accessible names unchanged; 44 px targets; AA contrast in light and dark; no sideways scroll at 390 px (`a11y.spec.ts`, `contrast.spec.ts`).
+- Page size before and after is written down in `docs/progress.md`.
+
+## M14 — Public sample and book request
+
+Scope
+- Signed-out landing page and `/sample`: a fictional book laid out by the real print code. No account, no database, no API.
+- `/request`: one form makes the book, the invitations and a call to arrange. `/production/calls`: staff set the time and link.
+
+Acceptance
+- `/` and `/sample` send no request to our servers.
+- The same form sent twice makes one book. Outsiders get 404. Only staff can set a call. Meeting links only from known hosts.
+
+## M15 — Group call to private drafts
+
+Scope
+- Staff paste a transcript (`Name: words`, `.vtt`, `.srt`), say who each speaker is, and confirm that everyone agreed to be recorded.
+- Each member gets only their own words as private drafts, checks them and submits them. From there the existing steps are unchanged.
+- Words only, not audio: button tracks still come from individual voice notes.
+
+Acceptance
+- Refused without consent, for non-members, and for a speaker nobody answered for. Repeating it makes no second copy.
+- Drafts are invisible to staff, the organiser and other members until submitted. The transcript is not stored or logged.
+- After extraction a feeling belongs to the person who said it.
+
+## M16 — Real email
+
+Scope
+- Resend behind the `Mailer` interface. Invitation, request received, call arranged or cancelled, words ready to check.
+
+Acceptance
+- If email fails, the work is kept, the invite link is still shown once, and the screen says the email did not go out.
+- No address, link or body in the new log lines.

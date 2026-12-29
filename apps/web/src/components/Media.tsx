@@ -77,7 +77,7 @@ export function MediaRow({
       ) : null}
       <div className="media-info">
         <span>
-          {item.kind === 'photo' ? 'Photo' : 'Voice note'} · {fileSizeLabel(item.size)}
+          {item.kind === 'photo' ? 'Photo' : 'Voice note'}, {fileSizeLabel(item.size)}
         </span>
         {s.phase === 'uploading' && (
           <>

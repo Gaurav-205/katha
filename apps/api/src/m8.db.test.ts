@@ -16,12 +16,12 @@ afterAll(async () => {
   await closePdfBrowser();
   await h.close();
 });
-const queue = createQueue(h.sql);
+const queue = createQueue(h.workerSql);
 const ctx = () => ({
   workerId: 'w-m8',
   log: () => {},
   signal: new AbortController().signal,
-  sql: h.sql,
+  sql: h.workerSql,
   store: h.store,
   queue,
   transcriber: new MockTranscriber(),

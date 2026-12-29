@@ -68,7 +68,8 @@ const checks = [
 const failures = checks.filter(([label, want]) => rows.get(label)?.[0] !== want);
 for (const [label, want] of failures)
   console.error(`FAIL ${label}: want ${want}, got ${rows.get(label)?.[0] ?? '(missing)'}`);
-if (!/ERROR:\s+new row violates row-level security policy for table "projects"/.test(out))
+// The browser role has no write grant at all, so this fails before RLS is even asked (M12).
+if (!/ERROR:\s+permission denied for table projects/.test(out))
   failures.push(['direct insert blocked']);
 if (!/ERROR:\s+permission denied for function enqueue_job/.test(out))
   failures.push(['queue functions blocked']);

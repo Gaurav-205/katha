@@ -19,11 +19,24 @@ projects:
                 value: '10000'
               - key: SUPABASE_URL
                 sync: false
-              - key: SUPABASE_SECRET_KEY
-                sync: false
+              # Connection string of the least-privilege katha_api role, never the owner (docs/staging.md).
               - key: DATABASE_URL
                 sync: false
               - key: APP_BASE_URL
+                sync: false
+              # Render's edge sets this to the visitor's address. Check on staging that a caller cannot override it.
+              - key: CLIENT_IP_HEADER
+                value: cf-connecting-ip
+              - key: SECURITY_ALERT_EMAIL
+                sync: false
+              # Change to resend once the key and sender below are filled in (docs/staging.md).
+              - key: EMAIL_PROVIDER
+                value: console
+              - key: RESEND_API_KEY
+                sync: false
+              - key: EMAIL_FROM
+                sync: false
+              - key: TEAM_EMAIL
                 sync: false
               - key: STORAGE_ENDPOINT
                 sync: false
@@ -58,6 +71,7 @@ projects:
             envVars:
               - key: WORKER_ID
                 value: render-staging-1
+              # Connection string of the least-privilege katha_worker role.
               - key: DATABASE_URL
                 sync: false
               - key: STORAGE_ENDPOINT
@@ -89,6 +103,29 @@ projects:
               - type: rewrite
                 source: /*
                 destination: /index.html
+            # The Content Security Policy itself is built into index.html (apps/web/csp.ts); these need headers.
+            headers:
+              - path: /*
+                name: Content-Security-Policy
+                value: frame-ancestors 'none'
+              - path: /*
+                name: X-Frame-Options
+                value: DENY
+              - path: /*
+                name: Strict-Transport-Security
+                value: max-age=63072000; includeSubDomains
+              - path: /*
+                name: X-Content-Type-Options
+                value: nosniff
+              - path: /*
+                name: Referrer-Policy
+                value: no-referrer
+              - path: /*
+                name: Cross-Origin-Opener-Policy
+                value: same-origin
+              - path: /*
+                name: Permissions-Policy
+                value: microphone=(self), camera=(), geolocation=(), payment=(), usb=()
             envVars:
               - key: NODE_VERSION
                 value: '24'
@@ -98,5 +135,9 @@ projects:
                 sync: false
               - key: VITE_API_URL
                 sync: false
+              - key: VITE_STORAGE_ORIGIN
+                sync: false
+              - key: VITE_TURNSTILE_SITE_KEY
+                sync: false
               - key: VITE_APP_NAME
-                value: StoryBook
+                value: Katha

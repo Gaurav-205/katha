@@ -57,7 +57,7 @@ export async function apiFetch<T>(
     throw new ApiRequestError(
       res.status,
       e?.code ?? 'unknown',
-      e?.message ?? 'Something went wrong. Please try again.',
+      e?.message ?? 'Our server could not finish that. Please try again in a minute.',
       e?.details,
     );
   }

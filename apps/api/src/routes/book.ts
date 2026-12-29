@@ -4,6 +4,7 @@ import { photoDecisionSchema, VIEW_URL_TTL_SECONDS } from '@storybook/shared';
 import { loadBook } from '@storybook/shared/book';
 import { audit } from '../lib/audit';
 import { ApiError, notFound, UUID_RE } from '../lib/errors';
+import { limitHeavyJobs } from '../lib/rate-limit';
 import { parseBody } from '../lib/validate';
 import { requireAdult, requireUser } from '../middleware/auth';
 import { loadProject, requireActor } from '../middleware/project';
@@ -71,29 +72,34 @@ bookRoutes.post(
 );
 
 /** Queue interior + cover PDFs. Same content → same job (fingerprint of revisions, photos, decisions). */
-bookRoutes.post('/v1/projects/:pid/render/print', requireActor('editor', 'staff'), async (c) => {
-  const { projectId } = c.get('access');
-  const { sql } = c.get('deps');
-  const loaded = await loadBook(sql, async () => 'x', projectId);
-  if (!loaded) throw new ApiError(422, 'no_outline', 'Approve the outline first.');
-  if (loaded.unapprovedChapters.length)
-    throw new ApiError(
-      422,
-      'chapters_unapproved',
-      `Approve these chapters first: ${loaded.unapprovedChapters.join(', ')}`,
-    );
-  const fp = createHash('sha256').update(loaded.fingerprint).digest('hex').slice(0, 24);
-  const job = await sql.begin(async (tx) => {
-    const [j] = await tx<{ id: string; status: string }[]>`
+bookRoutes.post(
+  '/v1/projects/:pid/render/print',
+  requireActor('editor', 'staff'),
+  limitHeavyJobs,
+  async (c) => {
+    const { projectId } = c.get('access');
+    const { sql } = c.get('deps');
+    const loaded = await loadBook(sql, async () => 'x', projectId);
+    if (!loaded) throw new ApiError(422, 'no_outline', 'Approve the outline first.');
+    if (loaded.unapprovedChapters.length)
+      throw new ApiError(
+        422,
+        'chapters_unapproved',
+        `Approve these chapters first: ${loaded.unapprovedChapters.join(', ')}`,
+      );
+    const fp = createHash('sha256').update(loaded.fingerprint).digest('hex').slice(0, 24);
+    const job = await sql.begin(async (tx) => {
+      const [j] = await tx<{ id: string; status: string }[]>`
       select id, status from public.enqueue_job(${projectId}, 'render.print', ${`render.print:${projectId}:${fp}`}, '{}'::jsonb, 0, ${c.get('user').id})`;
-    await audit(tx, {
-      projectId,
-      actorId: c.get('user').id,
-      action: 'render.print_requested',
-      targetType: 'job',
-      targetId: j!.id,
+      await audit(tx, {
+        projectId,
+        actorId: c.get('user').id,
+        action: 'render.print_requested',
+        targetType: 'job',
+        targetId: j!.id,
+      });
+      return j!;
     });
-    return j!;
-  });
-  return c.json({ job }, 202);
-});
+    return c.json({ job }, 202);
+  },
+);

@@ -1,4 +1,8 @@
 import { useRef, useState, type ChangeEvent } from 'react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { FormError } from '../components/FormError';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import {
@@ -141,7 +145,9 @@ export function MemoryEditor({
       await qc.invalidateQueries({ queryKey: ['my-memories', pid] });
     } catch (e) {
       setSubmitError(
-        e instanceof ApiRequestError || e instanceof Error ? e.message : 'Something went wrong.',
+        e instanceof ApiRequestError || e instanceof Error
+          ? e.message
+          : 'We could not submit your memory. Your draft is safe. Please try again.',
       );
     } finally {
       setBusy(false);
@@ -179,6 +185,14 @@ export function MemoryEditor({
         {STATUS_TEXT[auto.status]}
       </p>
 
+      {c.source_call_id && !submitted && (
+        <Banner
+          status="info"
+          title="From your group call"
+          description="These are your words as they were written down. Fix anything wrong, remove what you do not want, then submit."
+        />
+      )}
+
       {auto.status === 'conflict' && (
         <div className="card" role="alert">
           <p>
@@ -193,9 +207,7 @@ export function MemoryEditor({
               rows={4}
             />
           )}
-          <button type="button" onClick={reloadLatest}>
-            Load the latest saved version
-          </button>
+          <Button label="Load the latest saved version" onClick={reloadLatest} />
         </div>
       )}
 
@@ -249,7 +261,7 @@ export function MemoryEditor({
         <label htmlFor="body">Write it down</label>
         <textarea
           id="body"
-          rows={6}
+          rows={c.source_call_id ? 14 : 6}
           value={f.bodyText}
           onChange={(e) => auto.update({ bodyText: e.target.value })}
         />
@@ -289,27 +301,22 @@ export function MemoryEditor({
             </div>
           );
         })}
-        <div className="check">
-          <input
-            id="exclude"
-            type="checkbox"
-            checked={f.excludeFromBook}
-            onChange={(e) => auto.update({ excludeFromBook: e.target.checked })}
-          />
-          <label htmlFor="exclude">Keep this out of the book</label>
-        </div>
+        <CheckboxInput
+          label="Keep this out of the book"
+          value={f.excludeFromBook}
+          onChange={(checked) => auto.update({ excludeFromBook: checked })}
+        />
         <p className="hint">The editors may read it for background, but it will not be printed.</p>
       </details>
 
-      {submitError && (
-        <p className="error" role="alert">
-          {submitError}
-        </p>
-      )}
+      <FormError message={submitError} />
       {!submitted ? (
-        <button type="button" className="primary" onClick={submit} disabled={busy}>
-          {busy ? 'Submitting…' : 'Submit'}
-        </button>
+        <Button
+          label={busy ? 'Submitting…' : 'Submit'}
+          variant="primary"
+          onClick={submit}
+          isDisabled={busy}
+        />
       ) : (
         <p className="card" role="status">
           Thank you. The organiser can see this memory now.{' '}

@@ -5,6 +5,9 @@ export type UploadKind = (typeof UPLOAD_KINDS)[number];
 const MB = 1024 * 1024;
 export const MAX_BYTES: Record<UploadKind, number> = { photo: 25 * MB, audio: 100 * MB };
 
+/** A small file can unpack into a huge picture; above this many pixels we refuse it. */
+export const MAX_PHOTO_PIXELS = 120_000_000;
+
 /** Types a browser may declare. The worker re-checks the real type from the file's bytes. */
 export const DECLARED_TYPES: Record<UploadKind, readonly string[]> = {
   photo: ['image/jpeg', 'image/png', 'image/webp'],
@@ -49,6 +52,8 @@ export const REJECTION_MESSAGES: Record<string, string> = {
   checksum_mismatch: 'The file was damaged while uploading. Please try again.',
   wrong_type:
     'This file is not a photo or voice note we can use. Photos: JPEG, PNG or WebP. Voice notes: most common audio formats.',
+  too_many_pixels:
+    'This photo has too many pixels (the limit is 120 megapixels). Please save a smaller copy and try again.',
   unreadable: 'We could not open this file. It may be damaged. Please try another one.',
 };
 

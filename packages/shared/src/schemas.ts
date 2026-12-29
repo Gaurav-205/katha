@@ -28,6 +28,9 @@ export const projectUpdateSchema = projectCreateSchema
   .partial()
   .extend({ version: z.number().int().positive() });
 
+/** Typing the title is the confirmation. */
+export const bookDeletionSchema = z.object({ title: z.string().min(1).max(200) });
+
 export const transitionSchema = z.object({
   to: z.enum(PROJECT_STATUSES),
   version: z.number().int().positive(),

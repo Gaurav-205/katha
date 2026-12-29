@@ -4,14 +4,19 @@ import { apiEnvSchema, ConsoleMailer, MockPaymentProvider, parseEnv } from '@sto
 import { s3StoreFromEnv } from '@storybook/shared/s3';
 import { createApp } from './app';
 import { RazorpayPaymentProvider } from './lib/razorpay';
+import { ResendMailer } from './lib/resend';
 import { supabaseTokenVerifier } from './lib/verify-token';
 
 const env = parseEnv(apiEnvSchema, process.env);
 
 const app = createApp({
-  sql: postgres(env.DATABASE_URL, { max: 10 }),
+  sql: postgres(env.API_DATABASE_URL || env.DATABASE_URL, { max: 10 }),
   verifyToken: supabaseTokenVerifier(env.SUPABASE_URL),
-  mailer: new ConsoleMailer(),
+  // P-06: Resend for real mail; the console in local dev and tests.
+  mailer:
+    env.EMAIL_PROVIDER === 'resend'
+      ? new ResendMailer(env.RESEND_API_KEY, env.EMAIL_FROM)
+      : new ConsoleMailer(),
   store: s3StoreFromEnv(env),
   // D-14: Razorpay for India; the mock in local dev and tests.
   payments:
@@ -26,6 +31,9 @@ const app = createApp({
   appBaseUrl: env.APP_BASE_URL,
   inviteTtlDays: env.INVITE_TTL_DAYS,
   textModelId: `${env.AI_TEXT_PROVIDER}/${env.AI_TEXT_MODEL || 'default'}`,
+  clientIpHeader: env.CLIENT_IP_HEADER,
+  alertEmail: env.SECURITY_ALERT_EMAIL,
+  teamEmail: env.TEAM_EMAIL,
   log: console.log,
 });
 

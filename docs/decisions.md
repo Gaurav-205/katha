@@ -32,17 +32,37 @@ Source documents: the 24 September 2026 research and launch dossier (parts 1–5
 | --- | --- | --- | --- |
 | TBD-03 | Launch language. | English for UI and output. Store input/output/transcription language per project anyway. | Prompt tuning, transcription provider choice |
 | TBD-04 | Theme catalogue. | One default theme, `classic@1`, as a versioned config. Do not add speculative themes. | M8 |
-| TBD-05 | Brand/product name. | Use "StoryBook" as a working name in code and UI copy behind one constant. | Marketing pages |
+| TBD-05 | Brand/product name. | "Katha" since 2026-12-29 (P-08), as `APP_NAME` plus the emails and page titles. Package names stay `@storybook/*`. | Marketing pages |
 | TBD-06 | Transcription provider. | Sarvam (`saaras:v4`) and Deepgram (`nova-3`, `mip_opt_out=true`) adapters are both built; `mock` in dev/tests. Founder picks one after `pnpm score:transcription` on 10–15 consented samples and written data terms. | Real voice notes in production |
 | TBD-08 | PDF renderer. | Playwright/Chromium printing HTML+CSS with explicit trim, bleed and safe area. Treat output as intermediate until it passes the chosen printer's preflight. | M8, printer choice |
 | TBD-09 | Trim size, page count multiple, bleed, cover/spine spec. | 8 × 8 in, 3 mm bleed, page count multiple of 4, placeholder spine width from config. | M8 final values |
 | TBD-10 | Audio module and its file/button mapping rules. | `button-map.json` maps button 1–6 to track filenames 01.mp3–06.mp3; assembly tool is a later step. | M10 assembly tool |
 | TBD-12 | Email provider. | Adapter with `console` provider in dev; Supabase Auth emails for login. | M1 invites in production |
 | TBD-13 | Loudness target for tracks. | −16 LUFS integrated, −1.5 dBTP true peak, mono 44.1 kHz MP3 at 128 kbit/s; confirm by listening on the real speaker. | M7 final values |
+| TBD-17 | Call recordings: which tool records, where the file and its transcript are kept, and when they are deleted. | The app stores neither. Staff must delete their own copy by hand. | Real group calls |
+| TBD-16 | What happens to someone's memories in other people's books when they delete their account. | Not built. Book deletion (organiser, 7 days' notice) exists; account deletion requests are handled by hand. | Self-service account deletion |
+
+## Proposed — built this way, founder to confirm
+
+| ID | Proposal | Date | Notes |
+| --- | --- | --- | --- |
+| P-01 | Staff accounts must use an authenticator app. | 2026-12-29 | M12. Without it a staff account has no more rights than anyone else. |
+| P-02 | A book is deleted 7 days after the organiser asks; not possible once it has an order. | 2026-12-29 | M12. `BOOK_DELETE_GRACE_DAYS`. |
+| P-03 | One book may spend at most US$ 10 on AI in 24 hours. | 2026-12-29 | M12. `AI_DAILY_CAP_MICROS`. |
+| P-04 | After a group call, each speaker checks and submits their own words. Staff confirm that everyone agreed to be recorded; the transcript is not kept. | 2026-12-29 | M15. Someone who does not want to be recorded adds memories in the app instead. Who makes the recording, where it is kept and when it is deleted still needs a decision (TBD-17). |
+| P-05 | The request form records interest in other book styles; books still print in Classic. | 2026-12-29 | M14. Keeps TBD-04 open. |
+| P-06 | Resend sends our emails. | 2026-12-29 | M16. Would settle TBD-12. |
+| P-07 | The public pages promise: a call is included, you pay only when you order, we answer a request with a time. | 2026-12-29 | M14. Change the words in `Landing.tsx` and `Request.tsx` if any of this is wrong. |
+| P-08 | The product is called Katha, written with कथा beside it. | 2026-12-29 | Would settle TBD-05. Check the trademark and the domain before printing it on anything. |
+| P-09 | The app is printed in two inks: green for what you read, red only for what you press. One typeface, Anek Latin; words that end up in the book are in the book's own typeface. | 2026-12-29 | From the design direction in Gaurav-205/katha pull request 1. The printed book (`CLASSIC_V1`) is unchanged and still brown. |
 
 ## Change log
 
 Add a dated line here whenever a TBD is resolved or a decision changes.
+
+- 2026-12-29 — P-08 (name) and P-09 (look) added.
+- 2026-12-29 — P-07 and TBD-17 added while building M14 and M15.
+- 2026-12-29 — Proposals P-01 to P-06 and TBD-16 added while building M12. None is settled until the founder says so.
 
 - 2026-12-03 — Founder decided: India + Razorpay (D-14), buttons only (D-15), third person (D-16), Claude for text (D-17). TBD-06 narrowed to Sarvam vs Deepgram, both built, choice after the sample test.
 

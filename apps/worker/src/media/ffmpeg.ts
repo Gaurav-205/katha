@@ -1,10 +1,7 @@
-import { execFile } from 'node:child_process';
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
-
-const run = promisify(execFile);
+import { runMedia } from './exec';
 
 /**
  * Speech-friendly copy for transcription: mono, 16 kHz, lossless FLAC. Bit-exact flags and no metadata,
@@ -16,7 +13,7 @@ export async function toSpeechFlac(input: Uint8Array): Promise<Uint8Array> {
     const src = join(dir, 'input');
     const out = join(dir, 'speech.flac');
     await writeFile(src, input);
-    await run('ffmpeg', [
+    await runMedia('ffmpeg', [
       '-v',
       'error',
       '-y',
@@ -49,7 +46,7 @@ export async function splitFlac(input: Uint8Array, seconds: number): Promise<Uin
   try {
     const src = join(dir, 'input.flac');
     await writeFile(src, input);
-    await run('ffmpeg', [
+    await runMedia('ffmpeg', [
       '-v',
       'error',
       '-y',

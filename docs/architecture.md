@@ -56,6 +56,9 @@ All under `/v1`. `:pid` is a project ID; every handler re-checks membership.
 | Method | Path | Who | Purpose |
 | --- | --- | --- | --- |
 | POST | /projects | any signed-in adult | Create project (step 1) |
+| POST | /requests | any signed-in adult | Book, invitations and a call request in one step (safe to repeat) |
+| POST | /projects/:pid/calls/:id/schedule · /cancel | staff | Arrange the group call; emails the members |
+| POST | /projects/:pid/calls/:id/import | staff | Transcript to private drafts, one set per person. Only this route takes up to 2 MB |
 | PATCH | /projects/:pid | organiser | Edit brief (version check) |
 | POST | /projects/:pid/transition | role depends on target | Move project status (server validates the state machine) |
 | POST | /projects/:pid/invitations | organiser | Create invite, returns link once |
@@ -82,6 +85,28 @@ All under `/v1`. `:pid` is a project ID; every handler re-checks membership.
 | POST | /orders/:oid/units | production | Register a physical unit + serial |
 | POST | /units/:uid/qa | production | Record unit QA |
 | POST | /webhooks/payments/:provider | provider | Idempotent payment events |
+
+## Web design system
+
+- Controls come from Astryx (`@astryxdesign/core`). Our colours, type and small changes are in `apps/web/src/theme/katha.source.ts`; run `pnpm theme` in `apps/web` after editing it. CI fails if the built files are out of date.
+- CSS layers, weakest first: `reset, legacy, astryx-base, astryx-theme`. Old styles live in `legacy`, so they cannot override a component.
+- Two inks (P-09): green for what people read, red only for what they press. Words that end up in the book use the book's typeface (`--book`). Lines and space separate things, not cards and shadows.
+- Sign-in, welcome and invitation share one layout, `components/Doorway.tsx`.
+- Fonts are ours (`src/theme/fonts/`), cut down to the letters we use.
+- React Bits components are for the public pages only. Notices: `THIRD_PARTY_NOTICES.md`.
+- `/` and `/sample` are static: the sample book is data in the web app (`src/sample/block-c.ts`), never a real project.
+
+### What a visitor downloads
+
+- `lib/session-store.ts` knows who is signed in without the Supabase client. The client loads only for someone with a saved sign-in, or on a screen that needs it. Do not import `lib/supabase` or `@storybook/shared` schemas from `main.tsx`, `App.tsx`, `lib/session.tsx` or `routes/Home.tsx`.
+- `lib/zod-setup.ts` must stay the first import in `main.tsx`: the page policy forbids the code zod would otherwise generate.
+- `unused-css.ts` removes Astryx classes that no script of the build mentions. Never build an Astryx class name from pieces.
+
+## Email
+
+- `Mailer` in `packages/shared`, `ResendMailer` in the API. All texts are in `apps/api/src/lib/mail.ts`.
+- Mail goes out after the database work is saved, through `trySend`. A failure never undoes the work: the answer says `emailed: false` and the screen tells the person.
+- An email to someone who has not joined never contains text a user wrote, so the form cannot be used to send messages to strangers.
 
 ## Storage
 
@@ -113,9 +138,9 @@ Operations (initial): `asset.verify`, `asset.preview`, `audio.transcode`, `trans
 ## Security checklist
 
 - RLS enabled on every table; tests prove a member of project A cannot read anything in project B and cannot read others' drafts.
-- Service-role key only in API and worker env. Never shipped to the browser.
+- The Supabase secret (service-role) key is used by tests only; no server has it. The API and worker sign in to Postgres as `katha_api` and `katha_worker`.
 - Invitation tokens: 32 random bytes, URL-safe; only SHA-256 stored; single use; expiry enforced server-side.
-- Rate limit auth-adjacent endpoints (invite claim, upload request).
+- Rate limit every change, and tightly where it costs money or emails people. Details: `security.md`.
 - No PII in logs; no presigned URLs in logs; redact tokens.
 - Content Security Policy on the web app; no third-party analytics on private screens in the pilot.
 - Backups: Supabase PITR or daily dumps + storage bucket copy; a restore into a separate project is part of M11.

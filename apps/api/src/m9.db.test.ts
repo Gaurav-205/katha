@@ -17,7 +17,7 @@ afterAll(async () => {
   await closePdfBrowser();
   await h.close();
 });
-const queue = createQueue(h.sql);
+const queue = createQueue(h.workerSql);
 async function drain() {
   for (let i = 0; i < 10; i++) {
     if (
@@ -25,7 +25,7 @@ async function drain() {
         queue,
         transcriber: new MockTranscriber(),
         textModel: new MockTextModel(),
-        sql: h.sql,
+        sql: h.workerSql,
         store: h.store,
         handlers,
         workerId: 'w-m9',

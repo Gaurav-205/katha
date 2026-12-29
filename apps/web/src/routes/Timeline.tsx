@@ -89,7 +89,11 @@ export function Timeline() {
       );
       setPollUntil(Date.now() + 60_000);
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : 'Something went wrong.');
+      setNotice(
+        e instanceof Error
+          ? e.message
+          : 'We could not start reading the memories. Please try again.',
+      );
     }
   }
 
@@ -127,7 +131,7 @@ export function Timeline() {
             {data.data.suggestions.map((s) => (
               <li key={s.id}>
                 <span>
-                  {s.name} {s.context && <span className="muted">· {s.context}</span>}
+                  {s.name} {s.context && <span className="muted">({s.context})</span>}
                 </span>
                 <span className="row">
                   <button

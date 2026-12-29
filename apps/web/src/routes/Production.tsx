@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router';
 import { QA_ITEMS } from '@storybook/shared';
 import { apiFetch, ApiRequestError } from '../lib/api';
 import { useProfile } from '../lib/session';
@@ -37,7 +38,7 @@ export function Production() {
       ).data ?? []) as unknown as QueueRow[],
   });
   if (profile.isPending) return <p role="status">Loading…</p>;
-  if (!profile.data?.is_staff) return <p>This page is for the StoryBook team.</p>;
+  if (!profile.data?.is_staff) return <p>This page is for the Katha team.</p>;
   const call = (fn: () => Promise<unknown>, done: string) =>
     fn().then(
       () => {
@@ -51,13 +52,16 @@ export function Production() {
             ? `${e.message} ${(e.details as { problems: string[] }).problems.join(' ')}`
             : e instanceof Error
               ? e.message
-              : 'Something went wrong.',
+              : 'We could not save that step. Please try again.',
         ),
     );
 
   return (
     <section aria-labelledby="prod-title">
       <h1 id="prod-title">Production</h1>
+      <p>
+        <Link to="/production/calls">Group calls</Link>
+      </p>
       {msg && <p role="status">{msg}</p>}
       {unit && (
         <Assembly
@@ -73,11 +77,12 @@ export function Production() {
         {queue.data?.map((o) => (
           <li key={o.id} className="production-order">
             <div>
-              <strong>{o.projects?.title}</strong> · edition {o.editions?.version} (
-              {o.editions?.status}) · {o.copies} cop{o.copies === 1 ? 'y' : 'ies'}
+              <strong>{o.projects?.title}</strong>, edition {o.editions?.version} (
+              {o.editions?.status}), {o.copies} cop{o.copies === 1 ? 'y' : 'ies'}
               <br />
               <span className="muted">
-                Payment {o.payment_status} · {o.fulfilment_status} · order {o.id.slice(0, 8)}
+                Payment {o.payment_status}, {o.fulfilment_status.replace('_', ' ')}, order{' '}
+                {o.id.slice(0, 8)}
               </span>
             </div>
             <div className="row wrap">
@@ -193,7 +198,7 @@ function Assembly({ unitId, onDone }: { unitId: string; onDone: (msg: string) =>
     setError(
       e instanceof ApiRequestError
         ? [e.message, ...((e.details as { problems?: string[] })?.problems ?? [])].join(' ')
-        : 'Something went wrong.',
+        : 'We could not save that step. Please try again.',
     );
 
   return (
@@ -201,7 +206,7 @@ function Assembly({ unitId, onDone }: { unitId: string; onDone: (msg: string) =>
       <p className="assembly-ids" data-testid="assembly-ids">
         {u.project_title}
         <br />
-        Order {u.order_id.slice(0, 8)} · Edition {u.edition_version} · Unit {u.serial}
+        Order {u.order_id.slice(0, 8)}, Edition {u.edition_version}, Unit {u.serial}
       </p>
       <h2>Loaded tracks (read back from the module)</h2>
       {u.manifest?.tracks.map((t) => (

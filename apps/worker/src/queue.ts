@@ -69,6 +69,13 @@ export function createQueue(sql: Sql) {
       return r?.status ?? null;
     },
 
+    /** Put a claimed job back for later without using up an attempt. */
+    async defer(jobId: string, worker: string, seconds: number, reason: string): Promise<boolean> {
+      const [r] = await sql<{ ok: boolean }[]>`
+        select public.defer_job(${jobId}, ${worker}, ${seconds}, ${reason}) as ok`;
+      return r?.ok === true;
+    },
+
     async failExhausted(): Promise<number> {
       const [r] = await sql<{ n: number }[]>`select public.fail_exhausted_jobs() as n`;
       return r?.n ?? 0;

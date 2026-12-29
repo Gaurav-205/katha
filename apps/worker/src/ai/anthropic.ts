@@ -2,7 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import type { TextModel, TextModelRequest, TextModelResult } from '@storybook/shared';
 import { PermanentJobError } from '../handlers';
 
-/** US$ per million tokens [input, output]; first-party API rates read 2026-12-03. Unknown models cost 0 and log. */
+/** US$ per million tokens [input, output]; first-party API rates read 2026-12-03. */
 const PRICES: Record<string, [number, number]> = {
   'claude-opus-5-5': [4, 20],
   'claude-opus-5': [5, 25],
@@ -15,8 +15,8 @@ export const DEFAULT_ANTHROPIC_MODEL = 'claude-opus-5-5';
 
 /** Cost in micro-dollars (1e-6 US$), the unit jobs.cost_micros stores. */
 export function costMicros(model: string, inputTokens: number, outputTokens: number): number {
-  const p = PRICES[model];
-  if (!p) return 0;
+  // An unknown model counts at the highest rate we know, so the daily spending cap still works.
+  const p = PRICES[model] ?? [5, 25];
   return Math.round(inputTokens * p[0] + outputTokens * p[1]);
 }
 

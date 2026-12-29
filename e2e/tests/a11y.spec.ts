@@ -62,7 +62,11 @@ test('every main screen passes the basic accessibility checks at 390 px', async 
   ).newPage();
   const results: Record<string, string[]> = {};
   await page.goto('/');
+  await page.getByRole('heading', { name: /Six chapters/ }).scrollIntoViewIfNeeded(); // the photo pile loads when it is near
+  await expect(page.getByRole('group', { name: /Pictures from the sample/ })).toBeVisible();
   results['landing'] = await audit(page);
+  await page.goto('/sample');
+  results['sample'] = await audit(page);
   await page.goto('/sign-in');
   results['sign in'] = await audit(page);
 
@@ -85,15 +89,16 @@ test('every main screen passes the basic accessibility checks at 390 px', async 
   results['add a memory'] = await audit(page);
   await page.goto('/books/new');
   results['create a book'] = await audit(page);
+  await page.goto('/request');
+  results['request a book'] = await audit(page);
   await page.goto('/welcome');
   expect(results).toEqual(Object.fromEntries(Object.keys(results).map((k) => [k, []])));
 });
 
 test('sign-in works with the keyboard only', async ({ page }) => {
   await page.goto('/sign-in');
-  await page.keyboard.press('Tab'); // skip link
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
+  await page.getByRole('heading', { level: 1 }).waitFor(); // the page has loaded
+  // Skip link, brand, two header links, then the field.
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
   await expect(page.getByLabel('Email address')).toBeFocused();
 });

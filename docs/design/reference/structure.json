@@ -1,0 +1,116 @@
+{
+ "url": "https://www.thamesandhudson.com",
+ "title": "Thames & Hudson | Beautiful Illustrated Books",
+ "totalHeight": 7661,
+ "bands": [
+  {
+   "index": 0,
+   "tag": "div",
+   "label": "#CartDrawer-Overlay.cart-drawer__overlay",
+   "background": "rgba(19, 19, 19, 0.5)",
+   "offsetTop": 0,
+   "height": 904,
+   "textStart": ""
+  },
+  {
+   "index": 1,
+   "tag": "main",
+   "label": "#MainContent.content-for-layout",
+   "background": "rgb(255, 255, 255)",
+   "offsetTop": 904,
+   "height": 648,
+   "textStart": "#shopify-section-template--23152057123093__slideshow {\n\n  pa"
+  },
+  {
+   "index": 2,
+   "tag": "div",
+   "label": ".image-banner__container",
+   "background": "rgb(245, 240, 237)",
+   "offsetTop": 1552,
+   "height": 536,
+   "textStart": "Collections\n          \n            Books that take centre st"
+  },
+  {
+   "index": 3,
+   "tag": "main",
+   "label": "#MainContent.content-for-layout",
+   "background": "rgb(255, 255, 255)",
+   "offsetTop": 2088,
+   "height": 2728,
+   "textStart": "#shopify-section-template--23152057123093__slideshow {\n\n  pa"
+  },
+  {
+   "index": 4,
+   "tag": "div",
+   "label": ".image-banner__container",
+   "background": "rgb(245, 240, 237)",
+   "offsetTop": 4816,
+   "height": 544,
+   "textStart": "Thames & Hudson Children's\n          \n            Equip the "
+  },
+  {
+   "index": 5,
+   "tag": "main",
+   "label": "#MainContent.content-for-layout",
+   "background": "rgb(255, 255, 255)",
+   "offsetTop": 5360,
+   "height": 48,
+   "textStart": "#shopify-section-template--23152057123093__slideshow {\n\n  pa"
+  },
+  {
+   "index": 6,
+   "tag": "div",
+   "label": ".image-banner__container",
+   "background": "rgb(101, 104, 110)",
+   "offsetTop": 5408,
+   "height": 480,
+   "textStart": "Signed & Collector's Editions\n          \n            Meet ou"
+  },
+  {
+   "index": 7,
+   "tag": "main",
+   "label": "#MainContent.content-for-layout",
+   "background": "rgb(255, 255, 255)",
+   "offsetTop": 5888,
+   "height": 48,
+   "textStart": "#shopify-section-template--23152057123093__slideshow {\n\n  pa"
+  },
+  {
+   "index": 8,
+   "tag": "div",
+   "label": ".blog",
+   "background": "rgb(214, 211, 204)",
+   "offsetTop": 5936,
+   "height": 656,
+   "textStart": "Featured Articles\n        \n      \n      \n        \n  \n    \n  "
+  },
+  {
+   "index": 9,
+   "tag": "div",
+   "label": ".newsletter",
+   "background": "rgb(137, 144, 134)",
+   "offsetTop": 6592,
+   "height": 248,
+   "textStart": "Sign up to our Newsletter\n        \n        \n          \n     "
+  },
+  {
+   "index": 10,
+   "tag": "footer",
+   "label": ".footer",
+   "background": "rgb(67, 70, 78)",
+   "offsetTop": 6840,
+   "height": 821,
+   "textStart": "Explore Thames & Hudson\n                        \n           "
+  }
+ ],
+ "scrollMode": "document",
+ "provenance": {
+  "schemaVersion": "awwwards-capture-provenance-v1",
+  "requestedUrlHash": "0f138ce9a994446c5452d4d5a4f1f86795828c6e24ffcab9b51a39d7bbd513e0",
+  "finalUrl": "https://www.thamesandhudson.com/",
+  "capturedAt": 1798547108657,
+  "viewport": "desktop",
+  "settlePolicy": "structure:load",
+  "extractorVersion": 1
+ }
+}

@@ -4,8 +4,8 @@ test('app shell loads, API and database are up', async ({ page, request }) => {
   const health = await request.get('http://127.0.0.1:8787/health');
   expect(await health.json()).toEqual({ ok: true, db: true });
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'StoryBook' })).toBeVisible();
-  await page.getByRole('main').getByRole('link', { name: 'Sign in' }).click();
+  await expect(page.getByRole('link', { name: 'Katha' })).toBeVisible();
+  await page.getByRole('link', { name: 'Sign in' }).click();
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 });
 

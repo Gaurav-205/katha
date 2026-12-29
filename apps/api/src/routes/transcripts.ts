@@ -26,7 +26,7 @@ async function loadTranscript(
 ) {
   const tid = c.req.param('tid') ?? '';
   if (!UUID_RE.test(tid)) throw notFound();
-  await actAs(tx, c.get('user').id);
+  await actAs(tx, c.get('user'));
   const [t] = await tx<TranscriptAccess[]>`
     select t.id, t.contribution_id, c.visibility, c.author_id as speaker_id,
            (t.contribution_id is null or public.can_see_contribution(t.contribution_id)) as visible

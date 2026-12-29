@@ -92,7 +92,11 @@ export function Proof() {
       });
       await qc.invalidateQueries({ queryKey: ['proof', pid] });
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : 'Something went wrong.');
+      setMsg(
+        e instanceof Error
+          ? e.message
+          : 'We could not save your choice about that photo. Please try again.',
+      );
     }
   }
   async function download(assetId: string) {
@@ -108,10 +112,10 @@ export function Proof() {
       </p>
       <h1 id="proof-title">Proof</h1>
       <p className="muted" data-testid="proof-summary">
-        {laid?.pages.length} pages · {DEFAULT_PRINT_SPEC.trimWidthIn} ×{' '}
+        {laid?.pages.length} pages, {DEFAULT_PRINT_SPEC.trimWidthIn} ×{' '}
         {DEFAULT_PRINT_SPEC.trimHeightIn} in
         {data.data.unapprovedChapters.length > 0 &&
-          ` · not yet approved: ${data.data.unapprovedChapters.join(', ')}`}
+          `. Not yet approved: ${data.data.unapprovedChapters.join(', ')}`}
       </p>
 
       {laid && laid.photoIssues.length > 0 && (

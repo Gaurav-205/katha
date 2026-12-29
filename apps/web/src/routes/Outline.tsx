@@ -114,7 +114,11 @@ export function Outline() {
       setMessage(done);
       await refresh();
     } catch (e) {
-      setMessage(e instanceof ApiRequestError ? e.message : 'Something went wrong.');
+      setMessage(
+        e instanceof ApiRequestError
+          ? e.message
+          : 'We could not save the outline. Please try again.',
+      );
     }
   }
 
@@ -126,8 +130,8 @@ export function Outline() {
       <h1 id="ol-title">Outline</h1>
       {outline ? (
         <p className="muted" data-testid="outline-status">
-          Version {outline.version} ·{' '}
-          {outline.status === 'approved' ? 'Approved' : 'Needs the organiser’s approval'}
+          Version {outline.version},{' '}
+          {outline.status === 'approved' ? 'approved' : 'needs the organiser’s approval'}
         </p>
       ) : (
         <p>No outline yet. It is made from the approved facts on the timeline.</p>

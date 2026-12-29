@@ -46,7 +46,7 @@ describe('mock providers', () => {
   it('console mailer records messages', async () => {
     const lines: string[] = [];
     const m = new ConsoleMailer((l) => lines.push(l));
-    await m.send({ to: 'a@x.test', subject: 'Hi', text: 'body' });
+    await m.send([{ to: 'a@x.test', subject: 'Hi', text: 'body' }]);
     expect(m.sent).toHaveLength(1);
     expect(lines[0]).toContain('a@x.test');
   });
@@ -64,11 +64,11 @@ describe('mock providers', () => {
 
 describe('parseEnv', () => {
   it('names missing variables without printing values', () => {
-    expect(() => parseEnv(apiEnvSchema, { SUPABASE_SECRET_KEY: 'super-secret' })).toThrow(
+    expect(() => parseEnv(apiEnvSchema, { RAZORPAY_KEY_SECRET: 'super-secret' })).toThrow(
       /SUPABASE_URL/,
     );
     try {
-      parseEnv(apiEnvSchema, { SUPABASE_SECRET_KEY: 'super-secret' });
+      parseEnv(apiEnvSchema, { RAZORPAY_KEY_SECRET: 'super-secret' });
     } catch (e) {
       expect(String(e)).not.toContain('super-secret');
     }

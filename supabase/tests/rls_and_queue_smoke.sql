@@ -31,7 +31,7 @@ select 'A sees B draft asset (expect 0)', count(*) from public.assets;
 select 'A sees P1 (expect 1)', count(*) from public.projects;
 -- Direct write attempt must fail
 savepoint s1; insert into public.projects(owner_id,title) values ('00000000-0000-0000-0000-00000000000a','hack'); rollback to savepoint s1;
-update public.projects set title='x';
+savepoint s1b; update public.projects set title='x'; rollback to savepoint s1b;
 select 'A update affected rows (expect P1 title unchanged below)';
 -- As C: other project isolation
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';

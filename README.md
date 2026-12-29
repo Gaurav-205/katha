@@ -1,8 +1,8 @@
-# StoryBook
+# Katha
 
 A private, mobile-first web app where a group of friends contributes photos, voice notes and written memories, which become a printed six-chapter book with the original voices playable from it.
 
-Status: **M0–M11 built** with mock AI, transcription and payment providers. See `docs/progress.md` and `docs/hardening.md`. See `docs/progress.md`.
+Status: **M0–M16 built**. Local development uses mock AI, transcription, payment and email providers. What changed: `CHANGELOG.md`. What is done and what is open: `docs/progress.md`.
 
 ## Setup (macOS)
 
@@ -20,7 +20,7 @@ Local Supabase runs on ports **553xx** (API 55321, DB 55322, Studio 55323, Mailp
 
 Sign in with any email: local emails (with the 6-digit code) land in Mailpit at http://127.0.0.1:55324.
 
-Seeded local users (password `storybook-local`, local only): `staff@storybook.test`, `organiser@storybook.test`, `asha@storybook.test`, `ravi@storybook.test`. Demo project: "Hostel Block C, 2019–2023".
+Seeded local users (password `storybook-local`, local only): `staff@storybook.test`, `organiser@storybook.test`, `asha@storybook.test`, `ravi@storybook.test`. Staff are also asked for an authenticator code: run `pnpm totp:local`. Demo project: "Hostel Block C, 2019–2023".
 
 ## Daily commands
 
@@ -38,13 +38,15 @@ Seeded local users (password `storybook-local`, local only): `staff@storybook.te
 | `pnpm check:bundle` | Builds the web app and checks no server secrets are in it |
 | `pnpm cost:report [YYYY-MM]` | Processing cost per operation and per book from the job log |
 | `pnpm eval` | Runs the AI-pipeline checks on fictional projects with known traps; updates `docs/progress.md` |
+| `pnpm totp:local` | Authenticator code for the seeded staff users |
+| `pnpm --filter @storybook/web theme` | Rebuilds the theme after editing `apps/web/src/theme/katha.source.ts` |
 | `supabase db reset` | Rebuild the local database from migrations + `supabase/seed.sql` |
 
 ## Layout
 
 ```
-apps/web       React + Vite shell (router, TanStack Query, Supabase client)
-apps/api       Hono API (/health, request IDs, error shape, zod body helper)
+apps/web       React + Vite app: public pages, member screens, staff screens
+apps/api       Hono API: every write, sign-in checks, rate limits, email
 apps/worker    Job runner: claims jobs with a lease, heartbeats, retries, sweeps
 packages/shared  SQL enum mirrors, env schemas, provider interfaces + mocks
 supabase/      migrations (source of truth), seed.sql, tests
@@ -52,7 +54,7 @@ e2e/           Playwright
 docs/          Product spec, architecture, AI pipeline, build plan, decisions, progress
 ```
 
-Start with `CLAUDE.md`, then `docs/build-plan.md`.
+Start with `CLAUDE.md`, then `docs/build-plan.md`. Before touching sign-in, roles or limits, read `docs/security.md`.
 
 ## Testing on your phone (same Wi-Fi)
 

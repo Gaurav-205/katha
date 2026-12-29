@@ -3,7 +3,9 @@ import { createClient } from '@supabase/supabase-js';
 import postgres from 'postgres';
 import { MockPaymentProvider, ConsoleMailer, apiEnvSchema, parseEnv } from '@storybook/shared';
 import { s3StoreFromEnv } from '@storybook/shared/s3';
+import { totpCode } from '@storybook/shared/totp';
 import { createApp } from '../app';
+import type { Deps } from '../deps';
 import { supabaseTokenVerifier } from '../lib/verify-token';
 
 /** Real local Supabase: real users, real JWTs, real database. Needs `supabase start` and `pnpm env:local`. */
@@ -11,16 +13,28 @@ export function createHarness() {
   const url = process.env.SUPABASE_URL;
   const secret = process.env.SUPABASE_SECRET_KEY;
   const publishable = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !secret || !publishable || !process.env.DATABASE_URL) {
+  const { DATABASE_URL, API_DATABASE_URL, WORKER_DATABASE_URL } = process.env;
+  if (
+    !url ||
+    !secret ||
+    !publishable ||
+    !DATABASE_URL ||
+    !API_DATABASE_URL ||
+    !WORKER_DATABASE_URL
+  ) {
     throw new Error('Database tests need .env: run `supabase start` then `pnpm env:local`.');
   }
-  const sql = postgres(process.env.DATABASE_URL, { max: 5 });
+  /** Owner login, for test setup and checks. */
+  const sql = postgres(DATABASE_URL, { max: 5 });
+  /** The API and worker run with their real least-privilege logins, so a missing grant fails a test. */
+  const apiSql = postgres(API_DATABASE_URL, { max: 5 });
+  const workerSql = postgres(WORKER_DATABASE_URL, { max: 5 });
   const mailer = new ConsoleMailer(() => {});
   /** Every line the API logged, for checks that secrets never reach logs. */
   const logs: string[] = [];
   const store = s3StoreFromEnv(parseEnv(apiEnvSchema, process.env));
-  const app = createApp({
-    sql,
+  const deps: Deps = {
+    sql: apiSql,
     verifyToken: supabaseTokenVerifier(url),
     mailer,
     store,
@@ -30,10 +44,12 @@ export function createHarness() {
     payments: new MockPaymentProvider(),
     pricing: { pricePerCopyMinor: 399900, currency: 'INR' },
     log: (line: string) => logs.push(line),
-  });
+  };
+  const app = createApp(deps);
   const admin = createClient(url, secret, { auth: { persistSession: false } });
 
-  async function user(opts: { adult?: boolean; staff?: boolean } = {}) {
+  /** `staff` accounts get a real authenticator and pass it, unless `mfa: false` leaves them at one factor. */
+  async function user(opts: { adult?: boolean; staff?: boolean; mfa?: boolean } = {}) {
     const email = `t-${randomUUID().slice(0, 8)}@storybook.test`;
     const password = `pw-${randomUUID()}`;
     const { data, error } = await admin.auth.admin.createUser({
@@ -44,12 +60,25 @@ export function createHarness() {
     if (error || !data.user) throw error ?? new Error('createUser failed');
     if (opts.adult !== false)
       await sql`update public.profiles set adult_attested_at = now(), display_name = ${email} where id = ${data.user.id}`;
-    if (opts.staff)
-      await sql`update public.profiles set is_staff = true where id = ${data.user.id}`;
     const client = createClient(url!, publishable!, { auth: { persistSession: false } });
     const signIn = await client.auth.signInWithPassword({ email, password });
     if (signIn.error || !signIn.data.session) throw signIn.error ?? new Error('sign in failed');
-    const token = signIn.data.session.access_token;
+    let token = signIn.data.session.access_token;
+    if (opts.staff) {
+      const enrolled = await client.auth.mfa.enroll({ factorType: 'totp' });
+      if (enrolled.error) throw enrolled.error;
+      const verified = await client.auth.mfa.challengeAndVerify({
+        factorId: enrolled.data.id,
+        code: totpCode(enrolled.data.totp.secret),
+      });
+      if (verified.error) throw verified.error;
+      await sql`update public.profiles set is_staff = true where id = ${data.user.id}`;
+      if (opts.mfa === false) {
+        const again = await client.auth.signInWithPassword({ email, password });
+        if (again.error) throw again.error;
+        token = again.data.session.access_token;
+      } else token = verified.data.access_token;
+    }
     const call = async (method: string, path: string, body?: unknown) => {
       const res = await app.request(path, {
         method,
@@ -62,7 +91,8 @@ export function createHarness() {
     return { id: data.user.id, email, token, client, call };
   }
 
-  return { app, sql, mailer, store, user, logs, close: () => sql.end() };
+  const close = () => Promise.all([sql.end(), apiSql.end(), workerSql.end()]);
+  return { app, deps, sql, workerSql, mailer, store, user, logs, close };
 }
 
 export type TestUser = Awaited<ReturnType<ReturnType<typeof createHarness>['user']>>;

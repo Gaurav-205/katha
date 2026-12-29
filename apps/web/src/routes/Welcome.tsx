@@ -1,9 +1,14 @@
 import { useState, type FormEvent } from 'react';
+import { Button } from '@astryxdesign/core/Button';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { FormError } from '../components/FormError';
 import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { profileUpdateSchema } from '@storybook/shared';
+import { Doorway } from '../components/Doorway';
 import { Field } from '../components/Field';
 import { apiFetch, ApiRequestError, issuesToFields } from '../lib/api';
+import kettle from '../sample/art/kettle.svg';
 import { safeNext, useProfile, useSession } from '../lib/session';
 
 /** First run: name and 18+ attestation (D-10). */
@@ -37,7 +42,7 @@ export function Welcome() {
       setErrors(
         err instanceof ApiRequestError
           ? { ...err.fieldErrors(), form: err.message }
-          : { form: 'Something went wrong.' },
+          : { form: 'We could not save your name. Please try again.' },
       );
     } finally {
       setBusy(false);
@@ -45,8 +50,11 @@ export function Welcome() {
   }
 
   return (
-    <section aria-labelledby="welcome-title">
-      <h1 id="welcome-title">Welcome</h1>
+    <Doorway art={kettle} focus="55%" titleId="welcome-title" title="Welcome to Katha">
+      <p>
+        You and your friends tell the story, and it becomes a printed book. What you add stays
+        private until you submit it.
+      </p>
       <form onSubmit={submit} noValidate>
         <Field
           label="What should the group call you?"
@@ -55,30 +63,22 @@ export function Welcome() {
           onChange={(e) => setName(e.target.value)}
           error={errors.displayName}
         />
-        <div className="check">
-          <input
-            id="adult"
-            type="checkbox"
-            checked={adult}
-            onChange={(e) => setAdult(e.target.checked)}
-            aria-describedby={errors.adultAttested ? 'adult-err' : undefined}
-          />
-          <label htmlFor="adult">I am 18 or older</label>
-        </div>
-        {errors.adultAttested && (
-          <p className="error" id="adult-err">
-            {errors.adultAttested}
-          </p>
-        )}
-        {errors.form && (
-          <p className="error" role="alert">
-            {errors.form}
-          </p>
-        )}
-        <button className="primary" disabled={busy}>
-          {busy ? 'Saving…' : 'Continue'}
-        </button>
+        <CheckboxInput
+          label="I am 18 or older"
+          value={adult}
+          onChange={(checked) => setAdult(checked)}
+          status={
+            errors.adultAttested ? { type: 'error', message: errors.adultAttested } : undefined
+          }
+        />
+        <FormError message={errors.form} />
+        <Button
+          label={busy ? 'Saving…' : 'Continue'}
+          variant="primary"
+          type="submit"
+          isDisabled={busy}
+        />
       </form>
-    </section>
+    </Doorway>
   );
 }

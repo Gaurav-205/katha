@@ -5,5 +5,7 @@ RUN corepack enable
 COPY . .
 RUN pnpm install --frozen-lockfile --filter @storybook/api... --filter storybook
 ENV NODE_ENV=production
+# The app files belong to root, so a break-in cannot rewrite them.
+USER node
 EXPOSE 8787
 CMD ["node_modules/.bin/tsx", "apps/api/src/index.ts"]
