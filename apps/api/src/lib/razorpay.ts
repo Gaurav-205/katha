@@ -50,7 +50,7 @@ export class RazorpayPaymentProvider implements PaymentProvider {
         currency: req.currency,
         accept_partial: false,
         reference_id: req.orderId.replaceAll('-', ''), // 32 chars; Razorpay allows 40
-        description: 'StoryBook order',
+        description: 'Katha order',
         callback_url: req.returnUrl,
         callback_method: 'get',
       }),

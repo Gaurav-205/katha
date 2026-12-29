@@ -207,3 +207,44 @@ Acceptance
 - Audit rows cannot be changed; the API login cannot alter tables or make staff.
 - The page policy stops an injected script in the built app.
 - `/security-review` has no open high or medium finding.
+
+## M13 — Design foundation
+
+Scope
+- Astryx as the only source of app controls, with our colours and type in one file (`apps/web/src/theme/katha.source.ts`).
+- Shared pieces and the everyday screens moved to it. Chapter, Outline, Timeline, Edition, Proof, Order and Production keep their old styles for now.
+
+Acceptance
+- Accessible names unchanged; 44 px targets; AA contrast in light and dark; no sideways scroll at 390 px (`a11y.spec.ts`, `contrast.spec.ts`).
+- Page size before and after is written down in `docs/progress.md`.
+
+## M14 — Public sample and book request
+
+Scope
+- Signed-out landing page and `/sample`: a fictional book laid out by the real print code. No account, no database, no API.
+- `/request`: one form makes the book, the invitations and a call to arrange. `/production/calls`: staff set the time and link.
+
+Acceptance
+- `/` and `/sample` send no request to our servers.
+- The same form sent twice makes one book. Outsiders get 404. Only staff can set a call. Meeting links only from known hosts.
+
+## M15 — Group call to private drafts
+
+Scope
+- Staff paste a transcript (`Name: words`, `.vtt`, `.srt`), say who each speaker is, and confirm that everyone agreed to be recorded.
+- Each member gets only their own words as private drafts, checks them and submits them. From there the existing steps are unchanged.
+- Words only, not audio: button tracks still come from individual voice notes.
+
+Acceptance
+- Refused without consent, for non-members, and for a speaker nobody answered for. Repeating it makes no second copy.
+- Drafts are invisible to staff, the organiser and other members until submitted. The transcript is not stored or logged.
+- After extraction a feeling belongs to the person who said it.
+
+## M16 — Real email
+
+Scope
+- Resend behind the `Mailer` interface. Invitation, request received, call arranged or cancelled, words ready to check.
+
+Acceptance
+- If email fails, the work is kept, the invite link is still shown once, and the screen says the email did not go out.
+- No address, link or body in the new log lines.

@@ -1,7 +1,11 @@
 import { useState } from 'react';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api';
 import { Link, useParams } from 'react-router';
+import { CallCard } from '../components/CallCard';
 import { DeleteBook, DeletionNotice } from '../components/DeleteBook';
 import { formatDate, statusLabel } from '../lib/labels';
 import { useSession } from '../lib/session';
@@ -32,6 +36,18 @@ export function useBook(pid: string) {
   });
 }
 
+const STEPS = [
+  {
+    path: 'timeline',
+    label: 'Timeline and questions',
+    what: 'What people agree on, and what they do not.',
+  },
+  { path: 'outline', label: 'Outline', what: 'The six chapters, and what goes in each.' },
+  { path: 'proof', label: 'Proof', what: 'Every page as it will print.' },
+  { path: 'edition', label: 'Edition', what: 'The final yes. After this, nothing changes.' },
+  { path: 'order', label: 'Order', what: 'Copies, address and delivery.' },
+];
+
 export function BookHome() {
   const { pid = '' } = useParams();
   const book = useBook(pid);
@@ -44,44 +60,36 @@ export function BookHome() {
     <section aria-labelledby="book-title">
       <h1 id="book-title">{b.title}</h1>
       <p className="muted">
-        {statusLabel(b.status)} · memories due {formatDate(b.contribution_deadline)}
+        {statusLabel(b.status)}. Memories are due by {formatDate(b.contribution_deadline)}.
       </p>
       <DeletionNotice pid={b.id} deleteAfter={b.delete_after} organiser={b.role === 'organiser'} />
+      <CallCard pid={b.id} />
       {b.status === 'COLLECTING' ? (
-        <Link className="button primary" to={`/books/${b.id}/memories/new`}>
-          Add a memory
-        </Link>
+        <Button label="Add a memory" variant="primary" href={`/books/${b.id}/memories/new`} />
       ) : (
         <p>This book is not collecting new memories right now.</p>
       )}
       {b.role === 'organiser' && b.status === 'COLLECTING' && (
         <CloseCollection pid={b.id} version={b.version} />
       )}
-      <nav aria-label="This book">
+      <Memories pid={b.id} manages={manages} />
+      <nav aria-labelledby="steps-title">
+        <h2 id="steps-title">Making the book</h2>
         <ul className="book-nav">
-          <li>
-            <Link to={`/books/${b.id}/timeline`}>Timeline and questions</Link>
-          </li>
-          <li>
-            <Link to={`/books/${b.id}/outline`}>Outline</Link>
-          </li>
-          <li>
-            <Link to={`/books/${b.id}/proof`}>Proof</Link>
-          </li>
-          <li>
-            <Link to={`/books/${b.id}/edition`}>Edition</Link>
-          </li>
-          <li>
-            <Link to={`/books/${b.id}/order`}>Order</Link>
-          </li>
+          {manages && (
+            <li>
+              <Link to={`/books/${b.id}/people`}>People and invitations</Link>
+              <p>Who is in, and who has not replied.</p>
+            </li>
+          )}
+          {STEPS.map((s) => (
+            <li key={s.path}>
+              <Link to={`/books/${b.id}/${s.path}`}>{s.label}</Link>
+              <p>{s.what}</p>
+            </li>
+          ))}
         </ul>
       </nav>
-      <Memories pid={b.id} manages={manages} />
-      {manages && (
-        <p>
-          <Link to={`/books/${b.id}/people`}>People and invitations</Link>
-        </p>
-      )}
       <DeleteBook
         pid={b.id}
         title={b.title}
@@ -99,6 +107,7 @@ interface MemoryRow {
   visibility: string;
   author_id: string;
   updated_at: string;
+  source_call_id: string | null;
   profiles: { display_name: string } | null;
 }
 
@@ -111,7 +120,9 @@ function Memories({ pid, manages }: { pid: string; manages: boolean }) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('contributions')
-        .select('id, title, body_text, visibility, author_id, updated_at, profiles(display_name)')
+        .select(
+          'id, title, body_text, visibility, author_id, updated_at, source_call_id, profiles(display_name)',
+        )
         .eq('project_id', pid)
         .order('updated_at', { ascending: false });
       if (error) throw error;
@@ -125,12 +136,19 @@ function Memories({ pid, manages }: { pid: string; manages: boolean }) {
   return (
     <>
       <h2>Your memories</h2>
+      {mine.some((m) => m.source_call_id && m.visibility !== 'submitted') && (
+        <Banner
+          status="info"
+          title="Your words from the call are ready"
+          description="Only you can see them. Open each draft, fix or remove anything, then submit."
+        />
+      )}
       {mine.length === 0 && <p>Start with one photo and one memory. You can add more later.</p>}
       <ul className="cards">
         {mine.map((m) => (
           <li key={m.id}>
             <Link to={`/books/${pid}/memories/${m.id}`}>{label(m)}</Link>
-            <span className="badge">{m.visibility === 'submitted' ? 'submitted' : 'draft'}</span>
+            <Badge label={m.visibility === 'submitted' ? 'submitted' : 'draft'} />
           </li>
         ))}
       </ul>
@@ -167,14 +185,14 @@ function CloseCollection({ pid, version }: { pid: string; version: number }) {
       await apiFetch(`/v1/projects/${pid}/transition`, { body: { to: 'FACT_REVIEW', version } });
       await qc.invalidateQueries({ queryKey: ['book', pid] });
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong.');
+      setError(
+        e instanceof Error ? e.message : 'We could not stop collecting memories. Please try again.',
+      );
     }
   }
   return (
     <p>
-      <button type="button" className="link" onClick={close}>
-        Stop collecting and check the facts
-      </button>
+      <Button label="Stop collecting and check the facts" variant="ghost" onClick={close} />
       {error && (
         <span className="error" role="alert">
           {' '}

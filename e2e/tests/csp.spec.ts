@@ -10,6 +10,18 @@ test('the built app works under its security policy, and the policy stops an inj
   page.on('console', (m) => {
     if (/Content Security Policy/i.test(m.text())) blocked.push(m.text());
   });
+  // The public pages use drawings, WebGL and a sandboxed frame: all must work under the policy.
+  await page.goto(APP);
+  await page.getByRole('heading', { name: /Six chapters/ }).scrollIntoViewIfNeeded(); // the photo pile loads when it is near
+  await expect(page.getByRole('group', { name: /Pictures from the sample/ })).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto(`${APP}/sample`);
+  const book = page.frameLocator('iframe[title="Sample book"]');
+  const drawing = book.getByRole('img').first();
+  await expect(drawing).toBeAttached();
+  expect(
+    await drawing.evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth)),
+  ).toBe(1600);
   // Real sign-in: reaches Supabase, and /verify is a page only this build serves.
   await page.goto(`${APP}/sign-in?next=/production`);
   await signInStaff(page, 'staff3@storybook.test');

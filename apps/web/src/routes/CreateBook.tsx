@@ -1,4 +1,7 @@
 import { useState, type FormEvent } from 'react';
+import { Button } from '@astryxdesign/core/Button';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { FormError } from '../components/FormError';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { projectCreateSchema } from '@storybook/shared';
@@ -48,7 +51,7 @@ export function CreateBook() {
       setErrors(
         err instanceof ApiRequestError
           ? { ...err.fieldErrors(), form: err.message }
-          : { form: 'Something went wrong.' },
+          : { form: 'We could not create the book. Please try again.' },
       );
     } finally {
       setBusy(false);
@@ -122,29 +125,21 @@ export function CreateBook() {
             Warm paper, serif type, one photo per page. The pilot has one theme.
           </p>
         </div>
-        <div className="check">
-          <input
-            id="terms"
-            type="checkbox"
-            checked={terms}
-            onChange={(e) => setTerms(e.target.checked)}
-            aria-describedby={errors.termsAccepted ? 'terms-err' : undefined}
-          />
-          <label htmlFor="terms">I agree to the terms, and I will only invite adults (18+)</label>
-        </div>
-        {errors.termsAccepted && (
-          <p className="error" id="terms-err">
-            {errors.termsAccepted}
-          </p>
-        )}
-        {errors.form && (
-          <p className="error" role="alert">
-            {errors.form}
-          </p>
-        )}
-        <button className="primary" disabled={busy}>
-          {busy ? 'Creating…' : 'Create book'}
-        </button>
+        <CheckboxInput
+          label="I agree to the terms, and I will only invite adults (18+)"
+          value={terms}
+          onChange={(checked) => setTerms(checked)}
+          status={
+            errors.termsAccepted ? { type: 'error', message: errors.termsAccepted } : undefined
+          }
+        />
+        <FormError message={errors.form} />
+        <Button
+          label={busy ? 'Creating…' : 'Create book'}
+          variant="primary"
+          type="submit"
+          isDisabled={busy}
+        />
       </form>
     </section>
   );

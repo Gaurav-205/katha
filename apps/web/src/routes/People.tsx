@@ -1,4 +1,7 @@
 import { useState, type FormEvent } from 'react';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
+import { FormError } from '../components/FormError';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import { invitationCreateSchema, personCreateSchema } from '@storybook/shared';
@@ -81,7 +84,7 @@ export function People() {
   const qc = useQueryClient();
   const [email, setEmail] = useState('');
   const [inviteError, setInviteError] = useState<string>();
-  const [link, setLink] = useState<{ email: string; url: string }>();
+  const [link, setLink] = useState<{ email: string; url: string; emailed: boolean }>();
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -101,7 +104,7 @@ export function People() {
       await fn();
       await refresh();
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : 'Something went wrong.');
+      setNotice(e instanceof Error ? e.message : 'We could not save that. Please try again.');
     }
   }
 
@@ -112,15 +115,20 @@ export function People() {
     setInviteError(undefined);
     setBusy(true);
     try {
-      const r = await apiFetch<{ link: string }>(`/v1/projects/${pid}/invitations`, {
-        body: { email: parsed.data.email },
-      });
-      setLink({ email: parsed.data.email, url: r.link });
+      const r = await apiFetch<{ link: string; emailed: boolean }>(
+        `/v1/projects/${pid}/invitations`,
+        {
+          body: { email: parsed.data.email },
+        },
+      );
+      setLink({ email: parsed.data.email, url: r.link, emailed: r.emailed });
       setCopied(false);
       setEmail('');
       await refresh();
     } catch (err) {
-      setInviteError(err instanceof ApiRequestError ? err.message : 'Something went wrong.');
+      setInviteError(
+        err instanceof ApiRequestError ? err.message : 'We could not save that. Please try again.',
+      );
     } finally {
       setBusy(false);
     }
@@ -145,7 +153,8 @@ export function People() {
       </p>
       <h1 id="people-title">People and invitations</h1>
       <p className="muted">
-        {statusLabel(book.data.status)} · memories due {formatDate(book.data.contribution_deadline)}
+        {statusLabel(book.data.status)}. Memories are due by{' '}
+        {formatDate(book.data.contribution_deadline)}.
       </p>
 
       {canManage && (
@@ -159,18 +168,28 @@ export function People() {
             error={inviteError}
             hint="Each person gets their own link. It works once, for 14 days."
           />
-          <button className="primary" disabled={busy || !email}>
-            {busy ? 'Inviting…' : 'Invite'}
-          </button>
+          <Button
+            label={busy ? 'Inviting…' : 'Invite'}
+            variant="primary"
+            type="submit"
+            isDisabled={busy}
+          />
         </form>
       )}
 
       {link && (
         <div className="card" role="status">
-          <p>
-            Invitation sent to <strong>{link.email}</strong>. You can also send this link yourself.
-            It is shown only now.
-          </p>
+          {link.emailed ? (
+            <p>
+              Invitation sent to <strong>{link.email}</strong>. You can also send this link
+              yourself. It is shown only now.
+            </p>
+          ) : (
+            <p>
+              We could not email <strong>{link.email}</strong>. Copy this link and send it yourself:
+              it is shown only now.
+            </p>
+          )}
           <input
             readOnly
             aria-label="Invitation link"
@@ -178,16 +197,10 @@ export function People() {
             onFocus={(e) => e.target.select()}
             data-testid="invite-link"
           />
-          <button type="button" onClick={copy}>
-            {copied ? 'Copied' : 'Copy link'}
-          </button>
+          <Button label={copied ? 'Copied' : 'Copy link'} onClick={copy} />
         </div>
       )}
-      {notice && (
-        <p className="error" role="alert">
-          {notice}
-        </p>
-      )}
+      <FormError message={notice} />
 
       {data.isPending && <p role="status">Loading people…</p>}
       {data.isError && (
@@ -200,15 +213,13 @@ export function People() {
             {data.data.members.map((m) => (
               <li key={m.user_id}>
                 <span>
-                  {m.profiles?.display_name || 'Unnamed'} <span className="muted">· {m.role}</span>
+                  {m.profiles?.display_name || 'Unnamed'} <span className="muted">({m.role})</span>
                 </span>
-                <span className="badge">
-                  {data.data.submitted.has(m.user_id) ? 'submitted' : 'joined'}
-                </span>
+                <Badge label={data.data.submitted.has(m.user_id) ? 'submitted' : 'joined'} />
                 {canManage && m.role !== 'organiser' && m.user_id !== session?.user.id && (
-                  <button
-                    type="button"
-                    className="link"
+                  <Button
+                    label="Remove"
+                    variant="ghost"
                     onClick={() => {
                       if (
                         confirm(
@@ -222,9 +233,7 @@ export function People() {
                         );
                       }
                     }}
-                  >
-                    Remove
-                  </button>
+                  />
                 )}
               </li>
             ))}
@@ -242,30 +251,28 @@ export function People() {
                       <span className="badge">
                         {state}
                         {i.resend_count > 0 &&
-                          ` · ${i.resend_count} reminder${i.resend_count > 1 ? 's' : ''} sent`}
+                          `, ${i.resend_count} reminder${i.resend_count > 1 ? 's' : ''} sent`}
                       </span>
                       {canManage && state !== 'withdrawn' && (
                         <span className="row">
-                          <button
-                            type="button"
-                            className="link"
+                          <Button
+                            label="Resend"
+                            variant="ghost"
                             onClick={() =>
                               act(async () => {
-                                const r = await apiFetch<{ link: string }>(
+                                const r = await apiFetch<{ link: string; emailed: boolean }>(
                                   `/v1/projects/${pid}/invitations/${i.id}/resend`,
                                   { body: {} },
                                 );
-                                setLink({ email: i.email, url: r.link });
+                                setLink({ email: i.email, url: r.link, emailed: r.emailed });
                                 setCopied(false);
                               })
                             }
-                          >
-                            Resend
-                          </button>
+                          />
                           {state === 'invited' && (
-                            <button
-                              type="button"
-                              className="link"
+                            <Button
+                              label="Withdraw"
+                              variant="ghost"
                               onClick={() =>
                                 act(() =>
                                   apiFetch(`/v1/projects/${pid}/invitations/${i.id}/withdraw`, {
@@ -273,9 +280,7 @@ export function People() {
                                   }),
                                 )
                               }
-                            >
-                              Withdraw
-                            </button>
+                            />
                           )}
                         </span>
                       )}
@@ -325,7 +330,9 @@ function PeopleInStory({
       setErrors({});
       await onChange();
     } catch (err) {
-      setErrors({ form: err instanceof Error ? err.message : 'Something went wrong.' });
+      setErrors({
+        form: err instanceof Error ? err.message : 'We could not save that. Please try again.',
+      });
     }
   }
 
@@ -358,12 +365,8 @@ function PeopleInStory({
             onChange={(e) => setContext(e.target.value)}
             error={errors.relationshipContext}
           />
-          {errors.form && (
-            <p className="error" role="alert">
-              {errors.form}
-            </p>
-          )}
-          <button disabled={!name}>Add person</button>
+          <FormError message={errors.form} />
+          <Button label="Add person" type="submit" isDisabled={!name} />
         </form>
       )}
     </>

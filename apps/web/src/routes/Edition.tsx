@@ -82,7 +82,10 @@ export function Edition() {
         setMsg(done);
         return refresh();
       },
-      (e: unknown) => setMsg(e instanceof Error ? e.message : 'Something went wrong.'),
+      (e: unknown) =>
+        setMsg(
+          e instanceof Error ? e.message : 'We could not update the edition. Please try again.',
+        ),
     );
   const list = blockers.data?.blockers ?? [];
   const canApprove =
@@ -118,7 +121,7 @@ export function Edition() {
       {latest && (
         <div className="card">
           <h2>
-            Edition {latest.version} ·{' '}
+            Edition {latest.version}:{' '}
             <span data-testid="edition-status">{STATUS[latest.status] ?? latest.status}</span>
           </h2>
           {latest.invalidated_reason && (
@@ -158,9 +161,9 @@ export function Edition() {
               <ol>
                 {latest.snapshot.tracks.map((t) => (
                   <li key={t.button}>
-                    Button {t.button} ·{' '}
-                    {latest.snapshot.chapters.find((c) => c.button === t.button)?.title} ·{' '}
-                    {t.speaker} · {(t.durationMs / 1000).toFixed(0)} s
+                    Button {t.button}:{' '}
+                    {latest.snapshot.chapters.find((c) => c.button === t.button)?.title},{' '}
+                    {t.speaker}, {(t.durationMs / 1000).toFixed(0)} s
                     <Track pid={pid} assetId={t.assetId} label={`Track ${t.button}`} />
                   </li>
                 ))}

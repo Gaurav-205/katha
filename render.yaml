@@ -29,6 +29,15 @@ projects:
                 value: cf-connecting-ip
               - key: SECURITY_ALERT_EMAIL
                 sync: false
+              # Change to resend once the key and sender below are filled in (docs/staging.md).
+              - key: EMAIL_PROVIDER
+                value: console
+              - key: RESEND_API_KEY
+                sync: false
+              - key: EMAIL_FROM
+                sync: false
+              - key: TEAM_EMAIL
+                sync: false
               - key: STORAGE_ENDPOINT
                 sync: false
               - key: STORAGE_REGION
@@ -131,4 +140,4 @@ projects:
               - key: VITE_TURNSTILE_SITE_KEY
                 sync: false
               - key: VITE_APP_NAME
-                value: StoryBook
+                value: Katha

@@ -56,6 +56,9 @@ All under `/v1`. `:pid` is a project ID; every handler re-checks membership.
 | Method | Path | Who | Purpose |
 | --- | --- | --- | --- |
 | POST | /projects | any signed-in adult | Create project (step 1) |
+| POST | /requests | any signed-in adult | Book, invitations and a call request in one step (safe to repeat) |
+| POST | /projects/:pid/calls/:id/schedule · /cancel | staff | Arrange the group call; emails the members |
+| POST | /projects/:pid/calls/:id/import | staff | Transcript to private drafts, one set per person. Only this route takes up to 2 MB |
 | PATCH | /projects/:pid | organiser | Edit brief (version check) |
 | POST | /projects/:pid/transition | role depends on target | Move project status (server validates the state machine) |
 | POST | /projects/:pid/invitations | organiser | Create invite, returns link once |
@@ -82,6 +85,19 @@ All under `/v1`. `:pid` is a project ID; every handler re-checks membership.
 | POST | /orders/:oid/units | production | Register a physical unit + serial |
 | POST | /units/:uid/qa | production | Record unit QA |
 | POST | /webhooks/payments/:provider | provider | Idempotent payment events |
+
+## Web design system
+
+- Controls come from Astryx (`@astryxdesign/core`). Our colours, type and small changes are in `apps/web/src/theme/katha.source.ts`; run `pnpm theme` in `apps/web` after editing it. CI fails if the built files are out of date.
+- CSS layers, weakest first: `reset, legacy, astryx-base, astryx-theme`. Old styles live in `legacy`, so they cannot override a component.
+- React Bits components are for the public pages only. Notices: `THIRD_PARTY_NOTICES.md`.
+- `/` and `/sample` are static: the sample book is data in the web app (`src/sample/block-c.ts`), never a real project.
+
+## Email
+
+- `Mailer` in `packages/shared`, `ResendMailer` in the API. All texts are in `apps/api/src/lib/mail.ts`.
+- Mail goes out after the database work is saved, through `trySend`. A failure never undoes the work: the answer says `emailed: false` and the screen tells the person.
+- An email to someone who has not joined never contains text a user wrote, so the form cannot be used to send messages to strangers.
 
 ## Storage
 

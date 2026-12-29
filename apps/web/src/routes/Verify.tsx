@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Button } from '@astryxdesign/core/Button';
 import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { Field } from '../components/Field';
@@ -11,7 +12,7 @@ interface Setup {
   secret: string;
 }
 
-/** Second sign-in step for the StoryBook team: a code from an authenticator app. First visit sets the app up. */
+/** Second sign-in step for the Katha team: a code from an authenticator app. First visit sets the app up. */
 export function Verify() {
   const { session, loading } = useSession();
   const [params] = useSearchParams();
@@ -61,7 +62,8 @@ export function Verify() {
       setError('That code did not work. Wait for the next one in your app and try again.');
       return;
     }
-    qc.clear(); // anything loaded before this step was loaded without team access
+    // Anything loaded before this step was loaded without team access: forget it, and load again what is on screen.
+    void qc.resetQueries();
     navigate(next, { replace: true });
   }
 
@@ -76,9 +78,7 @@ export function Verify() {
             Team accounts need a second step: a code from an authenticator app on your phone, such
             as Google Authenticator or 1Password.
           </p>
-          <button type="button" className="primary" disabled={busy} onClick={startSetup}>
-            Set up my app
-          </button>
+          <Button label="Set up my app" variant="primary" isDisabled={busy} onClick={startSetup} />
         </>
       )}
       {setup && (
@@ -96,15 +96,17 @@ export function Verify() {
             label="Code from your app"
             inputMode="numeric"
             autoComplete="one-time-code"
-            maxLength={6}
             required
             value={code}
             onChange={(e) => setCode(e.target.value.trim())}
             error={error}
           />
-          <button className="primary" disabled={busy || code.length !== 6}>
-            {busy ? 'Checking…' : 'Confirm'}
-          </button>
+          <Button
+            label={busy ? 'Checking…' : 'Confirm'}
+            variant="primary"
+            type="submit"
+            isDisabled={busy || code.length !== 6}
+          />
         </form>
       )}
       {!askForCode && error && (

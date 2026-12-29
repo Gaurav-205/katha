@@ -1,5 +1,5 @@
 /** Working product name (TBD-05). Change it here only. */
-export const APP_NAME = 'StoryBook';
+export const APP_NAME = 'Katha';
 
 /** Days between asking to delete a book and the worker removing it. */
 export const BOOK_DELETE_GRACE_DAYS = 7;

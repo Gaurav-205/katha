@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '@astryxdesign/core/Button';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router';
+import { Doorway } from '../components/Doorway';
+import roof from '../sample/art/roof.svg';
 import { apiFetch, ApiRequestError } from '../lib/api';
 import { RequireMember, useSession } from '../lib/session';
 
@@ -33,33 +36,27 @@ export function Invite() {
     );
   }
   return (
-    <>
-      <InviteExplainer />
+    <Doorway art={roof} focus="38%" titleId="invite-title" title="Your friends are making a book">
+      <p>
+        Add photos, voice notes and memories. Your drafts stay private until you submit them. After
+        that, the organiser and the Katha editors can see them. Everyone in the book receives the
+        finished copy.
+      </p>
       {session ? (
         <RequireMember>
           <Claim token={token} />
         </RequireMember>
       ) : (
         !loading && (
-          <Link className="button primary" to="/sign-in?next=%2Finvite">
-            Sign in to join
-          </Link>
+          <Button
+            label="Sign in to join"
+            variant="primary"
+            size="lg"
+            href="/sign-in?next=%2Finvite"
+          />
         )
       )}
-    </>
-  );
-}
-
-function InviteExplainer() {
-  return (
-    <section aria-labelledby="invite-title">
-      <h1 id="invite-title">You are invited to a group book</h1>
-      <p>
-        Add photos, voice notes and memories. Your drafts stay private until you submit them. After
-        that, the organiser and the StoryBook editors can see them. Everyone in the book receives
-        the finished copy.
-      </p>
-    </section>
+    </Doorway>
   );
 }
 
@@ -81,7 +78,9 @@ function Claim({ token }: { token: string }) {
       .catch((e: unknown) => {
         if (e instanceof ApiRequestError && e.code === 'invitation_invalid')
           sessionStorage.removeItem(KEY);
-        setError(e instanceof Error ? e.message : 'Something went wrong.');
+        setError(
+          e instanceof Error ? e.message : 'We could not open the invitation. Please try again.',
+        );
       });
   }, [token, navigate, qc]);
 

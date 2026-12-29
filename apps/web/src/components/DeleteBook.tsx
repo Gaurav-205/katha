@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Button } from '@astryxdesign/core/Button';
 import { useQueryClient } from '@tanstack/react-query';
 import { BOOK_DELETE_GRACE_DAYS } from '@storybook/shared';
 import { apiFetch } from '../lib/api';
@@ -20,7 +21,10 @@ export function DeletionNotice({ pid, deleteAfter, organiser }: Omit<Props, 'tit
   const keep = () =>
     apiFetch(`/v1/projects/${pid}/deletion`, { method: 'DELETE' }).then(
       () => qc.invalidateQueries({ queryKey: ['book', pid] }),
-      (e: unknown) => setError(e instanceof Error ? e.message : 'Something went wrong.'),
+      (e: unknown) =>
+        setError(
+          e instanceof Error ? e.message : 'We could not cancel the deletion. Please try again.',
+        ),
     );
   return (
     <div className="card" role="status">
@@ -29,11 +33,7 @@ export function DeletionNotice({ pid, deleteAfter, organiser }: Omit<Props, 'tit
         recordings and memories go with it.
         {!organiser && ' Ask the organiser if you want it kept.'}
       </p>
-      {organiser && (
-        <button type="button" onClick={keep}>
-          Keep this book
-        </button>
-      )}
+      {organiser && <Button label="Keep this book" onClick={keep} />}
       {error && <p className="error">{error}</p>}
     </div>
   );
@@ -53,15 +53,11 @@ export function DeleteBook({ pid, title, deleteAfter, organiser }: Props) {
       await apiFetch(`/v1/projects/${pid}/deletion`, { body: { title: typed } });
       await qc.invalidateQueries({ queryKey: ['book', pid] });
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong.');
+      setError(e instanceof Error ? e.message : 'We could not delete the book. Please try again.');
     }
   }
   if (!open)
-    return (
-      <button type="button" className="link" onClick={() => setOpen(true)}>
-        Delete this book
-      </button>
-    );
+    return <Button label="Delete this book" variant="ghost" onClick={() => setOpen(true)} />;
   return (
     <section aria-labelledby="delete-title">
       <h2 id="delete-title">Delete this book</h2>
@@ -76,7 +72,7 @@ export function DeleteBook({ pid, title, deleteAfter, organiser }: Props) {
           onChange={(e) => setTyped(e.target.value)}
           error={error}
         />
-        <button disabled={typed.trim() !== title.trim()}>Delete this book</button>
+        <Button label="Delete this book" type="submit" isDisabled={typed.trim() !== title.trim()} />
       </form>
     </section>
   );

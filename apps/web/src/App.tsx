@@ -1,8 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { Button } from '@astryxdesign/core/Button';
+import { Suspense } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router';
 import { APP_NAME } from '@storybook/shared';
-import { useProfile, useSession } from './lib/session';
-import { supabase } from './lib/supabase';
+import { signOut, useProfile, useSession } from './lib/session';
 
 export function Layout() {
   const { session } = useSession();
@@ -10,8 +11,8 @@ export function Layout() {
   const qc = useQueryClient();
   const navigate = useNavigate();
 
-  async function signOut() {
-    await supabase.auth.signOut();
+  async function leave() {
+    await signOut();
     qc.clear();
     navigate('/');
   }
@@ -24,20 +25,26 @@ export function Layout() {
       <header className="bar">
         <Link to="/" className="brand">
           {APP_NAME}
+          <span lang="hi" aria-hidden="true">
+            कथा
+          </span>
         </Link>
         <nav aria-label="Main">
           {profile.data?.is_staff && <Link to="/production">Production</Link>}
           {session ? (
-            <button type="button" className="link" onClick={signOut}>
-              Sign out
-            </button>
+            <Button label="Sign out" variant="ghost" onClick={leave} />
           ) : (
-            <Link to="/sign-in">Sign in</Link>
+            <>
+              <Link to="/sample">Sample</Link>
+              <Link to="/sign-in">Sign in</Link>
+            </>
           )}
         </nav>
       </header>
       <main id="main">
-        <Outlet />
+        <Suspense fallback={<p role="status">Loading…</p>}>
+          <Outlet />
+        </Suspense>
       </main>
     </>
   );

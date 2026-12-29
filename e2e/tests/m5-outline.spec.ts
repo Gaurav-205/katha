@@ -62,19 +62,19 @@ test('approved facts become a six-chapter outline; the organiser approves; a cha
   await org.goto(`${bookUrl}/outline`);
   await org.getByRole('button', { name: 'Suggest an outline' }).click();
   await expect(org.getByTestId('outline-status')).toHaveText(
-    'Version 1 · Needs the organiser’s approval',
+    'Version 1, needs the organiser’s approval',
     { timeout: 30_000 },
   );
   await expect(org.locator('.episode')).toHaveCount(6);
   await org.getByRole('button', { name: 'Approve this outline' }).click();
-  await expect(org.getByTestId('outline-status')).toHaveText('Version 1 · Approved');
+  await expect(org.getByTestId('outline-status')).toHaveText('Version 1, approved');
 
   // M6: chapter 1 drafted, checked, reviewed
   await staff.goto(`${bookUrl}/outline`);
   await staff.getByRole('link', { name: 'Open chapter' }).first().click();
   await staff.getByRole('button', { name: 'Draft this chapter' }).click();
   await expect(staff.getByTestId('chapter-status')).toContainText(
-    'Version 1 · draft · check: 0 serious issues',
+    'Version 1, draft. Check: 0 serious issues',
     { timeout: 30_000 },
   );
   await staff.getByRole('button', { name: 'Send for review' }).click();
@@ -117,13 +117,13 @@ test('approved facts become a six-chapter outline; the organiser approves; a cha
   await org.getByRole('button', { name: 'Move chapter 1 down' }).click();
   await org.getByRole('button', { name: 'Save as a new version' }).click();
   await expect(org.getByTestId('outline-status')).toHaveText(
-    'Version 2 · Needs the organiser’s approval',
+    'Version 2, needs the organiser’s approval',
   );
   await expect(org.locator('.episode').nth(1)).toContainText('How it started');
 
   // M8: whole-book screen proof
   await org.goto(`${bookUrl}/proof`);
-  await expect(org.getByTestId('proof-summary')).toContainText('pages · 8 × 8 in');
+  await expect(org.getByTestId('proof-summary')).toContainText('pages, 8 × 8 in');
   const proof = org.frameLocator('iframe[title="Book proof"]');
   await expect(proof.locator('.page-chapter-opener')).toHaveCount(6);
   await expect(proof.locator('.page-chapter-opener').first()).toContainText(

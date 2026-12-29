@@ -1,4 +1,4 @@
-# StoryBook
+# Katha
 
 A private, mobile-first web app where a group of friends contributes photos, voice notes and written memories, which become a printed six-chapter book with the original voices playable from it.
 

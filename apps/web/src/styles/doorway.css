@@ -1,0 +1,57 @@
+/* Sign in, welcome and invitation: the drawing runs to the edges, the form sits under the thumb. */
+@layer legacy {
+  main:has(> .doorway) {
+    padding: 0;
+  }
+  main > .doorway {
+    max-width: none;
+    display: grid;
+  }
+  .doorway > img {
+    grid-row: 1;
+    display: block;
+    width: 100%;
+    height: 34svh;
+    object-fit: cover;
+  }
+  .doorway-words {
+    padding: 28px 16px 64px;
+  }
+  .doorway h1 {
+    font-size: clamp(3rem, 6.4vw, 5.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+  }
+  .doorway p {
+    max-width: 30rem;
+    margin: 0 0 8px;
+    font-size: 1.125rem;
+  }
+  .doorway-words > :is(a, button) {
+    margin-top: 16px;
+  }
+  .doorway form {
+    max-width: 26rem;
+    margin-top: 24px;
+  }
+
+  @media (min-width: 860px) {
+    main > .doorway {
+      grid-template-columns: 1fr 1fr;
+      min-height: calc(100svh - 58px);
+    }
+    .doorway > img {
+      grid-area: 1 / 2;
+      height: 100%;
+      max-height: calc(100svh - 58px);
+      position: sticky;
+      top: 58px;
+    }
+    .doorway-words {
+      align-self: center;
+      /* Half of the page is 100% here, so this lines up with the header's left edge. */
+      padding: 48px 64px 64px max(16px, calc(100% - 36rem));
+    }
+  }
+}

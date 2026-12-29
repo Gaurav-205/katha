@@ -18,11 +18,13 @@ What protects people's photos, voices and memories, what to do when something go
 ## The layers
 
 - **Staff sign-in.** `/verify` sets up and checks the authenticator. `is_staff()` in SQL and `requireUser` in the API both need the session to be `aal2`. An account cannot be made staff before it has an authenticator (trigger `profiles_staff_factor`).
-- **API edge** (`apps/api/src/app.ts`). 256 KB bodies, 30 second timeout, security headers, `no-store` on private answers.
-- **Rate limits** (`apps/api/src/lib/rate-limit.ts`). Counted in Postgres, so they hold across servers. Every change: 240 a minute per person, 600 a minute per address. Tighter: invite claims 10 a minute, uploads 60 a minute, AI and rendering 60 an hour, checkout 20 an hour, invitations 60 a day.
+- **API edge** (`apps/api/src/app.ts`). 256 KB bodies (2 MB for a call transcript, staff only), 30 second timeout, security headers, `no-store` on private answers.
+- **Rate limits** (`apps/api/src/lib/rate-limit.ts`). Counted in Postgres, so they hold across servers. Every change: 240 a minute per person, 600 a minute per address. Tighter: invite claims 10 a minute, uploads 60 a minute, AI and rendering 60 an hour, checkout 20 an hour, invitations 60 a day, book requests 10 a day.
 - **Browser** (`apps/web/csp.ts`, `render.yaml`). The page may only run our own scripts and only talk to our own API, Supabase and storage. It cannot be framed.
 - **Database logins.** `katha_api` and `katha_worker` hold only the rights they use. A new table needs its own grants in its migration, and the database tests run with these logins, so a forgotten grant fails a test. Browser roles can only read.
 - **Audit trail.** Rows can be added, never changed or removed, even by the owner login. Staff opening a file of a book they are not in is recorded as `staff.file_opened`.
+- **Group calls.** Meeting links must be `https` on Google Meet, Zoom or Teams. The transcript is split in memory and never stored or logged; staff cannot read the drafts it makes. Lines without a name are left out, never given to the last speaker.
+- **Email.** Messages to people who have not joined contain only our own words and the link. Logs name a mailing by id, never by address.
 - **AI spending.** One book may spend `AI_DAILY_CAP_MICROS` in 24 hours (default US$ 10). After that its AI jobs wait.
 - **Removal.** Removed, refused and abandoned files leave storage within minutes (`asset.delete`). An organiser can delete a book; it goes after 7 days, and everyone in it sees a notice until then. Books with an order cannot be deleted.
 
@@ -62,11 +64,13 @@ Alerts are log lines starting `SECURITY_ALERT`, and emails to `SECURITY_ALERT_EM
 | Storage key | Render, both services | Supabase Storage settings, new key, update, delete the old one |
 | AI and transcription keys | Render worker | Provider dashboard |
 | Razorpay key and webhook secret | Render API | Razorpay dashboard; change the webhook and Render together |
+| Resend key | Render API | Resend dashboard, new key, update, delete the old one |
 | Everyone's sessions | Supabase | Rotate the JWT signing key |
 
 ## Known limits
 
 - An export package that was already built still contains a photo or voice that is removed later. It goes when the book is deleted.
+- Staff see the transcript of a call when they paste it, and keep whatever copy the meeting tool made. The app cannot delete that copy (TBD-17).
 - The AI cap counts finished jobs. A job that fails after calling the provider is not counted.
 - Codes sent by email are only as safe as the inbox, for everyone who is not staff.
 - Inline styles are allowed by the page policy, because the book proof needs them.
@@ -77,5 +81,6 @@ Alerts are log lines starting `SECURITY_ALERT`, and emails to `SECURITY_ALERT_EM
 - [ ] Decide whether the repository should be private. GitHub shows it as public.
 - [ ] Two-factor sign-in on GitHub, Supabase, Render, Razorpay, Anthropic and the domain registrar.
 - [ ] Turnstile: site key in `VITE_TURNSTILE_SITE_KEY`, secret in Supabase, Authentication, Bot protection. Do both together, or sign-in stops working.
+- [ ] Decide who records group calls, where recordings are kept and when they are deleted (TBD-17).
 - [ ] Decide what happens to a person's memories in other people's books when they delete their account (TBD-16).
 - [ ] An independent penetration test before real customers.

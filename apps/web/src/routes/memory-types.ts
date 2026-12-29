@@ -19,6 +19,8 @@ export interface ContributionRow {
   exclude_from_book: boolean;
   visibility: 'private_draft' | 'submitted';
   version: number;
+  /** Set when these words came from the group call. */
+  source_call_id: string | null;
 }
 export interface AssetRow {
   id: string;

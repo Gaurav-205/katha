@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from 'react';
+import { Button } from '@astryxdesign/core/Button';
 import { Navigate, useSearchParams } from 'react-router';
+import { Doorway } from '../components/Doorway';
 import { Field } from '../components/Field';
 import { BOT_CHECK_ON, Turnstile } from '../components/Turnstile';
 import { safeNext, useSession } from '../lib/session';
 import { supabase } from '../lib/supabase';
+import corridor from '../sample/art/corridor.svg';
 
 /** Email sign-in with a 6-digit code (works on a phone even when the link would open elsewhere). */
 export function SignIn() {
@@ -21,6 +24,7 @@ export function SignIn() {
 
   async function sendCode(e: FormEvent) {
     e.preventDefault();
+    if (!/\S+@\S+/.test(email)) return setError('Enter your email address, like name@example.com.');
     setBusy(true);
     setError(undefined);
     const { error } = await supabase.auth.signInWithOtp({
@@ -39,6 +43,7 @@ export function SignIn() {
 
   async function verify(e: FormEvent) {
     e.preventDefault();
+    if (!/^\d{6}$/.test(code.trim())) return setError('Enter the 6 digits from the email.');
     setBusy(true);
     setError(undefined);
     const { error } = await supabase.auth.verifyOtp({
@@ -51,11 +56,10 @@ export function SignIn() {
   }
 
   return (
-    <section aria-labelledby="signin-title">
-      <h1 id="signin-title">Sign in</h1>
+    <Doorway art={corridor} focus="92%" titleId="signin-title" title="Sign in to Katha">
       {!sent ? (
         <form onSubmit={sendCode} noValidate>
-          <p>We will email you a 6-digit code. No password needed.</p>
+          <p>There is no password. We email you a code each time you sign in.</p>
           <Field
             label="Email address"
             type="email"
@@ -66,9 +70,12 @@ export function SignIn() {
             error={error}
           />
           <Turnstile onToken={setBotToken} />
-          <button className="primary" disabled={busy || !email || (BOT_CHECK_ON && !botToken)}>
-            {busy ? 'Sending…' : 'Email me a code'}
-          </button>
+          <Button
+            label={busy ? 'Sending…' : 'Email me a code'}
+            variant="primary"
+            type="submit"
+            isDisabled={busy || (BOT_CHECK_ON && !botToken)}
+          />
         </form>
       ) : (
         <form onSubmit={verify} noValidate>
@@ -79,28 +86,28 @@ export function SignIn() {
             label="6-digit code"
             inputMode="numeric"
             autoComplete="one-time-code"
-            maxLength={6}
             required
             value={code}
             onChange={(e) => setCode(e.target.value)}
             error={error}
           />
-          <button className="primary" disabled={busy || code.trim().length !== 6}>
-            {busy ? 'Checking…' : 'Sign in'}
-          </button>
-          <button
-            type="button"
-            className="link"
+          <Button
+            label={busy ? 'Checking…' : 'Sign in'}
+            variant="primary"
+            type="submit"
+            isDisabled={busy}
+          />
+          <Button
+            label="Use a different email"
+            variant="ghost"
             onClick={() => {
               setSent(false);
               setCode('');
               setError(undefined);
             }}
-          >
-            Use a different email
-          </button>
+          />
         </form>
       )}
-    </section>
+    </Doorway>
   );
 }

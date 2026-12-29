@@ -69,7 +69,7 @@ chapterRoutes.post('/v1/projects/:pid/chapters/:eid/draft', editors, limitHeavyJ
       throw new ApiError(
         422,
         'no_credits',
-        'This book has used all its drafting credits. Edit the chapter by hand, or ask the StoryBook team.',
+        'This book has used all its drafting credits. Edit the chapter by hand, or ask the Katha team.',
       );
     }
     throw e;

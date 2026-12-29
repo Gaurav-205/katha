@@ -1,6 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import type { Context } from 'hono';
 import type { Env } from '../deps';
 import { audit } from './audit';
+import { trySend } from './mail';
 import { countHit } from './rate-limit';
 
 /**
@@ -19,13 +21,13 @@ export async function raiseAlert(
     audit(tx, { projectId: null, actorId, action: `security.${kind}`, detail }),
   );
   if (deps.alertEmail) {
-    await deps.mailer
-      .send({
+    await trySend(deps, `alert/${randomUUID()}`, [
+      {
         to: deps.alertEmail,
         subject: `Security notice: ${kind.replaceAll('_', ' ')}`,
         text: `User ${actorId}. Request ${c.get('requestId')}. See docs/security.md, "When an alert arrives".`,
-      })
-      .catch((e: unknown) => deps.log(`alert email failed: ${String(e)}`));
+      },
+    ]);
   }
 }
 

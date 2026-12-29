@@ -28,6 +28,8 @@ export interface Deps {
   clientIpHeader?: string;
   /** Where security notices are emailed. */
   alertEmail?: string;
+  /** Where new book requests are announced to the team. Empty = nowhere. */
+  teamEmail?: string;
   log: (line: string) => void;
 }
 

@@ -1,4 +1,4 @@
-# StoryBook — collaborative memory book app
+# Katha — collaborative memory book app
 
 A private mobile-first web app where a group of friends or family contribute photos, voice notes and written memories. The system turns them into a six-chapter book that is printed and shipped, with the original voices playable from the book. This repo is the software that collects, reconciles, drafts, approves and exports one correct book per project.
 
@@ -21,7 +21,7 @@ Do not load these all at once. Read the one(s) the current task needs:
 ## Stack (summary — details in architecture.md)
 
 - pnpm workspace monorepo, TypeScript strict everywhere, Node LTS.
-- `apps/web` — React + Vite + TypeScript, React Router, TanStack Query, zod. Mobile-first, accessible.
+- `apps/web` — React + Vite + TypeScript, React Router, TanStack Query, zod, Astryx components. Mobile-first, accessible.
 - `apps/api` — Hono, deployable to Cloudflare Workers; also runs locally with `wrangler dev`.
 - `apps/worker` — Node + TypeScript process that claims jobs from Postgres; FFmpeg; PDF rendering.
 - `packages/shared` — zod schemas, types, constants shared by all apps.
@@ -42,6 +42,8 @@ Do not load these all at once. Read the one(s) the current task needs:
 - `pnpm load` — load test against a running API; `pnpm check:bundle` — no secrets in the web bundle; `pnpm cost:report [YYYY-MM]` — job costs
 - `pnpm totp:local` — authenticator code for the seeded local staff users (asked at `/verify`)
 - `docs/hardening.md` — M11 results and what still needs staging
+- `pnpm --filter @storybook/web theme` — rebuild the theme after editing `apps/web/src/theme/katha.source.ts`
+- `pnpm exec astryx component <Name>` (in `apps/web`) — how to use an Astryx component; check it before guessing props
 - `pnpm job:ping` — enqueue a `system.ping` job for the worker
 - Sign-in codes in local dev and e2e come from Mailpit (http://127.0.0.1:55324). API tests use real local users via `apps/api/src/test/harness.ts`.
 - Stop `pnpm dev` before `pnpm test`: a running worker steals the jobs the database tests enqueue. `pnpm test:e2e` starts its own API + worker + web if none are running.
@@ -77,6 +79,7 @@ If a command here is wrong or missing, fix this file in the same change.
 
 ## Style
 
+- New UI uses Astryx controls and our theme tokens. Older screens still use `styles/legacy.css`; move one when you work on it. React Bits is for public pages only.
 - TypeScript strict; no `any` without a comment explaining why.
 - Validate every API input and every AI output with zod.
 - Small functions, named exports, files under ~300 lines.

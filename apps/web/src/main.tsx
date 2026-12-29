@@ -1,31 +1,48 @@
-import { StrictMode } from 'react';
+import './lib/zod-setup';
+import { lazy, StrictMode } from 'react';
+import { Theme } from '@astryxdesign/core/theme';
+import { LinkProvider } from '@astryxdesign/core/Link';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Layout } from './App';
-import { SessionProvider, RequireMember } from './lib/session';
-import { BookHome } from './routes/BookHome';
-import { Chapter } from './routes/Chapter';
-import { CreateBook } from './routes/CreateBook';
-import { Edition } from './routes/Edition';
+import { RouterLink } from './components/RouterLink';
+import { RequireMember } from './lib/session';
 import { Home } from './routes/Home';
-import { Invite } from './routes/Invite';
-import { Memory, NewMemory } from './routes/Memory';
 import { NotFound } from './routes/NotFound';
-import { MockCheckout, Order } from './routes/Order';
-import { Outline } from './routes/Outline';
-import { People } from './routes/People';
-import { Production } from './routes/Production';
-import { Proof } from './routes/Proof';
-import { SignIn } from './routes/SignIn';
-import { Timeline } from './routes/Timeline';
-import { Verify } from './routes/Verify';
-import { Welcome } from './routes/Welcome';
-import { z } from 'zod';
-import './styles.css';
+import { kathaTheme } from './theme/built/katha';
+import './styles/index.css';
 
-// zod normally compiles validators with `new Function`, which our Content Security Policy forbids.
-z.config({ jitless: true });
+// Loaded when first opened, so a visitor or contributor does not download the editing screens.
+const Invite = lazy(() => import('./routes/Invite').then((m) => ({ default: m.Invite })));
+const SignIn = lazy(() => import('./routes/SignIn').then((m) => ({ default: m.SignIn })));
+const Welcome = lazy(() => import('./routes/Welcome').then((m) => ({ default: m.Welcome })));
+const BookHome = lazy(() => import('./routes/BookHome').then((m) => ({ default: m.BookHome })));
+const Chapter = lazy(() => import('./routes/Chapter').then((m) => ({ default: m.Chapter })));
+const CreateBook = lazy(() =>
+  import('./routes/CreateBook').then((m) => ({ default: m.CreateBook })),
+);
+const Edition = lazy(() => import('./routes/Edition').then((m) => ({ default: m.Edition })));
+const Outline = lazy(() => import('./routes/Outline').then((m) => ({ default: m.Outline })));
+const People = lazy(() => import('./routes/People').then((m) => ({ default: m.People })));
+const Production = lazy(() =>
+  import('./routes/Production').then((m) => ({ default: m.Production })),
+);
+const Proof = lazy(() => import('./routes/Proof').then((m) => ({ default: m.Proof })));
+const Timeline = lazy(() => import('./routes/Timeline').then((m) => ({ default: m.Timeline })));
+const CallImport = lazy(() =>
+  import('./routes/CallImport').then((m) => ({ default: m.CallImport })),
+);
+const Calls = lazy(() => import('./routes/Calls').then((m) => ({ default: m.Calls })));
+const Request = lazy(() => import('./routes/Request').then((m) => ({ default: m.Request })));
+const Sample = lazy(() => import('./routes/Sample').then((m) => ({ default: m.Sample })));
+const Verify = lazy(() => import('./routes/Verify').then((m) => ({ default: m.Verify })));
+const Memory = lazy(() => import('./routes/Memory').then((m) => ({ default: m.Memory })));
+const NewMemory = lazy(() => import('./routes/Memory').then((m) => ({ default: m.NewMemory })));
+const Order = lazy(() => import('./routes/Order').then((m) => ({ default: m.Order })));
+const MockCheckout = lazy(() =>
+  import('./routes/Order').then((m) => ({ default: m.MockCheckout })),
+);
 
 const member = (el: React.ReactNode) => <RequireMember>{el}</RequireMember>;
 
@@ -34,6 +51,8 @@ const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { path: '/', element: <Home /> },
+      { path: '/sample', element: <Sample /> },
+      { path: '/request', element: member(<Request />) },
       { path: '/sign-in', element: <SignIn /> },
       { path: '/welcome', element: <Welcome /> },
       { path: '/verify', element: <Verify /> },
@@ -49,6 +68,8 @@ const router = createBrowserRouter([
       { path: '/books/:pid/order', element: member(<Order />) },
       { path: '/mock-checkout/:oid', element: member(<MockCheckout />) },
       { path: '/production', element: member(<Production />) },
+      { path: '/production/calls', element: member(<Calls />) },
+      { path: '/production/calls/:callId/import', element: member(<CallImport />) },
       { path: '/books/:pid/memories/new', element: member(<NewMemory />) },
       { path: '/books/:pid/memories/:cid', element: member(<Memory />) },
       { path: '*', element: <NotFound /> },
@@ -62,10 +83,12 @@ const queryClient = new QueryClient({
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <SessionProvider>
-        <RouterProvider router={router} />
-      </SessionProvider>
-    </QueryClientProvider>
+    <Theme theme={kathaTheme}>
+      <LinkProvider component={RouterLink}>
+        <QueryClientProvider client={queryClient}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </LinkProvider>
+    </Theme>
   </StrictMode>,
 );

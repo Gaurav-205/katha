@@ -19,7 +19,7 @@ export const webEnvSchema = z.object({
   VITE_SUPABASE_URL: url,
   VITE_SUPABASE_PUBLISHABLE_KEY: nonEmpty,
   VITE_API_URL: url,
-  VITE_APP_NAME: z.string().default('StoryBook'),
+  VITE_APP_NAME: z.string().default('Katha'),
   /** Where uploads and photos are served from, if not the Supabase URL. Only used to build the page's security policy. */
   VITE_STORAGE_ORIGIN: z.union([url, z.literal('')]).default(''),
   /** Cloudflare Turnstile site key (public). Empty = no bot check on sign-in. */
@@ -38,7 +38,12 @@ export const apiEnvSchema = z
     APP_BASE_URL: url,
     API_PORT: z.coerce.number().int().positive().default(8787),
     INVITE_TTL_DAYS: z.coerce.number().int().positive().default(14),
-    EMAIL_PROVIDER: z.enum(['console']).default('console'),
+    EMAIL_PROVIDER: z.enum(['console', 'resend']).default('console'),
+    RESEND_API_KEY: z.string().default(''),
+    /** Sender on the domain verified at Resend, e.g. Katha <hello@example.com>. */
+    EMAIL_FROM: z.string().default(''),
+    /** Where new book requests are announced to the team. Empty = nowhere. */
+    TEAM_EMAIL: z.union([z.string().email(), z.literal('')]).default(''),
     PAYMENT_PROVIDER: z.enum(['mock', 'razorpay']).default('mock'),
     RAZORPAY_KEY_ID: z.string().default(''),
     RAZORPAY_KEY_SECRET: z.string().default(''),
@@ -63,7 +68,11 @@ export const apiEnvSchema = z
         'RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and PAYMENT_WEBHOOK_SECRET are required for razorpay',
       path: ['PAYMENT_PROVIDER'],
     },
-  );
+  )
+  .refine((e) => e.EMAIL_PROVIDER === 'console' || (e.RESEND_API_KEY && e.EMAIL_FROM), {
+    message: 'RESEND_API_KEY and EMAIL_FROM are required for resend',
+    path: ['EMAIL_PROVIDER'],
+  });
 
 export const workerEnvSchema = z
   .object({

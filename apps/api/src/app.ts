@@ -11,6 +11,8 @@ import { noteDenial } from './lib/security-events';
 import { assetRoutes } from './routes/assets';
 import { bookRoutes } from './routes/book';
 import { chapterRoutes } from './routes/chapters';
+import { callRoutes } from './routes/calls';
+import { callImportRoutes } from './routes/call-import';
 import { claimRoutes } from './routes/claims';
 import { deletionRoutes } from './routes/deletion';
 import { editionRoutes } from './routes/editions';
@@ -21,11 +23,19 @@ import { outlineRoutes } from './routes/outlines';
 import { memberRoutes } from './routes/members';
 import { meRoutes } from './routes/me';
 import { projectRoutes } from './routes/projects';
+import { requestRoutes } from './routes/requests';
 import { trackRoutes } from './routes/tracks';
 import { transcriptRoutes } from './routes/transcripts';
 import type { Deps, Env } from './deps';
 
-const MAX_BODY_BYTES = 256 * 1024; // files never pass through the API, only JSON
+// Files never pass through the API, only JSON.
+const tooLarge = () => {
+  throw new ApiError(413, 'too_large', 'That is too much text to save at once.');
+};
+const normalBody = bodyLimit({ maxSize: 256 * 1024, onError: tooLarge });
+/** Only a call transcript may be longer. Hindi text takes three bytes a letter. */
+const transcriptBody = bodyLimit({ maxSize: 2 * 1024 * 1024, onError: tooLarge });
+const TRANSCRIPT_PATH = /^\/v1\/projects\/[^/]+\/calls\/[^/]+\/import$/;
 
 const timedOut = () =>
   new HTTPException(504, {
@@ -64,12 +74,7 @@ export function createApp(deps: Deps) {
   app.use(
     '/v1/*',
     timeout(30_000, timedOut),
-    bodyLimit({
-      maxSize: MAX_BODY_BYTES,
-      onError: () => {
-        throw new ApiError(413, 'too_large', 'That is too much text to save at once.');
-      },
-    }),
+    (c, next) => (TRANSCRIPT_PATH.test(c.req.path) ? transcriptBody : normalBody)(c, next),
     writeLimitPerAddress(600, 60),
     async (c, next) => {
       await next();
@@ -83,7 +88,10 @@ export function createApp(deps: Deps) {
   });
 
   app.route('/', meRoutes);
+  app.route('/', requestRoutes);
   app.route('/', projectRoutes);
+  app.route('/', callRoutes);
+  app.route('/', callImportRoutes);
   app.route('/', deletionRoutes);
   app.route('/', invitationRoutes);
   app.route('/', memberRoutes);

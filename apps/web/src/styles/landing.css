@@ -1,0 +1,311 @@
+/* Public pages. Colours and fonts come from the theme. Red is only for things you can press. */
+@layer legacy {
+  main > :is(.landing, .sample) {
+    max-width: none;
+  }
+  .landing p {
+    text-wrap: pretty;
+  }
+  .landing h2 {
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-stretch: 76%;
+    line-height: 0.98;
+    letter-spacing: -0.015em;
+    margin: 0 0 16px;
+  }
+  .landing section > div > p {
+    max-width: 30rem;
+    margin: 0 0 24px;
+    font-size: 1.125rem;
+  }
+  .landing :is(ol, dl) {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .book-button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #c33214; /* the real buttons are red in dark mode too */
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.25rem;
+    line-height: 1;
+    padding-top: 2px;
+    text-decoration: none;
+  }
+
+  /* Headline first, then the book, with the words you act on beside it. */
+  .land-hero {
+    display: grid;
+    gap: 24px;
+  }
+  .land-hero h1 {
+    font-size: clamp(3.4rem, 9.2vw, 8rem);
+    line-height: 0.88;
+    letter-spacing: -0.025em;
+    margin: 0;
+  }
+  .land-hero h1 span {
+    display: block;
+    text-wrap: balance;
+  }
+  .landing .land-lede p {
+    font-size: 1.25rem;
+    line-height: 1.45;
+  }
+
+  /* The book: green cloth, a picture pasted on, and the buttons down its edge. */
+  .cover {
+    display: grid;
+    grid-template-columns: 1fr 48px;
+    gap: 0 clamp(14px, 2vw, 24px);
+    padding: clamp(18px, 2.4vw, 32px);
+    padding-left: clamp(30px, 3.6vw, 48px);
+    background: linear-gradient(90deg, #0a2a1f 0 12px, #14573e 12px);
+    background-color: #14573e;
+    color: #f3f0e2;
+    border-radius: 2px 6px 6px 2px;
+  }
+  .cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 82%;
+  }
+  .cover nav {
+    grid-area: 1 / 2 / span 3;
+    display: grid;
+    align-content: space-between;
+  }
+  .cover nav a {
+    box-shadow: 0 3px 0 #0a2a1f;
+    transition:
+      transform 0.08s,
+      box-shadow 0.08s;
+  }
+  .cover nav a:active {
+    transform: translateY(3px);
+    box-shadow: none;
+  }
+  .cover p {
+    margin: 0;
+    color: inherit;
+  }
+  .cover .cover-title {
+    margin-top: 20px;
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    font-weight: 700;
+    font-stretch: 76%;
+    line-height: 1;
+  }
+
+  /* Two people, two dates, one honest sentence. */
+  .land-truth {
+    display: grid;
+    gap: 32px;
+    margin-top: clamp(80px, 12vw, 168px);
+  }
+  .land-truth figure {
+    margin: 0;
+  }
+  .land-truth dl {
+    display: grid;
+    gap: 20px;
+  }
+  .land-truth dt,
+  .land-truth figcaption {
+    margin: 0 0 4px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .land-truth dd {
+    font-family: var(--book);
+    font-size: 1.125rem;
+  }
+  .land-truth figcaption {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--fg);
+  }
+  .land-truth blockquote {
+    margin: 0;
+    padding: 0;
+    font-size: clamp(1.6rem, 3.1vw, 2.5rem);
+    line-height: 1.25;
+  }
+
+  /* One green sheet across the page. */
+  .land-contents {
+    display: grid;
+    gap: 40px;
+    margin-top: clamp(80px, 12vw, 168px);
+    padding-block: clamp(56px, 8vw, 112px);
+    background-color: #0f3b2b;
+    border-image: conic-gradient(#0f3b2b 0 0) fill 0 / 0 / 0 100vw;
+    color: #f3f0e2;
+  }
+  .land-contents :is(h2, p) {
+    color: inherit;
+  }
+  .land-contents li {
+    border-top: 1px solid #f3f0e24d;
+  }
+  .land-contents li:last-child {
+    border-bottom: 1px solid #f3f0e24d;
+  }
+  .land-contents li a {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 14px 0;
+    color: inherit;
+    font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+    font-weight: 600;
+    font-stretch: 78%;
+    line-height: 1;
+    text-decoration: none;
+  }
+  .land-contents li a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  .pile-wrap {
+    margin: 32px 0 0;
+  }
+  .pile {
+    width: min(86%, 380px);
+    aspect-ratio: 4 / 3;
+    margin: 32px 0 40px 16px;
+  }
+
+  .land-how {
+    display: grid;
+    gap: 32px;
+    margin-top: clamp(80px, 12vw, 168px);
+  }
+  .land-how li {
+    display: grid;
+    gap: 4px 32px;
+    padding: 20px 0 28px;
+    border-top: 1px solid var(--line);
+  }
+  .land-how h3 {
+    margin: 0;
+    font-size: 1.625rem;
+    font-stretch: 82%;
+    line-height: 1.1;
+  }
+  .land-how li p {
+    margin: 0;
+    max-width: 26rem;
+  }
+
+  .land-end {
+    margin-top: clamp(64px, 9vw, 128px);
+    padding-top: 32px;
+    border-top: 1px solid var(--fg);
+  }
+  .landing .land-end p {
+    margin: 12px 0 0;
+    font-size: 1rem;
+  }
+
+  .sample {
+    display: grid;
+    gap: 20px;
+  }
+  .sample .proof-frame {
+    height: calc(100svh - 120px);
+  }
+  .reading {
+    font-family: var(--book);
+    font-size: 1.12rem;
+    line-height: 1.7;
+  }
+  .reading > .lede {
+    font-size: 1.35rem;
+    line-height: 1.4;
+  }
+  .reading section {
+    margin-top: 72px;
+    scroll-margin-top: 80px;
+  }
+  .reading h2 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 2rem;
+  }
+  .reading figure {
+    margin: 18px 0;
+  }
+  .reading img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .reading figcaption {
+    font-size: 1rem;
+    margin-top: 8px;
+  }
+
+  @media (min-width: 860px) {
+    .land-hero {
+      grid-template-columns: 7fr 5fr;
+      grid-template-rows: auto 1fr;
+      gap: 40px 48px;
+      padding-top: 16px;
+    }
+    .cover {
+      grid-area: 1 / 2 / span 2;
+      align-self: start;
+    }
+    .land-truth {
+      grid-template-columns: 5fr 7fr;
+      gap: 72px;
+    }
+    .land-truth dl {
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+    .land-contents {
+      grid-template-columns: 5fr 7fr;
+      gap: 72px;
+    }
+    .land-how {
+      grid-template-columns: 5fr 7fr;
+      gap: 72px;
+    }
+    .land-how li {
+      grid-template-columns: 1fr 1fr;
+    }
+    .land-end {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+    }
+    .sample {
+      grid-template-columns: 320px 1fr;
+      align-items: start;
+      gap: 40px;
+    }
+    .sample-side {
+      position: sticky;
+      top: 84px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cover nav a {
+      transition: none;
+    }
+  }
+}

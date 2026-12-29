@@ -6,6 +6,7 @@ import {
   transitionSchema,
 } from '@storybook/shared';
 import { audit } from '../lib/audit';
+import { insertBook } from '../lib/books';
 import { ApiError, forbidden, staleVersion } from '../lib/errors';
 import { parseBody } from '../lib/validate';
 import { requireAdult, requireUser } from '../middleware/auth';
@@ -22,24 +23,7 @@ projectRoutes.use('/v1/projects/:pid/*', loadProject);
 projectRoutes.post('/v1/projects', async (c) => {
   const b = await parseBody(c, projectCreateSchema);
   const { sql } = c.get('deps');
-  const user = c.get('user');
-  const project = await sql.begin(async (tx) => {
-    const [p] = await tx<{ id: string; status: string; version: number }[]>`
-      insert into public.projects (owner_id, title, occasion, intended_reader, group_name, period_text,
-                                   finish_by, contribution_deadline, revision_rounds, terms_accepted_at)
-      values (${user.id}, ${b.title}, ${b.occasion}, ${b.intendedReader}, ${b.groupName}, ${b.periodText},
-              ${b.finishBy}, coalesce(${b.contributionDeadline}::date, current_date + 7), ${b.revisionRounds}, now())
-      returning id, status, version`;
-    await tx`insert into public.project_members (project_id, user_id, role) values (${p!.id}, ${user.id}, 'organiser')`;
-    await audit(tx, {
-      projectId: p!.id,
-      actorId: user.id,
-      action: 'project.created',
-      targetType: 'project',
-      targetId: p!.id,
-    });
-    return p!;
-  });
+  const project = await sql.begin((tx) => insertBook(tx, c.get('user').id, b));
   return c.json(project, 201);
 });
 

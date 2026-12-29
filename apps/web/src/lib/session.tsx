@@ -1,32 +1,17 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { Session } from '@supabase/supabase-js';
+import type { ReactNode } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Navigate, useLocation } from 'react-router';
-import { supabase } from './supabase';
+import { sessionStore } from './session-store';
 
-const SessionContext = createContext<{ session: Session | null; loading: boolean }>({
-  session: null,
-  loading: true,
-});
+const loadSupabase = () => import('./supabase').then((m) => m.supabase);
+if (sessionStore.get().loading) void loadSupabase();
 
-export function SessionProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<{ session: Session | null; loading: boolean }>({
-    session: null,
-    loading: true,
-  });
-  useEffect(() => {
-    supabase.auth
-      .getSession()
-      .then(({ data }) => setState({ session: data.session, loading: false }));
-    const { data } = supabase.auth.onAuthStateChange((_e, session) =>
-      setState({ session, loading: false }),
-    );
-    return () => data.subscription.unsubscribe();
-  }, []);
-  return <SessionContext.Provider value={state}>{children}</SessionContext.Provider>;
+export const useSession = () => useSyncExternalStore(sessionStore.subscribe, sessionStore.get);
+
+export async function signOut() {
+  await (await loadSupabase()).auth.signOut();
 }
-
-export const useSession = () => useContext(SessionContext);
 
 export interface Profile {
   id: string;
@@ -56,6 +41,7 @@ export function useProfile() {
     queryKey: ['profile', uid, confirmed],
     enabled: !!uid,
     queryFn: async () => {
+      const supabase = await loadSupabase();
       const { data, error } = await supabase
         .from('profiles')
         .select('id, display_name, adult_attested_at, is_staff')

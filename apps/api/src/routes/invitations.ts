@@ -1,18 +1,20 @@
 import { Hono } from 'hono';
 import {
-  checkTransition,
   invitationClaimSchema,
   invitationCreateSchema,
   type ProjectStatus,
 } from '@storybook/shared';
 import { audit } from '../lib/audit';
+import { openCollection } from '../lib/books';
 import { ApiError, forbidden, notFound, UUID_RE } from '../lib/errors';
+import { insertInvitation, inviteMailKey } from '../lib/invites';
+import { inviteMail, trySend } from '../lib/mail';
 import { limitInvites, rateLimitPerUser } from '../lib/rate-limit';
 import { hashToken, inviteLink, newInviteToken } from '../lib/tokens';
 import { parseBody } from '../lib/validate';
 import { requireAdult, requireUser } from '../middleware/auth';
 import { loadProject, requireActor } from '../middleware/project';
-import type { Deps, Env } from '../deps';
+import type { Env } from '../deps';
 
 export const invitationRoutes = new Hono<Env>();
 
@@ -32,14 +34,6 @@ const invalidInvite = () =>
     'invitation_invalid',
     'This invitation link does not work for this account. It may have expired, been withdrawn or already used, or it was sent to a different email address. Ask the organiser to send a new one.',
   );
-
-async function sendInviteMail(deps: Deps, to: string, link: string, ttlDays: number) {
-  await deps.mailer.send({
-    to,
-    subject: 'You are invited to add memories to a StoryBook',
-    text: `You have been invited to add photos, voice notes and memories to a group book.\n\nOpen this link to join (it works for ${ttlDays} days, once):\n${link}\n\nYou will sign in with this email address before you see anything.`,
-  });
-}
 
 invitationRoutes.post(
   '/v1/invitations/claim',
@@ -97,12 +91,11 @@ invitationRoutes.post(
     const body = await parseBody(c, invitationCreateSchema);
     const access = c.get('access');
     if (body.role === 'editor' && !access.actors.includes('staff'))
-      throw forbidden('Only the StoryBook team can add editors.');
+      throw forbidden('Only the Katha team can add editors.');
     if (!INVITE_OPEN.includes(access.status))
       throw new ApiError(422, 'invites_closed', 'This book is no longer taking new contributors.');
     const deps = c.get('deps');
     const user = c.get('user');
-    const { token, hash } = newInviteToken();
     const result = await deps.sql.begin(async (tx) => {
       const [m] = await tx<{ member: boolean }[]>`
         select public.is_member_email(${access.projectId}, ${body.email}) as member`;
@@ -118,35 +111,19 @@ invitationRoutes.post(
           'already_invited',
           'This email already has a live invitation. Use Resend instead.',
         );
-      const [inv] = await tx<{ id: string; email: string; role: string; expires_at: Date }[]>`
-      insert into public.invitations (project_id, email, role, token_hash, expires_at, created_by, last_sent_at)
-      values (${access.projectId}, ${body.email}, ${body.role}, ${hash},
-              now() + make_interval(days => ${deps.inviteTtlDays}), ${user.id}, now())
-      returning id, email, role, expires_at`;
-      await audit(tx, {
+      const inv = await insertInvitation(tx, deps, {
         projectId: access.projectId,
-        actorId: user.id,
-        action: 'invitation.created',
-        targetType: 'invitation',
-        targetId: inv!.id,
-        detail: { role: body.role },
+        email: body.email,
+        role: body.role,
+        invitedBy: user.id,
       });
-      // Step 2 of the workflow: inviting opens collection.
-      if (access.status === 'DRAFT' && checkTransition('DRAFT', 'COLLECTING', access.actors).ok) {
-        await tx`update public.projects set status = 'COLLECTING', version = version + 1 where id = ${access.projectId} and status = 'DRAFT'`;
-        await audit(tx, {
-          projectId: access.projectId,
-          actorId: user.id,
-          action: 'project.transitioned',
-          targetType: 'project',
-          targetId: access.projectId,
-          detail: { from: 'DRAFT', to: 'COLLECTING', via: 'first_invite' },
-        });
-      }
-      return inv!;
+      await openCollection(tx, access, user.id);
+      return inv;
     });
-    const link = inviteLink(deps.appBaseUrl, token);
-    await sendInviteMail(deps, body.email, link, deps.inviteTtlDays);
+    // The link is shown only now, so it is returned whether or not the email went out.
+    const emailed = await trySend(deps, inviteMailKey(result.link), [
+      inviteMail(deps, body.email, result.link),
+    ]);
     return c.json(
       {
         invitation: {
@@ -155,7 +132,8 @@ invitationRoutes.post(
           role: result.role,
           expiresAt: result.expires_at,
         },
-        link,
+        link: result.link,
+        emailed,
       },
       201,
     );
@@ -202,8 +180,8 @@ invitationRoutes.post(
       });
     });
     const link = inviteLink(deps.appBaseUrl, token);
-    await sendInviteMail(deps, inv.email, link, deps.inviteTtlDays);
-    return c.json({ link });
+    const emailed = await trySend(deps, inviteMailKey(link), [inviteMail(deps, inv.email, link)]);
+    return c.json({ link, emailed });
   },
 );
 

@@ -21,6 +21,7 @@ jobs:
       - run: pnpm audit --audit-level high
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: pnpm --filter @storybook/web theme:check
       - run: pnpm vitest run --project unit
       - run: pnpm eval
       - run: cp .env.example .env && sed -i 's/^VITE_SUPABASE_PUBLISHABLE_KEY=$/VITE_SUPABASE_PUBLISHABLE_KEY=ci-placeholder/' .env

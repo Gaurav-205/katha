@@ -46,7 +46,7 @@ describe('mock providers', () => {
   it('console mailer records messages', async () => {
     const lines: string[] = [];
     const m = new ConsoleMailer((l) => lines.push(l));
-    await m.send({ to: 'a@x.test', subject: 'Hi', text: 'body' });
+    await m.send([{ to: 'a@x.test', subject: 'Hi', text: 'body' }]);
     expect(m.sent).toHaveLength(1);
     expect(lines[0]).toContain('a@x.test');
   });

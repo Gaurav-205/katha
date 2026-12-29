@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Button } from '@astryxdesign/core/Button';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router';
 import { CONTEXT_KEYS, DONT_REMEMBER } from '@storybook/shared';
@@ -19,7 +20,7 @@ function useMemory(cid: string) {
         supabase
           .from('contributions')
           .select(
-            'id, author_id, title, body_text, context, exclude_from_book, visibility, version',
+            'id, author_id, title, body_text, context, exclude_from_book, visibility, version, source_call_id',
           )
           .eq('id', cid)
           .maybeSingle(),
@@ -52,22 +53,24 @@ export function NewMemory() {
   useEffect(() => {
     apiFetch(`/v1/projects/${pid}/contributions`, { body: { id } })
       .then(() => navigate(`/books/${pid}/memories/${id}`, { replace: true }))
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : 'Something went wrong.'));
+      .catch((e: unknown) =>
+        setError(
+          e instanceof Error ? e.message : 'We could not start a new memory. Please try again.',
+        ),
+      );
   }, [pid, id, navigate, attempt]);
 
   if (!error) return <p role="status">Starting a new memory…</p>;
   return (
     <div role="alert" className="card">
       <p>{error}</p>
-      <button
-        type="button"
+      <Button
+        label="Try again"
         onClick={() => {
           setError(undefined);
           setAttempt((a) => a + 1);
         }}
-      >
-        Try again
-      </button>
+      />
     </div>
   );
 }

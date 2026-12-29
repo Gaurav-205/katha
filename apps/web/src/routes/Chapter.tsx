@@ -144,7 +144,7 @@ export function Chapter() {
       ) {
         setConflict((e.details as { current: { passages: Passage[] } }).current.passages);
       }
-      setMsg(e instanceof Error ? e.message : 'Something went wrong.');
+      setMsg(e instanceof Error ? e.message : 'We could not save the chapter. Please try again.');
     }
   }
   const save = (passages: Passage[], base: number) =>
@@ -166,11 +166,11 @@ export function Chapter() {
       </h1>
       {latest ? (
         <p className="muted" data-testid="chapter-status">
-          Version {latest.version} · {latest.status.replace('_', ' ')}
+          Version {latest.version}, {latest.status.replace('_', ' ')}
           {latest.check_results &&
             (latest.check_results.modelChecked
-              ? ` · check: ${latest.check_results.highCount} serious issue${latest.check_results.highCount === 1 ? '' : 's'}`
-              : ' · checking…')}
+              ? `. Check: ${latest.check_results.highCount} serious issue${latest.check_results.highCount === 1 ? '' : 's'}`
+              : '. Checking…')}
         </p>
       ) : (
         <p>Not drafted yet.</p>
@@ -280,7 +280,7 @@ export function Chapter() {
               {aboutMe && (
                 <span className="badge">
                   About you
-                  {linked.some((f) => f.type === 'quote') ? ' · words attributed to you' : ''}
+                  {linked.some((f) => f.type === 'quote') ? ', with words credited to you' : ''}
                 </span>
               )}
               {edit ? (
@@ -430,7 +430,7 @@ export function Chapter() {
                       Mark resolved
                     </button>
                   )}
-                  {r.resolved_at && <span className="muted"> · resolved</span>}
+                  {r.resolved_at && <span className="muted"> (resolved)</span>}
                 </li>
               ))}
           </ul>
@@ -474,7 +474,7 @@ export function Chapter() {
           <ul>
             {revisions.map((r) => (
               <li key={r.id}>
-                Version {r.version} · {r.status.replace('_', ' ')} ·{' '}
+                Version {r.version}, {r.status.replace('_', ' ')},{' '}
                 {new Date(r.created_at).toLocaleString()}
               </li>
             ))}

@@ -4,10 +4,31 @@ Claude Code updates this file at the end of every session. Newest entry first.
 
 ## Current state
 
-- Current milestone: M12 — Security layers, built on branch `m12-security`; awaiting founder review of proposals P-01 to P-03 in `docs/decisions.md`. M0–M11 built before it.
-- After M12: M13 design foundation, M14 public sample and book request, M15 group call to private drafts, M16 real email.
+- Current milestone: M13 to M16 built on branch `m13-m16-public-funnel` (on top of `m12-security`); awaiting founder review of proposals P-01 to P-09 in `docs/decisions.md`. M0–M12 built before it.
+- Not started: paid extra calls, more themes, the remaining screens on Astryx.
 - Next: real-model eval (`AI_TEXT_PROVIDER=anthropic pnpm eval`, needs `ANTHROPIC_API_KEY`), TBD-06 sample test (`pnpm score:transcription`), create staging (`docs/staging.md`), then the hosted M11 items.
-- Blocked by: TBD-12 (email provider) before invitation emails are sent; organisers copy invite links meanwhile. Real price, GST and shipping before real orders.
+- Blocked by: a Resend account and domain (P-06) before real emails are sent; TBD-17 (call recordings) before real group calls. Real price, GST and shipping before real orders.
+
+## 2026-12-29 — New look, the name Katha, smaller pages
+
+- **Name:** Katha everywhere people read it (P-08). An existing `.env` can keep its old `VITE_APP_NAME`; nothing shows it.
+- **Look (P-09):** two inks, one condensed typeface, left-aligned pages, thin lines instead of cards and shadows. The landing page, sample drawings, sign-in, welcome and invitation screens are new. The book page shows memories first, then the steps to make the book. Error messages say what failed.
+- **Page size**, first visit on a slow phone (1.6 Mbit/s, 4x slower processor), compressed: landing page 551 KB before, 288 KB now; main content appears after 2.2 s instead of 2.9 s. Sign-in page 480 KB before, 397 KB now, same time to appear (2.7 s). How: visitors no longer download the sign-in library or zod (`session-store.ts`, `zod-setup.ts`), unused component styles are removed at build (`apps/web/unused-css.ts`), fonts are cut down.
+- **Security review** of M12 to M16: nothing serious. Two small things fixed: alert emails had a guessable retry key, and a call link kept stray text pasted around the address.
+- Found and fixed on the way: after the authenticator code, the header could miss the Production link.
+- Checked: 65 unit, 132 database and 14 browser tests, SQL smoke, AI eval (fixture replies), bundle check, dependency audit.
+- Open: dense editor screens still use the old controls; the printed book keeps its brown theme.
+
+## 2026-12-29 — M13 to M16: design, sample, group call, email
+
+- **M13.** Astryx controls with our colours in one theme file; shared pieces and 12 everyday screens moved over. Fonts are served from our own site. New `contrast.spec.ts` checks all text in light and dark.
+- **M14.** New landing page; `/sample` shows a fictional six-chapter book (real print layout on wide screens, readable text on phones); `/request` makes a book, invitations and a call in one step; staff arrange calls at `/production/calls`; the book page shows the time and link.
+- **M15.** Staff paste a call transcript; each member gets their own words as private drafts. `packages/shared/src/call-transcript.ts` reads `Name: words`, `.vtt` and `.srt`. Its own test caught a pattern that would have frozen the server on a hostile file; fixed.
+- **M16.** Emails through Resend (`EMAIL_PROVIDER=resend`): invitation, request received, call arranged or cancelled, words ready. Before this, an email failure would have lost the one-time invite link; now the link is still shown and the screen says the email failed.
+- Page size: first-load JavaScript 761 KB before M13, 1,088 KB now (341 KB compressed); CSS 9 KB before, 393 KB now (62 KB compressed). The component library is the reason. (Cut down later the same day, see above.)
+- How to try it: `supabase db reset`, `pnpm dev`, open `/` signed out. Staff side: `staff@storybook.test` + `pnpm totp:local`, then Production, Group calls.
+- Checked: 64 unit, 132 database and 14 browser tests, SQL smoke, AI eval (fixture replies), bundle check, dependency audit.
+- Open: Resend has only been tested against a fake server, not a real account. The words on the public pages (P-07), licensed photos instead of drawings, a consented voice clip, and call recordings (TBD-17) need the founder.
 
 ## 2026-12-29 — M12 security layers
 
@@ -42,6 +63,10 @@ Claude Code updates this file at the end of every session. Newest entry first.
 | M10 Production, orders, delivery | done | 2026-11-14 | Mock payments (TBD-11), placeholder price/currency (TBD-01). Awaiting `/verify M10` |
 | M11 Hardening | partly done | 2026-11-15 | Local checks done; staging load, restore and screen-reader pass still to do (`docs/hardening.md`) |
 | M12 Security layers | built | 2026-12-29 | Awaiting founder review; hosted settings and penetration test still to do (`docs/security.md`) |
+| M13 Design foundation | built | 2026-12-29 | Dense editor screens still on the old styles |
+| M14 Public sample and book request | built | 2026-12-29 | Public wording is proposal P-07 |
+| M15 Group call to private drafts | built | 2026-12-29 | TBD-17 before real calls |
+| M16 Real email | built | 2026-12-29 | Needs a Resend account; tested against a fake server only |
 
 <!-- eval:start -->
 ## Latest eval

@@ -21,7 +21,7 @@ export const orderRoutes = new Hono<Env>();
 orderRoutes.use('/v1/projects/:pid/orders', requireUser, requireAdult, loadProject);
 orderRoutes.use('/v1/production/*', requireUser, async (c, next) => {
   if (c.get('user').needsMfa) throw mfaRequired();
-  if (!c.get('user').isStaff) throw notFound(); // production screens exist only for StoryBook staff
+  if (!c.get('user').isStaff) throw notFound(); // production screens exist only for Katha staff
   await next();
 });
 

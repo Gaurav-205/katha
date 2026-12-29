@@ -115,7 +115,8 @@ export function AudioTracks({
         setMsg(done);
         return refresh();
       },
-      (e: unknown) => setMsg(e instanceof Error ? e.message : 'Something went wrong.'),
+      (e: unknown) =>
+        setMsg(e instanceof Error ? e.message : 'We could not update the audio. Please try again.'),
     );
 
   return (
@@ -133,10 +134,10 @@ export function AudioTracks({
             <li key={t.id} className="media" data-testid="track">
               <span className="badge">{STATUS[t.status] ?? t.status}</span>
               <span className="muted">
-                {t.assets?.profiles?.display_name ?? 'Someone'} · {formatClock(t.source_start_ms)}–
+                {t.assets?.profiles?.display_name ?? 'Someone'}, {formatClock(t.source_start_ms)}–
                 {formatClock(t.source_end_ms)}
-                {t.duration_ms ? ` · ${(t.duration_ms / 1000).toFixed(1)} s` : ''}
-                {t.loudness_lufs !== null ? ` · ${Number(t.loudness_lufs).toFixed(1)} LUFS` : ''}
+                {t.duration_ms ? `, ${(t.duration_ms / 1000).toFixed(1)} s` : ''}
+                {t.loudness_lufs !== null ? `, ${Number(t.loudness_lufs).toFixed(1)} LUFS` : ''}
               </span>
               {t.processed_asset_id && (
                 <Player pid={pid} assetId={t.processed_asset_id} label="Book track" />
