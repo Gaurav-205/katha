@@ -9,7 +9,7 @@ import { supabaseTokenVerifier } from './lib/verify-token';
 const env = parseEnv(apiEnvSchema, process.env);
 
 const app = createApp({
-  sql: postgres(env.DATABASE_URL, { max: 10 }),
+  sql: postgres(env.API_DATABASE_URL || env.DATABASE_URL, { max: 10 }),
   verifyToken: supabaseTokenVerifier(env.SUPABASE_URL),
   mailer: new ConsoleMailer(),
   store: s3StoreFromEnv(env),
@@ -26,6 +26,8 @@ const app = createApp({
   appBaseUrl: env.APP_BASE_URL,
   inviteTtlDays: env.INVITE_TTL_DAYS,
   textModelId: `${env.AI_TEXT_PROVIDER}/${env.AI_TEXT_MODEL || 'default'}`,
+  clientIpHeader: env.CLIENT_IP_HEADER,
+  alertEmail: env.SECURITY_ALERT_EMAIL,
   log: console.log,
 });
 

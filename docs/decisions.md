@@ -40,9 +40,24 @@ Source documents: the 24 September 2026 research and launch dossier (parts 1–5
 | TBD-12 | Email provider. | Adapter with `console` provider in dev; Supabase Auth emails for login. | M1 invites in production |
 | TBD-13 | Loudness target for tracks. | −16 LUFS integrated, −1.5 dBTP true peak, mono 44.1 kHz MP3 at 128 kbit/s; confirm by listening on the real speaker. | M7 final values |
 
+| TBD-16 | What happens to someone's memories in other people's books when they delete their account. | Not built. Book deletion (organiser, 7 days' notice) exists; account deletion requests are handled by hand. | Self-service account deletion |
+
+## Proposed — built this way, founder to confirm
+
+| ID | Proposal | Date | Notes |
+| --- | --- | --- | --- |
+| P-01 | Staff accounts must use an authenticator app. | 2026-12-29 | M12. Without it a staff account has no more rights than anyone else. |
+| P-02 | A book is deleted 7 days after the organiser asks; not possible once it has an order. | 2026-12-29 | M12. `BOOK_DELETE_GRACE_DAYS`. |
+| P-03 | One book may spend at most US$ 10 on AI in 24 hours. | 2026-12-29 | M12. `AI_DAILY_CAP_MICROS`. |
+| P-04 | After a group call, each speaker checks and submits their own words. | 2026-12-29 | M15. |
+| P-05 | The request form records interest in other book styles; books still print in Classic. | 2026-12-29 | M14. Keeps TBD-04 open. |
+| P-06 | Resend sends our emails. | 2026-12-29 | M16. Would settle TBD-12. |
+
 ## Change log
 
 Add a dated line here whenever a TBD is resolved or a decision changes.
+
+- 2026-12-29 — Proposals P-01 to P-06 and TBD-16 added while building M12. None is settled until the founder says so.
 
 - 2026-12-03 — Founder decided: India + Razorpay (D-14), buttons only (D-15), third person (D-16), Claude for text (D-17). TBD-06 narrowed to Sarvam vs Deepgram, both built, choice after the sample test.
 

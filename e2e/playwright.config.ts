@@ -28,5 +28,13 @@ export default defineConfig({
       url: 'http://127.0.0.1:5173',
       reuseExistingServer: true,
     },
+    {
+      // The built app: only builds carry the Content Security Policy (csp.spec.ts).
+      command:
+        'pnpm --filter @storybook/web exec vite build --outDir node_modules/.csp-test && pnpm --filter @storybook/web exec vite preview --outDir node_modules/.csp-test --host 127.0.0.1 --port 4173 --strictPort',
+      cwd: '..',
+      url: 'http://127.0.0.1:4173',
+      reuseExistingServer: false,
+    },
   ],
 });

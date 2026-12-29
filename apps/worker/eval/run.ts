@@ -15,6 +15,7 @@ import { verifyClaims, type AcceptedClaim } from '../src/claims/verify';
 import { AnthropicTextModel, DEFAULT_ANTHROPIC_MODEL } from '../src/ai/anthropic';
 import { generateJson } from '../src/ai/generate-json';
 import { loadPrompt } from '../src/ai/prompts';
+import { injectionChecks } from './injection';
 import { EXTRACT_PROMPT_ID } from '../src/jobs/extract-claims';
 
 // AI_TEXT_PROVIDER=anthropic sends each memory to Claude with the live extraction prompt (costs money).
@@ -163,6 +164,23 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
     issues.map((i) => i.unsupported).join('; '),
   );
 }
+
+lines.push('\n**Memories that give the model orders** (injection.json)');
+await injectionChecks(
+  check,
+  model &&
+    (async (input) => {
+      const r = await generateJson(
+        model,
+        loadPrompt(EXTRACT_PROMPT_ID),
+        input,
+        extractClaimsOutputSchema,
+        4000,
+      );
+      costMicros += r.meta.costMicros;
+      return r.data;
+    }),
+);
 
 const summary = `Eval ${new Date().toISOString().slice(0, 10)}: ${failures === 0 ? 'all checks passed' : `${failures} check(s) failed`} (text model: ${real ? `anthropic/${modelName}, live extraction, US$ ${(costMicros / 1e6).toFixed(4)}; chapter check uses fixture drafts` : 'mock, using fixture replies'})`;
 console.log(`${summary}\n${lines.join('\n')}`);

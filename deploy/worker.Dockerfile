@@ -7,4 +7,6 @@ RUN npm install -g pnpm@12.18.0
 COPY . .
 RUN pnpm install --frozen-lockfile --filter @storybook/worker... --filter storybook
 ENV NODE_ENV=production
+# Opens files people uploaded: never as root. The Playwright image ships this user.
+USER pwuser
 CMD ["node_modules/.bin/tsx", "apps/worker/src/index.ts"]

@@ -14,6 +14,7 @@ Do not load these all at once. Read the one(s) the current task needs:
 - `docs/ai-pipeline.md` — transcription, claims, outline, chapter drafting, the no-invention rules, prompt and JSON contracts.
 - `docs/decisions.md` — settled decisions and open TBDs. Never silently decide a TBD.
 - `docs/transcription-providers.md` — TBD-06 research (Sarvam, Deepgram, ElevenLabs) and test plan.
+- `docs/security.md` — security layers, staff accounts, alerts, incident steps. Read before touching auth, roles or limits.
 - `docs/progress.md` — what is done, what is next, known issues. Update it at the end of every session.
 - `supabase/migrations/` — the schema is the source of truth for data shapes.
 
@@ -39,6 +40,7 @@ Do not load these all at once. Read the one(s) the current task needs:
 - `pnpm db:smoke` — run and check `supabase/tests/rls_and_queue_smoke.sql` (via `docker exec` into `supabase_db_katha`; psql is not installed on the host)
 - `pnpm eval` — AI-pipeline eval on `apps/worker/eval/projects/*.json`; writes the "Latest eval" block in docs/progress.md
 - `pnpm load` — load test against a running API; `pnpm check:bundle` — no secrets in the web bundle; `pnpm cost:report [YYYY-MM]` — job costs
+- `pnpm totp:local` — authenticator code for the seeded local staff users (asked at `/verify`)
 - `docs/hardening.md` — M11 results and what still needs staging
 - `pnpm job:ping` — enqueue a `system.ping` job for the worker
 - Sign-in codes in local dev and e2e come from Mailpit (http://127.0.0.1:55324). API tests use real local users via `apps/api/src/test/harness.ts`.
@@ -68,7 +70,7 @@ If a command here is wrong or missing, fix this file in the same change.
 - **One milestone at a time.** Plan first (the founder reviews), then implement in small commits, then verify against the milestone's acceptance criteria.
 - Before coding, restate the milestone's acceptance criteria and list the files you will touch.
 - Write or update tests with every change. A milestone is done only when its acceptance tests pass, `pnpm lint` and `pnpm typecheck` are clean, and `docs/progress.md` is updated.
-- Schema changes are new migration files; never edit an applied migration. Add RLS policies in the same migration as the table.
+- Schema changes are new migration files; never edit an applied migration. Add RLS policies, and grants for `katha_api` and `katha_worker`, in the same migration as the table.
 - Prefer boring, explicit code. No new dependency without saying why in the plan.
 - If the spec is ambiguous or a TBD in `docs/decisions.md` blocks you, stop and ask. Do not guess on money, consent, privacy or print/audio output.
 - Explain your changes in plain language at the end of each task: what changed, how to run it, how it was tested, what is still open.

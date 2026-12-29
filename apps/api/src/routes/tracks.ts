@@ -3,6 +3,7 @@ import type { TransactionSql } from 'postgres';
 import { trackCreateSchema, trackDecisionSchema, trackTrimSchema } from '@storybook/shared';
 import { audit } from '../lib/audit';
 import { ApiError, forbidden, notFound, staleVersion, UUID_RE } from '../lib/errors';
+import { limitHeavyJobs } from '../lib/rate-limit';
 import { parseBody } from '../lib/validate';
 import { requireAdult, requireUser } from '../middleware/auth';
 import { loadProject, requireActor } from '../middleware/project';
@@ -31,7 +32,7 @@ const withinRecording = (durationMs: number | null, endMs: number) => {
 };
 
 /** Select a clip from a recording for a chapter. Processing runs in the worker. */
-trackRoutes.post('/v1/projects/:pid/audio-tracks', editors, async (c) => {
+trackRoutes.post('/v1/projects/:pid/audio-tracks', editors, limitHeavyJobs, async (c) => {
   const b = await parseBody(c, trackCreateSchema);
   const { projectId } = c.get('access');
   const out = await c.get('deps').sql.begin(async (tx) => {

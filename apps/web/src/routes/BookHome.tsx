@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api';
 import { Link, useParams } from 'react-router';
+import { DeleteBook, DeletionNotice } from '../components/DeleteBook';
 import { formatDate, statusLabel } from '../lib/labels';
 import { useSession } from '../lib/session';
 import { supabase } from '../lib/supabase';
@@ -14,7 +15,7 @@ export function useBook(pid: string) {
       const [{ data: p, error }, { data: m }] = await Promise.all([
         supabase
           .from('projects')
-          .select('id, title, status, version, contribution_deadline')
+          .select('id, title, status, version, contribution_deadline, delete_after')
           .eq('id', pid)
           .maybeSingle(),
         supabase
@@ -45,6 +46,7 @@ export function BookHome() {
       <p className="muted">
         {statusLabel(b.status)} · memories due {formatDate(b.contribution_deadline)}
       </p>
+      <DeletionNotice pid={b.id} deleteAfter={b.delete_after} organiser={b.role === 'organiser'} />
       {b.status === 'COLLECTING' ? (
         <Link className="button primary" to={`/books/${b.id}/memories/new`}>
           Add a memory
@@ -80,6 +82,12 @@ export function BookHome() {
           <Link to={`/books/${b.id}/people`}>People and invitations</Link>
         </p>
       )}
+      <DeleteBook
+        pid={b.id}
+        title={b.title}
+        deleteAfter={b.delete_after}
+        organiser={b.role === 'organiser'}
+      />
     </section>
   );
 }

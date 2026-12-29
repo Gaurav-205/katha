@@ -14,7 +14,7 @@ import { createHarness, newBook, tokenFrom, type TestUser } from './test/harness
 
 const h = createHarness();
 afterAll(() => h.close());
-const queue = createQueue(h.sql);
+const queue = createQueue(h.workerSql);
 
 async function drain(textModel: TextModel) {
   for (let i = 0; i < 30; i++) {
@@ -22,7 +22,7 @@ async function drain(textModel: TextModel) {
       queue,
       transcriber: new MockTranscriber(),
       textModel,
-      sql: h.sql,
+      sql: h.workerSql,
       store: h.store,
       handlers,
       workerId: 'w-m4',

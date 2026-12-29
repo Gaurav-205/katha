@@ -13,14 +13,14 @@ import { createHarness, newBook, tokenFrom, type TestUser } from './test/harness
 
 const h = createHarness();
 afterAll(() => h.close());
-const queue = createQueue(h.sql);
+const queue = createQueue(h.workerSql);
 const transcriber = new MockTranscriber();
 const run = (workerId = 'w-m3') =>
   runOnce({
     queue,
     transcriber,
     textModel: new MockTextModel(),
-    sql: h.sql,
+    sql: h.workerSql,
     store: h.store,
     handlers,
     workerId,
@@ -139,7 +139,7 @@ describe('transcription', () => {
       workerId: 'w',
       log: () => {},
       signal: new AbortController().signal,
-      sql: h.sql,
+      sql: h.workerSql,
       store: h.store,
       queue,
       transcriber: new MockTranscriber(50),
@@ -172,7 +172,7 @@ describe('transcription', () => {
       workerId: 'w-dead',
       log: () => {},
       signal: new AbortController().signal,
-      sql: h.sql,
+      sql: h.workerSql,
       store: h.store,
       queue,
       transcriber,

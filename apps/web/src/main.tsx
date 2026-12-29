@@ -19,8 +19,13 @@ import { Production } from './routes/Production';
 import { Proof } from './routes/Proof';
 import { SignIn } from './routes/SignIn';
 import { Timeline } from './routes/Timeline';
+import { Verify } from './routes/Verify';
 import { Welcome } from './routes/Welcome';
+import { z } from 'zod';
 import './styles.css';
+
+// zod normally compiles validators with `new Function`, which our Content Security Policy forbids.
+z.config({ jitless: true });
 
 const member = (el: React.ReactNode) => <RequireMember>{el}</RequireMember>;
 
@@ -31,6 +36,7 @@ const router = createBrowserRouter([
       { path: '/', element: <Home /> },
       { path: '/sign-in', element: <SignIn /> },
       { path: '/welcome', element: <Welcome /> },
+      { path: '/verify', element: <Verify /> },
       { path: '/invite', element: <Invite /> },
       { path: '/books/new', element: member(<CreateBook />) },
       { path: '/books/:pid', element: member(<BookHome />) },

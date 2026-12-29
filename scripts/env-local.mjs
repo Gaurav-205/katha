@@ -19,12 +19,23 @@ const status = Object.fromEntries(
     .map((m) => [m[1], m[2]]),
 );
 
+/** Same local database, signed in as one of the least-privilege roles (password from supabase/seed.sql). */
+const asRole = (role) => {
+  if (!status.DB_URL) return undefined;
+  const u = new URL(status.DB_URL);
+  u.username = role;
+  u.password = 'katha-local-only';
+  return u.toString();
+};
+
 const fill = {
   VITE_SUPABASE_URL: status.API_URL,
   VITE_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY ?? status.ANON_KEY,
   SUPABASE_URL: status.API_URL,
   SUPABASE_SECRET_KEY: status.SECRET_KEY ?? status.SERVICE_ROLE_KEY,
   DATABASE_URL: status.DB_URL,
+  API_DATABASE_URL: asRole('katha_api'),
+  WORKER_DATABASE_URL: asRole('katha_worker'),
   STORAGE_ENDPOINT: status.STORAGE_S3_URL,
   STORAGE_REGION: status.S3_PROTOCOL_REGION,
   STORAGE_ACCESS_KEY_ID: status.S3_PROTOCOL_ACCESS_KEY_ID,

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
 import { Field } from '../components/Field';
+import { BOT_CHECK_ON, Turnstile } from '../components/Turnstile';
 import { safeNext, useSession } from '../lib/session';
 import { supabase } from '../lib/supabase';
 
@@ -13,6 +14,7 @@ export function SignIn() {
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [botToken, setBotToken] = useState<string>();
   const [error, setError] = useState<string>();
 
   if (session) return <Navigate to={next} replace />;
@@ -23,7 +25,11 @@ export function SignIn() {
     setError(undefined);
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim().toLowerCase(),
-      options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}${next}` },
+      options: {
+        shouldCreateUser: true,
+        emailRedirectTo: `${window.location.origin}${next}`,
+        captchaToken: botToken,
+      },
     });
     setBusy(false);
     if (error)
@@ -59,14 +65,15 @@ export function SignIn() {
             onChange={(e) => setEmail(e.target.value)}
             error={error}
           />
-          <button className="primary" disabled={busy || !email}>
+          <Turnstile onToken={setBotToken} />
+          <button className="primary" disabled={busy || !email || (BOT_CHECK_ON && !botToken)}>
             {busy ? 'Sending…' : 'Email me a code'}
           </button>
         </form>
       ) : (
         <form onSubmit={verify} noValidate>
           <p>
-            We sent a code to <strong>{email}</strong>. It works for one hour.
+            We sent a code to <strong>{email}</strong>. It works for 10 minutes.
           </p>
           <Field
             label="6-digit code"

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createBookAndInvite, joinAndSubmit, signInWithCode, uniqueEmail } from './helpers';
+import { createBookAndInvite, joinAndSubmit, signInStaff, uniqueEmail } from './helpers';
 
 test('a disputed month becomes one claim with a question for each person; staff resolve it', async ({
   browser,
@@ -64,7 +64,7 @@ test('a disputed month becomes one claim with a question for each person; staff 
 
   const staff = await newPage();
   await staff.goto(`${bookUrl}/timeline`);
-  await signInWithCode(staff, 'staff@storybook.test', 'Staff');
+  await signInStaff(staff, 'staff@storybook.test');
   await expect(staff.getByText('“It was the first week of term, so August.”')).toBeVisible();
   await staff.getByRole('button', { name: 'Resolve' }).click();
   await staff.getByLabel('Use a wider date').check();

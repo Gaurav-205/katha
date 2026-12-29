@@ -18,11 +18,11 @@ import { createHarness, newBook, tokenFrom, type TestUser } from './test/harness
 // M11 failure drills: no accepted contribution is lost when parts of the system fail.
 const h = createHarness();
 afterAll(() => h.close());
-const queue = createQueue(h.sql);
+const queue = createQueue(h.workerSql);
 const run = (opts: { transcriber?: Transcriber; store?: ObjectStore } = {}) =>
   runOnce({
     queue,
-    sql: h.sql,
+    sql: h.workerSql,
     store: opts.store ?? h.store,
     transcriber: opts.transcriber ?? new MockTranscriber(),
     textModel: new MockTextModel(),

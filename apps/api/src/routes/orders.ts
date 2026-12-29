@@ -10,7 +10,8 @@ import {
   unitCreateSchema,
 } from '@storybook/shared';
 import { audit } from '../lib/audit';
-import { ApiError, forbidden, notFound, UUID_RE } from '../lib/errors';
+import { ApiError, forbidden, mfaRequired, notFound, UUID_RE } from '../lib/errors';
+import { limitCheckout } from '../lib/rate-limit';
 import { parseBody } from '../lib/validate';
 import { requireAdult, requireUser } from '../middleware/auth';
 import { loadProject } from '../middleware/project';
@@ -19,12 +20,13 @@ import type { Env } from '../deps';
 export const orderRoutes = new Hono<Env>();
 orderRoutes.use('/v1/projects/:pid/orders', requireUser, requireAdult, loadProject);
 orderRoutes.use('/v1/production/*', requireUser, async (c, next) => {
+  if (c.get('user').needsMfa) throw mfaRequired();
   if (!c.get('user').isStaff) throw notFound(); // production screens exist only for StoryBook staff
   await next();
 });
 
 /** Organiser orders copies of an APPROVED edition. Paying never starts production by itself (D-11). */
-orderRoutes.post('/v1/projects/:pid/orders', async (c) => {
+orderRoutes.post('/v1/projects/:pid/orders', limitCheckout, async (c) => {
   const b = await parseBody(c, orderCreateSchema);
   const access = c.get('access');
   if (!access.actors.includes('organiser')) throw forbidden('Only the organiser places the order.');

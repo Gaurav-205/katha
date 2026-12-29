@@ -32,14 +32,28 @@ export interface Profile {
   id: string;
   display_name: string;
   adult_attested_at: string | null;
+  /** Staff rights in this session: a team account that has confirmed its authenticator code. */
   is_staff: boolean;
+  /** Team account that still has to confirm its code at /verify. */
+  needs_code: boolean;
+}
+
+/** Reads the assurance level from our own access token. Display only: the API and database check it themselves. */
+function hasSecondFactor(accessToken: string | undefined) {
+  try {
+    const part = accessToken!.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/');
+    return (JSON.parse(atob(part)) as { aal?: string }).aal === 'aal2';
+  } catch {
+    return false;
+  }
 }
 
 export function useProfile() {
   const { session } = useSession();
   const uid = session?.user.id;
+  const confirmed = hasSecondFactor(session?.access_token);
   return useQuery({
-    queryKey: ['profile', uid],
+    queryKey: ['profile', uid, confirmed],
     enabled: !!uid,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -48,7 +62,11 @@ export function useProfile() {
         .eq('id', uid!)
         .single();
       if (error) throw error;
-      return data as Profile;
+      return {
+        ...data,
+        is_staff: data.is_staff && confirmed,
+        needs_code: data.is_staff && !confirmed,
+      } as Profile;
     },
   });
 }
@@ -64,6 +82,7 @@ export function RequireMember({ children }: { children: ReactNode }) {
   if (profile.isError)
     return <p role="alert">We could not load your profile. Please reload the page.</p>;
   if (!profile.data?.adult_attested_at) return <Navigate to={`/welcome?next=${next}`} replace />;
+  if (profile.data.needs_code) return <Navigate to={`/verify?next=${next}`} replace />;
   return <>{children}</>;
 }
 

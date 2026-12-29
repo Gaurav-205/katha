@@ -21,7 +21,7 @@ assetRoutes.use(
   '/v1/projects/:pid/uploads',
   requireUser,
   requireAdult,
-  rateLimitPerUser(60, 60_000),
+  rateLimitPerUser('upload', 60, 60),
   loadProject,
 );
 assetRoutes.use('/v1/projects/:pid/assets/*', requireUser, requireAdult, loadProject);
@@ -143,7 +143,7 @@ assetRoutes.post('/v1/projects/:pid/assets/:aid/complete', async (c) => {
   return c.json({ status: 'checking', jobId: job.id }, 202);
 });
 
-/** Remove a file from your memory (e.g. re-record). The original is kept until a cleanup job removes it. */
+/** Remove a file from your memory (e.g. re-record). The stored file goes with the worker's next sweep (asset.delete). */
 assetRoutes.delete('/v1/projects/:pid/assets/:aid', async (c) => {
   const a = await loadOwnAsset(c);
   const access = c.get('access');
@@ -169,13 +169,23 @@ assetRoutes.get('/v1/projects/:pid/assets/:aid/url', async (c) => {
   const deps = c.get('deps');
   const { projectId } = c.get('access');
   const rows = await deps.sql.begin(async (tx) => {
-    await actAs(tx, c.get('user').id);
-    return tx<{ id: string; storage_key: string; derived: boolean }[]>`
+    await actAs(tx, c.get('user'));
+    const found = await tx<{ id: string; storage_key: string; derived: boolean }[]>`
       select a.id, a.storage_key, a.derived_from is not null as derived
         from public.assets a
        where a.project_id = ${projectId} and a.status = 'ingested'
          and (a.id = ${aid} or a.derived_from = ${aid})
          and public.can_see_asset(${aid})`;
+    // Staff can open files of books they are not part of; leave a trace each time.
+    if (found.length && !c.get('access').role)
+      await audit(tx, {
+        projectId,
+        actorId: c.get('user').id,
+        action: 'staff.file_opened',
+        targetType: 'asset',
+        targetId: aid,
+      });
+    return found;
   });
   const original = rows.find((r) => r.id === aid);
   if (!original) throw notFound();

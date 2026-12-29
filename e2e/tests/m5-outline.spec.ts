@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { createBookAndInvite, joinAndSubmit, signInWithCode, uniqueEmail } from './helpers';
+import { createBookAndInvite, joinAndSubmit, signInStaff, uniqueEmail } from './helpers';
 
 const voice = join(mkdtempSync(join(tmpdir(), 'sb-e2e-')), 'voice.webm');
 execFileSync('ffmpeg', [
@@ -53,7 +53,7 @@ test('approved facts become a six-chapter outline; the organiser approves; a cha
 
   const staff = await page();
   await staff.goto(`${bookUrl}/timeline`);
-  await signInWithCode(staff, 'staff2@storybook.test', 'Staff');
+  await signInStaff(staff, 'staff2@storybook.test');
   for (let i = 0; i < 7; i++) {
     await staff.getByRole('button', { name: 'Approve' }).first().click();
     await expect(staff.getByText('approved', { exact: true })).toHaveCount(i + 1);

@@ -64,11 +64,11 @@ describe('mock providers', () => {
 
 describe('parseEnv', () => {
   it('names missing variables without printing values', () => {
-    expect(() => parseEnv(apiEnvSchema, { SUPABASE_SECRET_KEY: 'super-secret' })).toThrow(
+    expect(() => parseEnv(apiEnvSchema, { RAZORPAY_KEY_SECRET: 'super-secret' })).toThrow(
       /SUPABASE_URL/,
     );
     try {
-      parseEnv(apiEnvSchema, { SUPABASE_SECRET_KEY: 'super-secret' });
+      parseEnv(apiEnvSchema, { RAZORPAY_KEY_SECRET: 'super-secret' });
     } catch (e) {
       expect(String(e)).not.toContain('super-secret');
     }

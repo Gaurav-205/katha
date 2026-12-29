@@ -1,5 +1,6 @@
 import type { Sql } from 'postgres';
 import type { ObjectStore, TextModel, Transcriber } from '@storybook/shared';
+import { assetDelete } from './jobs/asset-delete';
 import { assetPreview } from './jobs/asset-preview';
 import { assetVerify } from './jobs/asset-verify';
 import { audioProcess } from './jobs/audio-process';
@@ -9,6 +10,7 @@ import { chapterDraft } from './jobs/chapter-draft';
 import { editionExport } from './jobs/edition-export';
 import { extractClaims } from './jobs/extract-claims';
 import { outlinePropose } from './jobs/outline-propose';
+import { projectDelete } from './jobs/project-delete';
 import { renderPrint } from './jobs/render-print';
 import { transcribe } from './jobs/transcribe';
 import type { JobRow, Queue } from './queue';
@@ -65,4 +67,6 @@ export const handlers: Record<string, JobHandler> = {
   'audio.process': audioProcess,
   'render.print': renderPrint,
   'edition.export': editionExport,
+  'asset.delete': assetDelete,
+  'project.delete': projectDelete,
 };

@@ -11,6 +11,7 @@ import {
 } from '@storybook/shared';
 import { audit } from '../lib/audit';
 import { ApiError, forbidden, notFound, UUID_RE } from '../lib/errors';
+import { limitHeavyJobs } from '../lib/rate-limit';
 import { parseBody } from '../lib/validate';
 import { requireAdult, requireUser } from '../middleware/auth';
 import { loadProject, requireActor } from '../middleware/project';
@@ -54,7 +55,7 @@ async function known(tx: TransactionSql, projectId: string): Promise<OutlineKnow
 }
 
 /** Ask the worker for a proposal. Re-running with the same approved facts returns the same job. */
-outlineRoutes.post('/v1/projects/:pid/outline/propose', planners, async (c) => {
+outlineRoutes.post('/v1/projects/:pid/outline/propose', planners, limitHeavyJobs, async (c) => {
   const access = c.get('access');
   if (!OUTLINE_OPEN.includes(access.status))
     throw new ApiError(

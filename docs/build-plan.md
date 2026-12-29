@@ -1,6 +1,6 @@
 # Build plan
 
-Twelve milestones, built in order. Each one ends with something the founder can run and click through. Do not start a milestone until the previous one meets its acceptance criteria and `docs/progress.md` says so.
+Milestones, built in order. Each one ends with something the founder can run and click through. Do not start a milestone until the previous one meets its acceptance criteria and `docs/progress.md` says so.
 
 The dossier's build order applies: permissions first, then uploads, transcripts and timeline, then outline and chapters, then audio and approval, then export and production, then hardening. "Start with the route through which one real group can finish one correct book."
 
@@ -188,3 +188,22 @@ Scope and acceptance (from the dossier's release gates)
 - Cost report: monthly infrastructure and per-book processing cost from `jobs.cost_micros` and provider bills, compared with the dossier's assumptions.
 - Accessibility pass (keyboard, labels, contrast, text scaling, touch targets) on all eight screens.
 - Security review: RLS tests across all tables, no secrets in client bundle, presigned URLs absent from logs, rate limits on claim/upload endpoints.
+
+## M12 — Security layers
+
+Before anything public. Details and open items: `docs/security.md`.
+
+Scope
+- Staff authenticator codes, enforced by the API and by `is_staff()`.
+- Shared rate limits, body limit, timeouts, security headers, Content Security Policy.
+- Least-privilege database logins, read-only browser roles, append-only audit trail.
+- Worker: no root, limits on media tools, no network for the PDF browser, daily AI cap per book.
+- Removed files leave storage; an organiser can delete a book.
+- CI: pinned actions, read-only token, CodeQL, Dependabot, dependency audit.
+
+Acceptance
+- A staff account without its authenticator code reads nothing through the API or directly from Supabase.
+- Limits hold across two API instances; oversized bodies get 413.
+- Audit rows cannot be changed; the API login cannot alter tables or make staff.
+- The page policy stops an injected script in the built app.
+- `/security-review` has no open high or medium finding.

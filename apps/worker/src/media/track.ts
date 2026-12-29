@@ -1,11 +1,8 @@
-import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { AUDIO_SPEC } from '@storybook/shared';
-
-const run = promisify(execFile);
+import { runMedia } from './exec';
 
 export interface TrackSettings {
   startMs: number;
@@ -29,7 +26,7 @@ const loudnormJson = (stderr: string): LoudnormStats => {
 };
 
 export async function ffmpegVersion(): Promise<string> {
-  const { stdout } = await run('ffmpeg', ['-version']);
+  const { stdout } = await runMedia('ffmpeg', ['-version']);
   return stdout.split('\n')[0]!.trim();
 }
 
@@ -73,58 +70,53 @@ export async function makeTrack(
       String(spec.channels),
     ];
 
-    const pass1 = await run(
-      'ffmpeg',
-      [...cut, '-af', `${base},loudnorm=${target}:print_format=json`, '-f', 'null', '-'],
-      { maxBuffer: 16 * 1024 * 1024 },
-    );
+    const pass1 = await runMedia('ffmpeg', [
+      ...cut,
+      '-af',
+      `${base},loudnorm=${target}:print_format=json`,
+      '-f',
+      'null',
+      '-',
+    ]);
     const m = loudnormJson(pass1.stderr);
     const measured = `measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
-    await run(
-      'ffmpeg',
-      [
-        '-y',
-        ...cut,
-        '-af',
-        `${base},loudnorm=${target}:${measured}`,
-        '-ar',
-        String(spec.sampleRate),
-        '-c:a',
-        'libmp3lame',
-        '-b:a',
-        spec.bitrate,
-        '-map_metadata',
-        '-1',
-        '-id3v2_version',
-        '0',
-        '-write_xing',
-        '0',
-        '-fflags',
-        '+bitexact',
-        '-flags:a',
-        '+bitexact',
-        out,
-      ],
-      { maxBuffer: 16 * 1024 * 1024 },
-    );
+    await runMedia('ffmpeg', [
+      '-y',
+      ...cut,
+      '-af',
+      `${base},loudnorm=${target}:${measured}`,
+      '-ar',
+      String(spec.sampleRate),
+      '-c:a',
+      'libmp3lame',
+      '-b:a',
+      spec.bitrate,
+      '-map_metadata',
+      '-1',
+      '-id3v2_version',
+      '0',
+      '-write_xing',
+      '0',
+      '-fflags',
+      '+bitexact',
+      '-flags:a',
+      '+bitexact',
+      out,
+    ]);
 
-    const check = await run(
-      'ffmpeg',
-      [
-        '-v',
-        'info',
-        '-nostats',
-        '-i',
-        out,
-        '-af',
-        `loudnorm=${target}:print_format=json`,
-        '-f',
-        'null',
-        '-',
-      ],
-      { maxBuffer: 16 * 1024 * 1024 },
-    );
-    const probe = await run('ffprobe', [
+    const check = await runMedia('ffmpeg', [
+      '-v',
+      'info',
+      '-nostats',
+      '-i',
+      out,
+      '-af',
+      `loudnorm=${target}:print_format=json`,
+      '-f',
+      'null',
+      '-',
+    ]);
+    const probe = await runMedia('ffprobe', [
       '-v',
       'error',
       '-show_entries',

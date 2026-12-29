@@ -36,7 +36,9 @@ No accepted contribution was lost in any drill.
 
 ## Restore
 
-**Not done.** It needs a second hosted Supabase project. Steps when staging exists:
+**Database part done locally (2026-12-29).** `pg_dump` of the local database restored into a second database in about a second: same counts of projects, memories, claims, audit rows and users, all 29 read policies and 12 triggers present, row security on everywhere, and `katha_api` still unable to edit audit rows. Files were not part of it.
+
+**Hosted drill not done.** It needs a second hosted Supabase project. Steps when staging exists:
 
 1. Create a new Supabase project (for example `storybook-restore-test`) in the same region. Note its URL and keys.
 2. Run `supabase db dump --db-url <production db url> -f backup.sql` (or use the daily backup / PITR download from the dashboard).
@@ -80,7 +82,6 @@ Screens covered: landing, sign in, create a book, people and invitations, book h
   - invite claim: 10 per minute per person;
   - upload requests: 60 per minute per person (M11).
 
-  Both are in memory per API instance. Move them to shared storage before running several instances.
+  Since M12 these are counted in Postgres and cover every change (`docs/security.md`).
 - Still open:
-  - a Content Security Policy header for the web app (to set on the host);
   - a third-party penetration test before scale.

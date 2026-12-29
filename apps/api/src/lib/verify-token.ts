@@ -14,6 +14,11 @@ export function supabaseTokenVerifier(supabaseUrl: string) {
     ) {
       throw new Error('token is not a signed-in user');
     }
-    return { userId: payload.sub, email: payload.email.toLowerCase() };
+    return {
+      userId: payload.sub,
+      email: payload.email.toLowerCase(),
+      aal: payload.aal === 'aal2' ? 'aal2' : 'aal1',
+      sessionId: String(payload.session_id ?? payload.sub),
+    };
   };
 }

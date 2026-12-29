@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import exifr from 'exifr';
 import { fileTypeFromBuffer } from 'file-type';
 import sharp from 'sharp';
-import { MAX_BYTES, REAL_TYPES, type UploadKind } from '@storybook/shared';
+import { MAX_BYTES, MAX_PHOTO_PIXELS, REAL_TYPES, type UploadKind } from '@storybook/shared';
 import type { JobHandler } from '../handlers';
 import { PermanentJobError } from '../handlers';
 import { probeAudio } from '../media/probe';
@@ -65,6 +65,7 @@ export const assetVerify: JobHandler = async (job, ctx) => {
     } catch {
       return reject('unreadable');
     }
+    if ((width ?? 0) * (height ?? 0) > MAX_PHOTO_PIXELS) return reject('too_many_pixels');
     const exif = (await exifr.parse(bytes, ['DateTimeOriginal']).catch(() => null)) as {
       DateTimeOriginal?: Date;
     } | null;

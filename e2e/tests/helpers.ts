@@ -1,4 +1,5 @@
 import { expect, type BrowserContext, type Page } from '@playwright/test';
+import { LOCAL_STAFF_TOTP_SECRET, totpCode } from '../../packages/shared/src/totp';
 
 const MAILPIT = process.env.MAILPIT_URL ?? 'http://127.0.0.1:55324';
 
@@ -41,6 +42,14 @@ export async function signInWithCode(page: Page, email: string, name: string) {
   await page.getByLabel('What should the group call you?').fill(name);
   await page.getByLabel('I am 18 or older').check();
   await page.getByRole('button', { name: 'Continue' }).click();
+}
+
+/** Seeded staff: emailed code, then the authenticator code. */
+export async function signInStaff(page: Page, email: string) {
+  await signInWithCode(page, email, 'Staff');
+  await expect(page.getByRole('heading', { name: 'Confirm it is you' })).toBeVisible();
+  await page.getByLabel('Code from your app').fill(totpCode(LOCAL_STAFF_TOTP_SECRET));
+  await page.getByRole('button', { name: 'Confirm' }).click();
 }
 
 /** Organiser creates a book and invites; returns the invite link. Leaves `page` on the people screen. */

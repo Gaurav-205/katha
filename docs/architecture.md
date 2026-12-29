@@ -113,9 +113,9 @@ Operations (initial): `asset.verify`, `asset.preview`, `audio.transcode`, `trans
 ## Security checklist
 
 - RLS enabled on every table; tests prove a member of project A cannot read anything in project B and cannot read others' drafts.
-- Service-role key only in API and worker env. Never shipped to the browser.
+- The Supabase secret (service-role) key is used by tests only; no server has it. The API and worker sign in to Postgres as `katha_api` and `katha_worker`.
 - Invitation tokens: 32 random bytes, URL-safe; only SHA-256 stored; single use; expiry enforced server-side.
-- Rate limit auth-adjacent endpoints (invite claim, upload request).
+- Rate limit every change, and tightly where it costs money or emails people. Details: `security.md`.
 - No PII in logs; no presigned URLs in logs; redact tokens.
 - Content Security Policy on the web app; no third-party analytics on private screens in the pilot.
 - Backups: Supabase PITR or daily dumps + storage bucket copy; a restore into a separate project is part of M11.

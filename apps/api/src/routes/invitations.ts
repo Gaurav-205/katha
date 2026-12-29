@@ -7,7 +7,7 @@ import {
 } from '@storybook/shared';
 import { audit } from '../lib/audit';
 import { ApiError, forbidden, notFound, UUID_RE } from '../lib/errors';
-import { rateLimitPerUser } from '../lib/rate-limit';
+import { limitInvites, rateLimitPerUser } from '../lib/rate-limit';
 import { hashToken, inviteLink, newInviteToken } from '../lib/tokens';
 import { parseBody } from '../lib/validate';
 import { requireAdult, requireUser } from '../middleware/auth';
@@ -45,7 +45,7 @@ invitationRoutes.post(
   '/v1/invitations/claim',
   requireUser,
   requireAdult,
-  rateLimitPerUser(10, 60_000),
+  rateLimitPerUser('claim', 10, 60),
   async (c) => {
     let token: string;
     try {
@@ -92,6 +92,7 @@ invitationRoutes.use('/v1/projects/:pid/invitations/*', requireUser, requireAdul
 invitationRoutes.post(
   '/v1/projects/:pid/invitations',
   requireActor('organiser', 'staff'),
+  limitInvites,
   async (c) => {
     const body = await parseBody(c, invitationCreateSchema);
     const access = c.get('access');
@@ -103,10 +104,10 @@ invitationRoutes.post(
     const user = c.get('user');
     const { token, hash } = newInviteToken();
     const result = await deps.sql.begin(async (tx) => {
-      const [member] = await tx`
-      select 1 from public.project_members m join auth.users u on u.id = m.user_id
-       where m.project_id = ${access.projectId} and m.revoked_at is null and lower(u.email) = ${body.email}`;
-      if (member) throw new ApiError(409, 'already_member', 'This person is already in the book.');
+      const [m] = await tx<{ member: boolean }[]>`
+        select public.is_member_email(${access.projectId}, ${body.email}) as member`;
+      if (m!.member)
+        throw new ApiError(409, 'already_member', 'This person is already in the book.');
       const [pending] = await tx`
       select 1 from public.invitations
        where project_id = ${access.projectId} and email = ${body.email}
@@ -180,6 +181,7 @@ async function loadPendingInvite(c: import('hono').Context<Env>) {
 invitationRoutes.post(
   '/v1/projects/:pid/invitations/:iid/resend',
   requireActor('organiser', 'staff'),
+  limitInvites,
   async (c) => {
     const inv = await loadPendingInvite(c);
     const deps = c.get('deps');

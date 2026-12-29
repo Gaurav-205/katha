@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { buildEditionSnapshot, printSpecOf } from '@storybook/shared/edition';
 import { audit } from '../lib/audit';
 import { ApiError, forbidden, notFound, UUID_RE } from '../lib/errors';
+import { limitHeavyJobs } from '../lib/rate-limit';
 import { parseBody } from '../lib/validate';
 import { requireAdult, requireUser } from '../middleware/auth';
 import { loadProject, requireActor } from '../middleware/project';
@@ -158,36 +159,41 @@ editionRoutes.post('/v1/projects/:pid/editions/:eid/approve', async (c) => {
 });
 
 /** Production: build the package. Only an approved (not invalidated) edition exports. */
-editionRoutes.post('/v1/projects/:pid/editions/:eid/export', requireActor('staff'), async (c) => {
-  const eid = c.req.param('eid');
-  if (!UUID_RE.test(eid)) throw notFound();
-  const { projectId } = c.get('access');
-  const job = await c.get('deps').sql.begin(async (tx) => {
-    const [e] = await tx<
-      EditionRow[]
-    >`select id, version, status, snapshot, invalidated_reason from public.editions where id = ${eid} and project_id = ${projectId}`;
-    if (!e) throw notFound();
-    if (e.status !== 'approved')
-      throw new ApiError(
-        422,
-        'not_approved',
-        e.status === 'invalidated'
-          ? `Export refused: this edition was invalidated (${e.invalidated_reason}).`
-          : 'Only an approved edition can be exported.',
-      );
-    const [j] = await tx<{ id: string; status: string }[]>`
+editionRoutes.post(
+  '/v1/projects/:pid/editions/:eid/export',
+  requireActor('staff'),
+  limitHeavyJobs,
+  async (c) => {
+    const eid = c.req.param('eid');
+    if (!UUID_RE.test(eid)) throw notFound();
+    const { projectId } = c.get('access');
+    const job = await c.get('deps').sql.begin(async (tx) => {
+      const [e] = await tx<
+        EditionRow[]
+      >`select id, version, status, snapshot, invalidated_reason from public.editions where id = ${eid} and project_id = ${projectId}`;
+      if (!e) throw notFound();
+      if (e.status !== 'approved')
+        throw new ApiError(
+          422,
+          'not_approved',
+          e.status === 'invalidated'
+            ? `Export refused: this edition was invalidated (${e.invalidated_reason}).`
+            : 'Only an approved edition can be exported.',
+        );
+      const [j] = await tx<{ id: string; status: string }[]>`
       select id, status from public.enqueue_job(${projectId}, 'edition.export', ${`edition.export:${e.id}`}, ${tx.json({ editionId: e.id })}, 0, ${c.get('user').id})`;
-    await audit(tx, {
-      projectId,
-      actorId: c.get('user').id,
-      action: 'edition.export_requested',
-      targetType: 'edition',
-      targetId: e.id,
+      await audit(tx, {
+        projectId,
+        actorId: c.get('user').id,
+        action: 'edition.export_requested',
+        targetType: 'edition',
+        targetId: e.id,
+      });
+      return j!;
     });
-    return j!;
-  });
-  return c.json({ job }, 202);
-});
+    return c.json({ job }, 202);
+  },
+);
 
 /** A person withdraws a consent they gave (e.g. their voice). Anything approved with it is invalidated. */
 editionRoutes.post('/v1/projects/:pid/consents/:cid/withdraw', async (c) => {

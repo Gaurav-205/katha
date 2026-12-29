@@ -20,13 +20,21 @@ export const webEnvSchema = z.object({
   VITE_SUPABASE_PUBLISHABLE_KEY: nonEmpty,
   VITE_API_URL: url,
   VITE_APP_NAME: z.string().default('StoryBook'),
+  /** Where uploads and photos are served from, if not the Supabase URL. Only used to build the page's security policy. */
+  VITE_STORAGE_ORIGIN: z.union([url, z.literal('')]).default(''),
+  /** Cloudflare Turnstile site key (public). Empty = no bot check on sign-in. */
+  VITE_TURNSTILE_SITE_KEY: z.string().default(''),
 });
 
 export const apiEnvSchema = z
   .object({
     SUPABASE_URL: url,
-    SUPABASE_SECRET_KEY: nonEmpty,
     DATABASE_URL: url,
+    /** Login of the least-privilege `katha_api` role. Falls back to DATABASE_URL. */
+    API_DATABASE_URL: z.union([url, z.literal('')]).default(''),
+    /** Header the hosting proxy overwrites with the caller's address. Empty = use the socket address. */
+    CLIENT_IP_HEADER: z.string().default(''),
+    SECURITY_ALERT_EMAIL: z.union([z.string().email(), z.literal('')]).default(''),
     APP_BASE_URL: url,
     API_PORT: z.coerce.number().int().positive().default(8787),
     INVITE_TTL_DAYS: z.coerce.number().int().positive().default(14),
@@ -60,6 +68,10 @@ export const apiEnvSchema = z
 export const workerEnvSchema = z
   .object({
     DATABASE_URL: url,
+    /** Login of the least-privilege `katha_worker` role. Falls back to DATABASE_URL. */
+    WORKER_DATABASE_URL: z.union([url, z.literal('')]).default(''),
+    /** Most one book may spend at AI providers in 24 hours, in millionths of a US dollar. Default US$ 10. */
+    AI_DAILY_CAP_MICROS: z.coerce.number().int().positive().default(10_000_000),
     WORKER_ID: nonEmpty.default('worker-local-1'),
     WORKER_LEASE_SECONDS: z.coerce.number().int().min(5).default(120),
     WORKER_POLL_MS: z.coerce.number().int().min(50).default(1000),

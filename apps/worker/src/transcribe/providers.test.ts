@@ -104,7 +104,7 @@ describe('DeepgramTranscriber', () => {
 describe('Anthropic cost', () => {
   it('prices Opus 5.5 at $4/$20 per million tokens', () => {
     expect(costMicros('claude-opus-5-5', 1_000_000, 100_000)).toBe(6_000_000);
-    expect(costMicros('unknown-model', 10, 10)).toBe(0);
+    expect(costMicros('unknown-model', 10, 10)).toBe(300);
   });
 });
 

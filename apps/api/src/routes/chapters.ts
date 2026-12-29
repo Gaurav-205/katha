@@ -11,6 +11,7 @@ import {
 import { audit } from '../lib/audit';
 import { loadEpisodeForCheck } from '../lib/episode';
 import { ApiError, notFound, UUID_RE } from '../lib/errors';
+import { limitHeavyJobs } from '../lib/rate-limit';
 import { parseBody } from '../lib/validate';
 import { requireAdult, requireUser } from '../middleware/auth';
 import { loadProject, requireActor } from '../middleware/project';
@@ -38,7 +39,7 @@ const eidParam = (c: import('hono').Context<Env>) => {
 };
 
 /** Queue a draft. One generation credit is reserved now and refunded if the job finally fails (rule 6). */
-chapterRoutes.post('/v1/projects/:pid/chapters/:eid/draft', editors, async (c) => {
+chapterRoutes.post('/v1/projects/:pid/chapters/:eid/draft', editors, limitHeavyJobs, async (c) => {
   const eid = eidParam(c);
   const access = c.get('access');
   if (!CHAPTERS_OPEN.includes(access.status))

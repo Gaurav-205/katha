@@ -12,7 +12,28 @@ export interface RunnerOptions {
   handlers: Record<string, JobHandler>;
   workerId: string;
   leaseSeconds: number;
+  /** Most one book may spend on AI in 24 hours; over it, AI jobs wait. Unset = no cap. */
+  aiDailyCapMicros?: number;
   log?: (line: string) => void;
+}
+
+const CLEAN_UP = ['asset.delete', 'project.delete'];
+
+const AI_OPERATIONS = [
+  'transcribe',
+  'extract.claims',
+  'outline.propose',
+  'chapter.draft',
+  'chapter.check',
+];
+
+/** True when this book already spent its AI allowance for the last 24 hours. */
+async function overAiBudget(opts: RunnerOptions, projectId: string | null, operation: string) {
+  if (!opts.aiDailyCapMicros || !projectId || !AI_OPERATIONS.includes(operation)) return false;
+  const [r] = await opts.sql<{ spent: string }[]>`
+    select coalesce(sum(cost_micros), 0) as spent from public.jobs
+     where project_id = ${projectId} and finished_at > now() - interval '24 hours'`;
+  return Number(r!.spent) >= opts.aiDailyCapMicros;
 }
 
 /**
@@ -26,9 +47,21 @@ export async function runOnce(opts: RunnerOptions): Promise<boolean> {
   const swept = await queue.failExhausted();
   if (swept > 0) log(`swept ${swept} exhausted job(s)`);
 
-  const job = await queue.claim(workerId, leaseSeconds, Object.keys(opts.handlers));
+  // Someone may be waiting for the others; clean-up only runs when nothing else is due.
+  const operations = Object.keys(opts.handlers);
+  const cleanUp = operations.filter((o) => CLEAN_UP.includes(o));
+  const rest = operations.filter((o) => !CLEAN_UP.includes(o));
+  const job =
+    (await queue.claim(workerId, leaseSeconds, rest)) ??
+    (cleanUp.length ? await queue.claim(workerId, leaseSeconds, cleanUp) : null);
   if (!job) return false;
   log(`claimed ${job.id} ${job.operation} attempt ${job.attempts}/${job.max_attempts}`);
+
+  if (await overAiBudget(opts, job.project_id, job.operation)) {
+    log(`SECURITY_ALERT ai_budget project=${job.project_id} job=${job.id}`);
+    await queue.defer(job.id, workerId, 3600, 'daily AI budget reached');
+    return true;
+  }
 
   const lease = new AbortController();
   const beat = setInterval(

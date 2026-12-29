@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from 'hono';
 import type { Actor, MemberRole, ProjectStatus } from '@storybook/shared';
-import { forbidden, notFound, UUID_RE } from '../lib/errors';
+import { forbidden, mfaRequired, notFound, UUID_RE } from '../lib/errors';
 import type { Env } from '../deps';
 
 /** Loads the caller's access to `:pid`. Non-members (and unknown or malformed IDs) get 404, never 403. */
@@ -15,6 +15,8 @@ export const loadProject: MiddlewareHandler<Env> = async (c, next) => {
       left join public.project_members m
         on m.project_id = p.id and m.user_id = ${user.id} and m.revoked_at is null
      where p.id = ${pid}`;
+  // Same answer whether or not the book exists, so it reveals nothing.
+  if (!row?.role && user.needsMfa) throw mfaRequired();
   if (!row || (!row.role && !user.isStaff)) throw notFound();
   const actors: Actor[] = [];
   if (row.role) actors.push(row.role);

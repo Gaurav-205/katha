@@ -1,24 +1,45 @@
-import type { MiddlewareHandler } from 'hono';
-import { ApiError } from './errors';
+import type { Context, MiddlewareHandler } from 'hono';
 import type { Env } from '../deps';
+import { clientKey } from './client-ip';
+import { ApiError } from './errors';
 
-/**
- * Fixed-window limit per signed-in user.
- * shortcut: in-memory, so limits are per API instance; move to Postgres or a KV store before running several instances (M11).
- */
-export function rateLimitPerUser(limit: number, windowMs: number): MiddlewareHandler<Env> {
-  const hits = new Map<string, { count: number; resetAt: number }>();
-  return async (c, next) => {
-    const key = c.get('user').id;
-    const now = Date.now();
-    const h = hits.get(key);
-    if (!h || h.resetAt <= now) hits.set(key, { count: 1, resetAt: now + windowMs });
-    else if (++h.count > limit)
-      throw new ApiError(
-        429,
-        'rate_limited',
-        'Too many tries. Please wait a minute and try again.',
-      );
+const tooMany = () =>
+  new ApiError(429, 'rate_limited', 'Too many tries. Please wait a while and try again.');
+
+/** Counts one hit in Postgres (shared by every API instance) and returns the total in this window. */
+export async function countHit(c: Context<Env>, key: string, windowSeconds: number) {
+  const [r] = await c.get('deps').sql<{ hits: number }[]>`
+    select public.hit_rate_limit(${key}, ${windowSeconds}) as hits`;
+  return r!.hits;
+}
+
+/** Fixed-window limit per signed-in user. Use after `requireUser`. */
+export const rateLimitPerUser =
+  (name: string, limit: number, windowSeconds: number): MiddlewareHandler<Env> =>
+  async (c, next) => {
+    if ((await countHit(c, `${name}:${c.get('user').id}`, windowSeconds)) > limit) throw tooMany();
     await next();
   };
+
+/** Fixed-window limit per network address, for changes only. Skipped when the address is unknown. */
+export const writeLimitPerAddress =
+  (limit: number, windowSeconds: number): MiddlewareHandler<Env> =>
+  async (c, next) => {
+    const key = isRead(c) ? null : clientKey(c);
+    if (key && (await countHit(c, `ip:${key}`, windowSeconds)) > limit) throw tooMany();
+    await next();
+  };
+
+/** Every signed-in change counts here, so a new endpoint is limited even if nobody thinks of it. */
+export async function limitWrites(c: Context<Env>, userId: string) {
+  if (!isRead(c) && (await countHit(c, `write:${userId}`, 60)) > 240) throw tooMany();
 }
+
+const isRead = (c: Context<Env>) => ['GET', 'HEAD', 'OPTIONS'].includes(c.req.method);
+
+const HOUR = 3600;
+/** Work that costs money at an AI provider or minutes of rendering. */
+export const limitHeavyJobs = rateLimitPerUser('heavy', 60, HOUR);
+/** Emails strangers, so it must not become a spam tool. */
+export const limitInvites = rateLimitPerUser('invite', 60, 24 * HOUR);
+export const limitCheckout = rateLimitPerUser('checkout', 20, HOUR);

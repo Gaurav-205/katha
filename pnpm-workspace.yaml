@@ -2,5 +2,10 @@ packages:
   - apps/*
   - packages/*
   - e2e
+# Refuse package versions younger than 3 days: most hijacked releases are found and pulled within that time.
+minimumReleaseAge: 4320
+# Security fixes that our direct dependencies have not picked up yet.
+overrides:
+  cross-spawn: ^7.1.1
 allowBuilds:
   esbuild: true
